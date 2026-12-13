@@ -148,22 +148,30 @@ is a bounded extra kill rate), holds for **every** $\beta$, and recovers the
 tight $(1-1/e)$ exactly at $\beta=0$ (where $L=U$, $\rho=1$).
 
 **Instance certification (practical corollary).** Both $L(S)$ and $U(S)$ are
-ordinary $\beta=0$ processes we can simulate. So for any instance and any
-returned set $S$, the quantity $f_\beta(S)/U(S)$ is a *directly computable*
-certificate: $f_\beta(S)\ge\frac{f_\beta(S)}{U(S)}(1-\frac1e)\,\mathrm{OPT}_\beta$.
-The algorithm ships its own per-instance approximation guarantee.
+ordinary $\beta=0$ processes we can simulate. Let $S_U$ be the greedy solution
+on the upper surrogate $U$. Then $U(S_U)\ge(1-\frac1e)\max_S U(S)\ge(1-\frac1e)\,\mathrm{OPT}_\beta$,
+and since $f_\beta(S_{\text{sand}})\ge f_\beta(S_U)$ (the sandwich selection),
+the returned set satisfies $f_\beta(S_{\text{sand}})\ge\frac{f_\beta(S_U)}{U(S_U)}(1-\frac1e)\,\mathrm{OPT}_\beta$.
+This certificate holds for $S_U$ (and hence for $S_{\text{sand}}$), **not** for an
+arbitrary set $S$. It assumes exact evaluation of $f_\beta$, $L$ and $U$; with
+Monte Carlo estimates it holds only approximately.
 
 ### 2.4 Explicit bounds on $\rho$
 
-**Proposition 2.4 (finite-horizon bound, proven).**
-$\rho\ \ge\ (1-\beta\Delta_{\mathrm{in}})^{T}$.
+**Proposition 2.4 (finite-horizon bound, proven).** Let
+$\delta_{\max}:=\max_v\delta_v\in[0,1]$. Then
+$$\rho\ \ge\ (1-\delta_{\max})^{T}\ \ge\ \big(\max\{0,\,1-\beta\Delta_{\mathrm{in}}\}\big)^{T}.$$
+The second inequality uses $\delta_v\le\min\{1,\beta\Delta_{\mathrm{in}}\}$ (from
+the definition of $\delta_v$ above), so $1-\delta_{\max}\ge\max\{0,1-\beta\Delta_{\mathrm{in}}\}$.
+The bound $(1-\beta\Delta_{\mathrm{in}})^T$ alone is not valid when $\beta\Delta_{\mathrm{in}}>1$: it can be negative or, for even $T$, exceed $1$.
 
 *Proof.* Under the coupling of Lemma 2.2, $L$'s live self-edges are exactly
 $U$'s live self-edges that also pass the extra-uniform test $W\ge\delta_v$.
 Condition on $U$'s realisation and suppose $(v,t)$ is reachable via some path
 $\pi$; $\pi$ has $t$ edges of which at most $t$ are self-edges, so $\pi$ stays
-live in $L$ with probability at least $(1-\max_v\delta_v)^t\ge(1-\beta\Delta_{\mathrm{in}})^t$.
-Hence $\mathbb E|A^L_t|\ge(1-\beta\Delta_{\mathrm{in}})^t\,\mathbb E|A^0_t|$ for each
+live in $L$ with probability at least $(1-\delta_{\max})^t$ (each self-edge
+survives with probability at least $1-\delta_{\max}$).
+Hence $\mathbb E|A^L_t|\ge(1-\delta_{\max})^t\,\mathbb E|A^0_t|$ for each
 $t\le T$; sum over $t$. $\square$
 
 This is valid but conservative (it charges every self-edge of a *single*
@@ -223,34 +231,31 @@ linear, with at most three breakpoints**, all computable in $O(1)$.
 multi-action restless bandits; here it is a one-line consequence of the
 finite enumeration.) $\square$
 
-**Proposition 3.3 (index and indexability, this case).** Define the node's
-index $\lambda^*_v$ as the largest $\lambda\ge0$ at which the optimal policy
-still takes the paid action at $v$'s current state $s_v$. The set of $\lambda$
-at which the paid action is optimal is a down-set $[0,\lambda^*_v]$.
+**Index and indexability (this case; indexability numerically verified, not proven).**
+Define the node's index $\lambda^*_v$ as the largest $\lambda\ge0$ at which the
+optimal policy still takes the paid action at $v$'s current state $s_v$. Indexability
+asks that the set of $\lambda$ at which the paid action is optimal be a down-set
+$[0,\lambda^*_v]$.
 
-*Proof sketch.* The paid action's advantage over NONE at state $s$ is
-$Q_{\text{paid}}-Q_{\text{none}}$; at $s=1$ this equals
-$-\lambda c_M+\gamma b\,(V^*_1-V^*_0)$, at $s=0$ it equals
-$-\lambda c_C+\gamma(1-a)(V^*_1-V^*_0)$. The cost term has slope $-c<0$ in
-$\lambda$. The gap $V^*_1-V^*_0$ is the difference of two convex piecewise-linear
-functions with the same breakpoint set; checking the four policies of Prop. 3.1
-shows it is non-increasing in $\lambda$ on each piece (the paid actions raise
-$V_1$ and $V_0$ by amounts that shrink as $\lambda$ grows). Hence the advantage
-is non-increasing in $\lambda$, so its positivity set is a down-set.
-*Status:* the sign check on each piece is a finite case analysis; it is carried
-out numerically in `tests/` (monotonicity of per-node cost in $\lambda$ on a
-fine grid) and should be written out in full for the paper. Because there are
-only four policies and $\le3$ breakpoints, it is a mechanical, finite
-verification -- which is precisely why indexability is tractable *here* while
-Killian et al. call it "notoriously difficult" for general multi-action
-restless bandits and avoid it. $\square$
+*Status.* We do **not** have a proof. A previous sketch argued that the gap
+$V^*_1-V^*_0$ is non-increasing in $\lambda$, which would make the advantage
+monotone. That claim is **false**: on 20,000 random instances ($a,b\sim U[0,1]$,
+$w\sim U[0.01,10]$, $\gamma\sim U[0.5,0.99]$, $c_C=5$, $c_M=1$, a 4,001-point
+$\lambda$ grid on $[0,50]$) the gap increased somewhere in $\lambda$ on 19,777
+instances, because CONVERT's cost lowers $V^*_0$ faster than $V^*_1$.
+What holds numerically: the paid set at each state is a down-set in $\lambda$ on
+all 20,000 instances, at both states. The four-policy structure of Prop. 3.1
+(at most three breakpoints) makes a complete finite case analysis plausible, but
+that analysis has not been carried out. Killian et al. call indexability
+"notoriously difficult" for general multi-action restless bandits.
 
 **Theorem 3.4 (per-round complexity).** With Props. 3.1-3.3, one round of the
 control policy costs
 $$O\big(K\,m\;+\;n\log n\big),$$
-where $K$ is the number of mean-field fixed-point iterations (geometric
-convergence under the contraction condition $\Delta\max(p^+,p^-)<1$; see
-Lemma 2 of the earlier notes). The $n\log n$ term is sorting nodes by
+where $K$ is the number of mean-field forecast iterations $m^{(t+1)}=F(m^{(t)})$,
+$t<K$, with $\gamma^K<0.01$ (so $K=44$ at $\gamma=0.9$). The field is the
+discount-weighted average of these iterates, not a stationary fixed point (on a DAG
+with positive recovery the stationary fixed point is identically zero). The $n\log n$ term is sorting nodes by
 $\lambda^*_v$ and filling the budget greedily; it is *exactly* equivalent to
 "smallest $\lambda$ with aggregate cost $\le B$", the target of the bisection it
 replaces (which cost $O(n\cdot I_{\text{bisect}}\cdot I_{\text{VI}})$, about
@@ -472,90 +477,49 @@ likely does not exist for fixed $\beta$.
 | Lemma 1.2 | proven | recovery-only spread is monotone submodular (layered reachability) |
 | Lemmas 2.1-2.2 | proven | $L\le f_\beta\le U$ via monotone couplings |
 | Theorem 2.3 | proven (cites Lu et al. 2015, NWF 1978) | $f_\beta(S_{\text{sand}})\ge\rho(1-1/e)\,\mathrm{OPT}_\beta$ for **all** $\beta$; instance-certifiable |
-| Prop. 2.4 | proven | $\rho\ge(1-\beta\Delta_{\text{in}})^T$ |
+| Prop. 2.4 | proven | $\rho\ge(1-\delta_{\max})^T\ge(\max\{0,1-\beta\Delta_{\text{in}}\})^T$ |
 | Conj. 2.5 | conjecture | $\rho\gtrsim q/(q+\beta\Delta_{\text{in}})$ (downstream-loss accounting open) |
 | Prop. 3.1-3.2 | proven | closed-form affine values; convexity in $\lambda$ by finite enumeration |
-| Prop. 3.3 | proof sketch + numerical check | indexability for the 2-state/3-action case |
+| Prop. 3.3 | index defined; indexability numerically verified (20,000 instances), not proven | the old monotone-gap sketch is false and was removed |
 | Theorem 3.4 | proven | $O(Km+n\log n)$ per round |
 | 4.1-4.2 | cited | $1-1/e$ ceiling for every $\beta$; no general constant factor without structure |
 | Thm 5.1, Lem 5.2 | proven | $(1-1/e)$-hardness survives backfire exactly; layered instances have $f_\beta\ge f_0/2$ |
 | Prop 5.3 | conditional (very likely true, not proven) | strict worsening by $c(\beta)\ge0.94$, given one unverified property of Feige's construction |
 | Sec 5.3 finding | empirical (6 instances) | sandwich $\rho$ loose by up to $13\times$, vacuous at $q=0$; greedy-on-$f_0$ within 1% of $\mathrm{OPT}_\beta$ throughout |
 | Sec 5.4 | open | symmetry-gap route to an unconditional match of Prop 5.3, contingent on extending Vondrák's smoothing step |
-| Sec 7 finding | empirical (this project's 20/40/60 SBM graph, 10-15 trials) | population-unweighted (egalitarian) welfare raises the smallest group's realized reach at neutral $\alpha_{\text{fair}}=0$ by ~0.16 (0.72 -> 0.87 in one 15-trial run) at ~0.5% total-spread cost (occasionally a small gain) |
+| Sec 7 finding | empirical (single 15-trial run, 20/40/60 SBM) | the wrong derivative $N_g u_g^{\alpha-1}$ vs. the per-node marginal $u_g^{\alpha-1}$ of the same objective: smallest group's reach 0.72 -> 0.87; not a fix, not a general result |
 
 ---
 
-## 7. Fairness weighting: population-weighted vs. population-unweighted welfare
+## 7. Fairness weighting: per-node marginal welfare weights
 
-`im_lab/fairness.py` computes the per-group marginal welfare weight $w_g$ that
-reweights each node's reward inside the Lagrangian index (Section 3). It
-implements Rahmattalabi et al.'s isoelastic (CES) welfare exactly as published:
+`im_lab/fairness.py` computes the per-group weight $w_g$ that reweights each
+node's reward inside the Lagrangian index (Section 3). Fairness enters through
+these per-node marginal weights of Rahmattalabi et al.'s isoelastic group-welfare
+objective. Let $N_g$ be the group size, $u_g$ the group's time-averaged realized
+reach fraction, and $x_g=N_g u_g$ the reach count. The controller's reward counts
+individual nodes, so the relevant weight is the per-node marginal
+$\partial W/\partial x_g$.
 
-$$w_g = N_g\, u_g^{\alpha-1}\quad(\alpha\ne 0), \qquad w_g = N_g / u_g\quad(\alpha=0),$$
+- `welfare="rahmattalabi"` (default) uses $W=\sum_g N_g u_g^{\alpha}/\alpha$, for which
+  $$w_g=\frac{\partial W}{\partial x_g}=u_g^{\alpha-1}\quad(\alpha\ne 0),\qquad w_g=\frac{1}{u_g}\quad(\alpha=0).$$
+- `welfare="group_egalitarian"` uses $W=\sum_g u_g^{\alpha}/\alpha$ (each group counted once), for which
+  $$w_g=\frac{u_g^{\alpha-1}}{N_g}\quad(\alpha\ne 0),\qquad w_g=\frac{1}{N_g u_g}\quad(\alpha=0).$$
 
-where $N_g$ is group size and $u_g$ is the group's current time-averaged
-realized reach fraction. This form is **population-weighted**: it is the
-correct marginal utility for maximizing an aggregate social-welfare objective
-$\sum_g N_g u_g^\alpha/\alpha$, in which a group's contribution to total
-welfare scales with its population -- appropriate when the goal genuinely is
-aggregate welfare (more people benefiting counts for more).
+Both are derivatives of the group-welfare objective with respect to per-node
+reach, so neither is a fix for the other. An earlier version of this section
+treated $N_g u_g^{\alpha-1}$ as the Rahmattalabi et al. weight and called the
+population-free form a corrective "egalitarian" reweighting. That was a derivation
+error: $N_g u_g^{\alpha-1}$ is $\partial W/\partial u_g$, the derivative with respect
+to the reach fraction, not the per-node marginal. The `population_weighted` flag
+that encoded this has been removed.
 
-The population weighting has a concrete, measured downside for the stated
-fairness goal of *not neglecting a small group*: for group $g$'s weight to
-exceed group $g'$'s at $\alpha=0$ requires $u_{g'}/u_g > N_{g'}/N_g$, i.e. the
-smaller group must be under-served by a factor proportional to the group-size
-*ratio* before the mechanism reacts at all. On this project's own 3-group
-(20/40/60) SBM graph, at a neutral $\alpha_{\text{fair}}=0$ this "N-dilution"
-kept the smallest group (N=20) at a visibly lower realized reach than the
-largest group (N=60) purely because 3x the reach gap is needed before the
-weight formula starts favoring it.
-
-`group_welfare_weights` (and `MFBWIFair`/`run_mf_bwi_fair`) now also accept
-`population_weighted=False`, which drops the $N_g$ factor and implements the
-standard **egalitarian/Rawlsian-style** isoelastic welfare instead -- counting
-each group once regardless of size:
-
-$$w_g = u_g^{\alpha-1}\quad(\alpha\ne 0), \qquad w_g = 1/u_g\quad(\alpha=0).$$
-
-This is a well-established alternative welfare form in the social-welfare/
-fair-division literature (egalitarian welfare vs. utilitarian/population-
-weighted welfare), not a new mechanism. It is the appropriate choice when
-fairness means each *group* -- not each *person* -- is treated fairly
-regardless of its size.
-
-**Empirical validation** (this project's SIZES=[20,40,60], P_IN=0.07,
-P_OUT=0.008, P_PLUS_RANGE=(0.05,0.15) graph; $\beta=0.15$, $q=0.05$, $T=30$,
-$B=100$, neutral $\alpha_{\text{fair}}=0$, 15 seeds): switching
-`population_weighted` True -> False raised the smallest group's mean realized
-reach from 0.72 to 0.87 (+0.16) while total time-averaged spread moved from
-103.5 to 104.1 (+0.5%, i.e. no meaningful cost). This substantiates the
-intended fix: the egalitarian form protects the small group at a *neutral*
-default setting, without needing to push $\alpha_{\text{fair}}$ to an extreme
-negative value the way the population-weighted form does.
-
-**Default switched to `population_weighted=False`.** The stated design goal
-throughout this project is protecting the worst-off *group*, and the
-population-weighted form measurably fights that goal by construction (a small
-group can be badly under-served and still not move the weights, simply
-because there are few of its members to matter in the aggregate), while the
-egalitarian form achieves the intended protection at a neutral $\alpha$
-setting and at negligible spread cost.
-
-Before switching, flipping the default broke an existing small-graph test
-(`tests/test_mf_bwi_fair.py`, sizes=[8,16], $T=6$), which looked at first like
-a possible numerical instability at extreme $\alpha$ (recall $w_g=u_g^{\alpha-1}$
-can be large when $u_g$ is near its floor). A dedicated diagnostic run
-(round-by-round traces of $u_g$, $w_g$, and per-group spend/reach across both
-weighting modes) ruled that out: no NaN/inf, no degenerate ties -- every value
-stayed an ordinary finite float and the mechanism tracked whichever group was
-*actually* lower-$u_g$ correctly at every step. The real cause was the test's
-premise: it hardcoded "the smaller group is the worst-off one," which only
-holds under the population-weighted form (where $N_g$-dilution chronically
-starves the small group). Under the egalitarian form on that specific small
-graph, a fixed budget covers a larger *fraction* of the small group, so it
-saturates faster and becomes the *better*-off group at the utilitarian
-baseline -- the mechanism was correctly redirecting effort to the group that
-was actually behind, just not the one the test assumed. The test now
-determines the worst-off group per-seed from the $\alpha=1$ baseline rather
-than hardcoding it, and passes under the new default.
+**Empirical note.** On this project's 20/40/60 SBM graph ($\beta=0.15$, $q=0.05$,
+$T=30$, $B=100$, $\alpha_{\text{fair}}=0$, 15 seeds), comparing the wrong derivative
+$N_g u_g^{\alpha-1}$ with the correct per-node marginal $u_g^{\alpha-1}$ raised the
+smallest group's mean realized reach from 0.72 to 0.87, with total spread moving
+from 103.5 to 104.1. This comparison is between a wrong weight and the correct
+per-node marginal of the same objective. It is not evidence that a different
+objective is needed, and the observed under-protection of small groups under the
+wrong weight is an artifact of that derivative. These numbers are from a single
+15-trial run and are not a general result.

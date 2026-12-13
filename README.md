@@ -6,8 +6,7 @@ assumptions break down: diffusion is non-progressive and can be actively reverse
 ("backfire" / negative word-of-mouth), edge influence parameters are not known
 exactly, and the intervention must not neglect a disadvantaged subgroup.
 
-This repository accompanies a manuscript submitted to *IEEE Transactions on
-Computational Social Systems* (see `paper/`).
+This repository accompanies a manuscript in preparation (see `paper/`).
 
 ## What's here
 
@@ -31,7 +30,7 @@ Computational Social Systems* (see `paper/`).
 - **`docs/`** — `theory.md` (proofs: sandwich approximation, hardness,
   closed-form index derivation) and `related_work.md`
 - **`tests/`** — unit tests for every module above (`pytest`)
-- **`paper/`** — the LaTeX manuscript (`main.tex`) and compiled PDF
+- **`paper/`** — the LaTeX manuscript (`fair_backfire_influence_control.tex`) and compiled PDF
 
 ## Key results (see the paper for full detail)
 
@@ -42,9 +41,8 @@ Computational Social Systems* (see `paper/`).
   inner loop with an $O(Km + n\log n)$-per-round procedure, ~2 orders of
   magnitude faster in practice.
 - $(1-1/e)$-hardness is shown to survive backfire exactly.
-- A population-weighting pathology in an existing isoelastic-welfare fairness
-  objective (which under-protects small groups) is identified and corrected
-  with an egalitarian reweighting.
+- Fairness enters through per-node marginal weights $u_g^{\alpha-1}$ of
+  Rahmattalabi et al.'s isoelastic group-welfare objective.
 - On a 120-node synthetic SBM, MF-BWI-Fair sustains spread under
   backfire/recovery where one-shot baselines degrade sharply (>6x the best
   one-shot baseline's spread at the most severe recovery rate tested).
