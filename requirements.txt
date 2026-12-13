@@ -1,4 +1,4 @@
 numpy
-networkx
+networkx==3.6  # SBM generation changed in 3.7; pin reproduces stored graphs
 pytest
 matplotlib

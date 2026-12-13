@@ -108,7 +108,7 @@ def test_tie_break_fill_reduces_leftover_budget_in_the_full_policy():
     still respects the budget."""
     from im_lab import lagrangian_index
     from im_lab.fairness import group_welfare_weights
-    from im_lab.mf_bwi_fair import mean_field_beliefs, field_transition_probs
+    from im_lab.mf_bwi_fair import field_transition_probs, transient_field
 
     G = graphs.stochastic_block_model_graph([10, 10], p_in=0.25, p_out=0.05, seed=11)
     graphs.assign_true_parameters(G, seed=11)
@@ -118,7 +118,8 @@ def test_tie_break_fill_reduces_leftover_budget_in_the_full_policy():
     state = {v: (v % 3 == 0) for v in G.nodes()}  # arbitrary non-trivial state
 
     p_plus_hat, p_minus_hat, q_hat = policy.posterior_means()
-    m = mean_field_beliefs(G, state, p_plus_hat, p_minus_hat, q_hat)
+    # Same field the policy uses by default (field_mode="transient").
+    m = transient_field(G, state, p_plus_hat, p_minus_hat, q_hat, gamma=policy.gamma)
     p01, p10 = field_transition_probs(G, m, p_plus_hat, p_minus_hat, q_hat)
     policy.group_u_avg = policy._group_active_fraction(state)
     policy.group_round_count = {g: 1 for g in policy.group_sizes}

@@ -4,84 +4,63 @@ isoelastic-welfare fairness reweighting.
 Pipeline per round:
   1. Read current posterior-mean estimates of p_plus, p_minus, q from the Bayesian
      tracker (the algorithm never sees the simulator's hidden true parameters).
-  2. Compute mean-field beliefs m_v (an approximate marginal P(active) for every
-     node) via the fixed-point iteration described below -- UNCHANGED from the
-     original design.
+  2. Compute the mean-field field f (an approximate marginal P(active) for every
+     node) in one of three modes (see below).
   3. Compute each group's current marginal welfare weight w_g from its tracked
      time-averaged realized reach u_g (im_lab/fairness.group_welfare_weights).
   4. Build each node's per-round 2-state (inactive=0/active=1) Lagrangian MDP using
-     the mean-field belief vector as the frozen exogenous "field" for its
-     neighbors' states, with reward r_v(s) = w_g * s, and solve the shared-budget
-     Lagrangian relaxation (im_lab/lagrangian_index.py) via bisection on lambda.
-  5. Fill any leftover budget (from the bisection's discreteness) by a greedy
-     tie-break on each node's action-value gap at lambda*.
-  6. Execute actions, observe transitions (unchanged), Bayesian-update (unchanged),
-     and update each group's tracked u_g for next round's w_g computation.
+     the field as the frozen exogenous "field" for its neighbours' states, with
+     reward r_v(s) = w_g * s, and solve the shared-budget Lagrangian relaxation
+     (im_lab/closed_form_index.py by default) for the budget-matching lambda.
+  5. Fill any leftover budget (from the matching's discreteness) by a greedy
+     tie-break on each node's index (optional, fill_leftover=True).
+  6. Execute actions, observe transitions, Bayesian-update, and update each group's
+     tracked u_g for next round's w_g computation.
 
---- Mean-field belief fixed point (unchanged) ---
-Exact per-node marginals require tracking correlations across the whole active-set
-distribution, which is intractable at scale. We use the standard N-intertwined /
-individual-based mean-field approximation from network epidemic models (e.g. the
-SIS mean-field of Van Mieghem et al.): each node's neighbors are replaced by their
-*marginal* activation probabilities m_u, decoupling the joint distribution into a
-product of independent Bernoullis. The steady-state self-consistency equation this
-implies is:
+--- Mean-field one-step map (matches the simulator) ---
+Exact per-node marginals need joint active-set distributions, which are intractable.
+We use the individual-based mean-field approximation: each in-neighbour u of v is
+replaced by its marginal activation probability m_u, and neighbours are treated as
+independent. With
 
-  m_v = m_v * (1-q_v) * prod_u (1 - p_minus[u,v] * m_u)
-        + (1-m_v) * (1 - prod_u (1 - p_plus[u,v] * m_u))
+  A_v(m) = prod_u (1 - p_plus_hat[u,v] m_u)     (no positive trial succeeds)
+  D_v(m) = prod_u (1 - p_minus_hat[u,v] m_u)    (no backfire trial succeeds)
 
-which we solve by fixed-point (Jacobi) iteration from an initialization at the
-node's current observed state, to tolerance 1e-4 or 50 iterations, whichever first.
+the one-step map is
 
-We separately confirmed (via a full read of Ou et al., AAMAS 2022, "Networked
-Restless Multi-Armed Bandits for Mobile Interventions") that their alternative
-concavity-based method for handling network coupling only applies to a
-fundamentally different coupling type (deterministic action-vector coupling, e.g. a
-commuting matrix) and does NOT apply to our bilinear neighbor-STATE coupling (an
-active neighbor's actual random state affects another node's transition
-probability). So this mean-field fixed point remains the right tool here and is
-kept exactly as before; only what CONSUMES it (the index computation) changes.
+  F(m)_v = 1 - A_v(m) + m_v (1 - q_hat_v) D_v(m) A_v(m).
 
---- Lagrangian multi-action index (replaces the old myopic/out-degree heuristic) ---
-The previous index was an explicitly-labeled "NOT a proven Whittle index" one-step
-myopic heuristic with an ad hoc out-degree tie-breaker. We replace it with the
-Lagrangian-relaxation template of:
+An inactive node activates iff some positive trial succeeds (1 - A_v). An active
+node stays active iff it is not naturally deactivated ((1-q) D) or it is RESCUED by
+a successful positive trial from an active in-neighbour (the A-term). The rescue
+path is what the simulator implements (im_lab/simulator.py); omitting it understates
+the survival of active nodes. The stationary beliefs are the fixed point m = F(m),
+computed by Jacobi iteration from the observed state (tol 1e-4, 50 iterations).
 
-    Killian, Perrault, Tambe, "Beyond 'To Act or Not to Act': Fast Lagrangian
-    Approaches to General Multi-Action Restless Bandits," AAMAS 2021.
+The per-node no-action kernel at a field f is
+  p01_v = 1 - A_v(f),    p10_v = (1 - (1 - q_hat_v) D_v(f)) A_v(f).
 
-which bypasses proving indexability for our 3-action (NONE/CONVERT/MAINTAIN)
-setting (Killian et al. note this is "notoriously difficult" for M > 2 actions and
-do not attempt it either) by instead finding the smallest shared Lagrange
-multiplier lambda whose aggregate expected cost across all nodes is <= the round's
-budget B. Originally this was done by bisection on lambda with value iteration per
-node (im_lab/lagrangian_index.py, still available via solver="bisection"). Because
-each node's MDP has only 2 states and 2 actions per state, its Lagrangian value is
-a max of 4 affine functions of lambda, so the per-node switch price (index) and the
-budget-matching lambda are available in closed form; im_lab/closed_form_index.py
-does exactly that and is the default (solver="closed_form"). See that module's
-docstring for the closed forms, what is proved (convexity in lambda, exactness of
-the index scan) and what is only checked numerically (indexability, i.e. that
-the paid-action region in lambda is a down-set). This module only wires the network
-model (mean-field beliefs, posterior means, group welfare weights) into it.
+Field modes (choose the field f):
+  "transient" (default): f = discount-weighted average of m^(t), t < H, where
+      m^(0) = observed state and m^(t+1) = F(m^(t)), with H = ceil(log(0.01) /
+      log(gamma)). This starts from the actual observed state, so an active upstream
+      neighbour still raises p01 on a DAG. The stationary fixed point would wrongly
+      set that probability to zero when the upstream node is expected to recover.
+  "stationary": f = the fixed point of F.
+  "current": f = the observed 0/1 state.
 
---- Fairness (replaces the old per-group budget-floor heuristic) ---
-The previous two-phase "meet each group's floor first" allocator was empirically
-shown, in a prior experiment, to have only a weak effect. We replace it with the
-welfare-OBJECTIVE-FORM reweighting of:
-
-    Rahmattalabi et al., "Fair Influence Maximization: A Welfare Optimization
-    Approach," AAAI 2021 (isoelastic/CES welfare over per-group reach).
-
-See im_lab/fairness.py for the full derivation of the per-group marginal weight
-w_g and the precise (re-documented) meaning of alpha_fair under this new mechanism.
-There are no per-group floors or quotas anywhere in this design: fairness comes
-entirely from reweighting each node's reward by its group's current marginal
-welfare weight, which then competes on equal footing with every other node inside
-the single shared-budget Lagrangian solve.
+--- Index and fairness (unchanged in spirit) ---
+Each node's 2-state, 3-action MDP is solved in Lagrangian form (Killian, Perrault,
+Tambe, AAMAS 2021) with a closed-form index (im_lab/closed_form_index.py; the
+bisection solver in im_lab/lagrangian_index.py is available via solver="bisection").
+Group reward weights are the per-node marginals of the isoelastic welfare of
+Rahmattalabi et al. (AAAI 2021); see im_lab/fairness.py for the derivation and the
+welfare="rahmattalabi" / "group_egalitarian" options.
 """
 
 from __future__ import annotations
+
+import math
 
 import networkx as nx
 import numpy as np
@@ -93,6 +72,84 @@ from .fairness import group_welfare_weights
 from .graphs import group_of_map, group_sizes as graph_group_sizes
 from .simulator import simulate_step, true_params_from_graph
 
+FIELD_MODES = ("transient", "stationary", "current")
+WELFARE_FORMS = ("rahmattalabi", "group_egalitarian")
+
+
+class _GraphArrays:
+    """Node order, node->index map, and edge index arrays (src, dst) for a graph.
+    Dict <-> array conversions use this node/edge order consistently."""
+
+    def __init__(self, G: nx.DiGraph):
+        self.nodes = list(G.nodes())
+        self.index = {v: i for i, v in enumerate(self.nodes)}
+        self.n = len(self.nodes)
+        self.edges = list(G.edges())
+        self.src = np.array([self.index[u] for u, _ in self.edges], dtype=np.intp)
+        self.dst = np.array([self.index[v] for _, v in self.edges], dtype=np.intp)
+
+    def edge_vec(self, d: dict) -> np.ndarray:
+        return np.array([float(d[e]) for e in self.edges], dtype=float)
+
+    def node_vec(self, d: dict) -> np.ndarray:
+        return np.array([float(d[v]) for v in self.nodes], dtype=float)
+
+    def node_dict(self, arr: np.ndarray) -> dict:
+        return {v: float(arr[i]) for i, v in enumerate(self.nodes)}
+
+
+def _products(ga: _GraphArrays, m: np.ndarray, pp: np.ndarray, pm: np.ndarray):
+    """A_v(m) and D_v(m) for all nodes at once, via per-destination log-sums."""
+    with np.errstate(divide="ignore"):
+        log_a = np.log1p(-np.clip(pp * m[ga.src], 0.0, 1.0))
+        log_d = np.log1p(-np.clip(pm * m[ga.src], 0.0, 1.0))
+        A = np.exp(np.bincount(ga.dst, weights=log_a, minlength=ga.n))
+        D = np.exp(np.bincount(ga.dst, weights=log_d, minlength=ga.n))
+    return A, D
+
+
+def _one_step(ga, m, pp, pm, qv):
+    """Corrected mean-field map F(m) (see module docstring)."""
+    A, D = _products(ga, m, pp, pm)
+    return 1.0 - A + m * (1.0 - qv) * D * A
+
+
+def _stationary(ga, m0, pp, pm, qv, tol, max_iter):
+    """Jacobi fixed-point iteration of F from m0, same stopping rule as before."""
+    m = m0.copy()
+    for _ in range(max_iter):
+        new_m = _one_step(ga, m, pp, pm, qv)
+        max_diff = float(np.max(np.abs(new_m - m))) if ga.n else 0.0
+        m = new_m
+        if max_diff < tol:
+            break
+    return m
+
+
+def _transient(ga, m0, pp, pm, qv, gamma, horizon):
+    """Discount-weighted average of m^(0..H-1) with m^(t+1) = F(m^(t))."""
+    m = m0.copy()
+    num = np.zeros(ga.n)
+    den = 0.0
+    for t in range(horizon):
+        w = gamma ** t
+        num += w * m
+        den += w
+        m = _one_step(ga, m, pp, pm, qv)
+    return num / den
+
+
+def _default_horizon(gamma: float, weight_tol: float = 0.01) -> int:
+    if not 0.0 < gamma < 1.0:
+        raise ValueError(f"gamma must be in (0, 1) to derive a horizon, got {gamma!r}")
+    return max(1, int(math.ceil(math.log(weight_tol) / math.log(gamma))))
+
+
+def _field_probs(ga, f, pp, pm, qv):
+    """(p01, p10) arrays at field f: p01 = 1 - A(f), p10 = (1 - (1-q)D(f)) A(f)."""
+    A, D = _products(ga, f, pp, pm)
+    return 1.0 - A, (1.0 - (1.0 - qv) * D) * A
+
 
 def mean_field_beliefs(
     G: nx.DiGraph,
@@ -103,30 +160,36 @@ def mean_field_beliefs(
     tol: float = 1e-4,
     max_iter: int = 50,
 ) -> dict:
-    """Fixed-point mean-field marginals m_v, initialized at the current state."""
-    m = {v: float(state[v]) for v in G.nodes()}
-    preds = {v: list(G.predecessors(v)) for v in G.nodes()}
+    """Stationary mean-field beliefs: Jacobi fixed-point iteration of F from the
+    observed state, to tolerance tol or max_iter iterations, whichever first."""
+    ga = _GraphArrays(G)
+    m = _stationary(
+        ga, ga.node_vec(state), ga.edge_vec(p_plus_hat), ga.edge_vec(p_minus_hat),
+        ga.node_vec(q_hat), tol, max_iter,
+    )
+    return ga.node_dict(m)
 
-    for _ in range(max_iter):
-        max_diff = 0.0
-        new_m = {}
-        for v in G.nodes():
-            act_prod = 1.0
-            deact_prod = 1.0
-            for u in preds[v]:
-                mu = m[u]
-                act_prod *= 1.0 - p_plus_hat[(u, v)] * mu
-                deact_prod *= 1.0 - p_minus_hat[(u, v)] * mu
-            p_activate = 1.0 - act_prod
-            p_stay_active = (1.0 - q_hat[v]) * deact_prod
-            mv = m[v]
-            new_mv = mv * p_stay_active + (1.0 - mv) * p_activate
-            new_m[v] = new_mv
-            max_diff = max(max_diff, abs(new_mv - mv))
-        m = new_m
-        if max_diff < tol:
-            break
-    return m
+
+def transient_field(
+    G: nx.DiGraph,
+    state: dict,
+    p_plus_hat: dict,
+    p_minus_hat: dict,
+    q_hat: dict,
+    gamma: float,
+    weight_tol: float = 0.01,
+    horizon: int | None = None,
+) -> dict:
+    """Discount-weighted transient field: sum_{t<H} gamma^t m^(t) / sum_{t<H} gamma^t,
+    with m^(0) = observed state and m^(t+1) = F(m^(t)). H defaults to
+    ceil(log(weight_tol) / log(gamma)) (44 for gamma=0.9)."""
+    ga = _GraphArrays(G)
+    H = horizon if horizon is not None else _default_horizon(gamma, weight_tol)
+    f = _transient(
+        ga, ga.node_vec(state), ga.edge_vec(p_plus_hat), ga.edge_vec(p_minus_hat),
+        ga.node_vec(q_hat), gamma, H,
+    )
+    return ga.node_dict(f)
 
 
 def field_transition_probs(
@@ -136,31 +199,22 @@ def field_transition_probs(
     p_minus_hat: dict,
     q_hat: dict,
 ) -> tuple[dict, dict]:
-    """Per-node (p01, p10) "no-action" transition probabilities with the mean-field
-    belief vector m plugged in as the frozen exogenous field for every neighbor --
-    i.e. exactly the same formulas used inside mean_field_beliefs' fixed-point
-    update, evaluated once at the CONVERGED m, treating m as consistent with the
-    existing mean-field fixed-point framing (rather than the actual, un-smoothed
-    current neighbor states). These are the transition probabilities fed into each
-    node's Lagrangian MDP (im_lab/lagrangian_index.py) for BOTH branches (s=0 and
-    s=1), since the MDP's value function needs the whole one-step kernel, not just
-    the current-state gain.
+    """Per-node (p01, p10) no-action transition probabilities evaluated at the field m:
 
-      p01(v) = 1 - prod_u (1 - p_plus_hat[u,v] * m_u)         (activate, from s=0)
-      p10(v) = 1 - (1-q_hat[v]) * prod_u (1 - p_minus_hat[u,v] * m_u)  (deactivate, from s=1)
+      p01(v) = 1 - prod_u (1 - p_plus_hat[u,v] * m_u)                      (activate, from s=0)
+      p10(v) = (1 - (1 - q_hat[v]) * prod_u (1 - p_minus_hat[u,v] * m_u))
+               * prod_u (1 - p_plus_hat[u,v] * m_u)                        (deactivate, from s=1)
+
+    p10 is the probability that an active node is deactivated next round: it is
+    naturally deactivated (recovery or backfire) AND not rescued by a successful
+    positive trial. These feed both branches of each node's Lagrangian MDP.
     """
-    p01: dict = {}
-    p10: dict = {}
-    for v in G.nodes():
-        act_prod = 1.0
-        deact_prod = 1.0
-        for u in G.predecessors(v):
-            mu = m[u]
-            act_prod *= 1.0 - p_plus_hat[(u, v)] * mu
-            deact_prod *= 1.0 - p_minus_hat[(u, v)] * mu
-        p01[v] = 1.0 - act_prod
-        p10[v] = 1.0 - (1.0 - q_hat[v]) * deact_prod
-    return p01, p10
+    ga = _GraphArrays(G)
+    p01, p10 = _field_probs(
+        ga, ga.node_vec(m), ga.edge_vec(p_plus_hat), ga.edge_vec(p_minus_hat),
+        ga.node_vec(q_hat),
+    )
+    return ga.node_dict(p01), ga.node_dict(p10)
 
 
 class MFBWIFair:
@@ -180,17 +234,25 @@ class MFBWIFair:
         n_bisect_iters: int = 40,
         n_vi_sweeps: int = 200,
         solver: str = "closed_form",
-        population_weighted: bool = False,
+        welfare: str = "rahmattalabi",
+        field_mode: str = "transient",
+        fill_leftover: bool = True,
     ):
         if solver not in ("closed_form", "bisection"):
             raise ValueError(f"solver must be 'closed_form' or 'bisection', got {solver!r}")
+        if field_mode not in FIELD_MODES:
+            raise ValueError(f"field_mode must be one of {FIELD_MODES}, got {field_mode!r}")
+        if welfare not in WELFARE_FORMS:
+            raise ValueError(f"welfare must be one of {WELFARE_FORMS}, got {welfare!r}")
         self.solver = solver
+        self.field_mode = field_mode
+        self.welfare = welfare
+        self.fill_leftover = fill_leftover
         self.G = G
         self.budget = budget
-        # alpha_fair is now the isoelastic (CES) welfare exponent, NOT the old
-        # per-group floor fraction. See im_lab/fairness.py's module docstring for
-        # its full, redocumented meaning: 1 = utilitarian/size-only weighting,
-        # 0 = proportional fairness, more negative = more leximin-like.
+        # alpha_fair is the isoelastic (CES) welfare exponent; see
+        # im_lab/fairness.py for its meaning (1 = size-only weighting, 0 =
+        # proportional fairness, more negative = more leximin-like).
         self.alpha_fair = alpha_fair
         self.mf_tol = mf_tol
         self.mf_max_iter = mf_max_iter
@@ -198,15 +260,13 @@ class MFBWIFair:
         self.u_floor = u_floor
         self.n_bisect_iters = n_bisect_iters
         self.n_vi_sweeps = n_vi_sweeps
-        # See im_lab/fairness.py's module docstring ("Population-weighted vs.
-        # population-unweighted (egalitarian) welfare") for what this toggles and
-        # when each form is appropriate. Default True preserves prior behavior.
-        self.population_weighted = population_weighted
 
         self.group_of = group_of_map(G)
         self.group_sizes = graph_group_sizes(G)
         self.n = G.number_of_nodes()
         self.nodes = list(G.nodes())
+        self._ga = _GraphArrays(G)
+        self._transient_horizon = _default_horizon(gamma) if field_mode == "transient" else None
         self.nodes_by_group: dict = {g: [] for g in self.group_sizes}
         for v in self.nodes:
             self.nodes_by_group[self.group_of[v]].append(v)
@@ -260,11 +320,19 @@ class MFBWIFair:
             self.group_round_count[g] = c + 1
 
     def choose_actions(self, state: dict, rng: np.random.Generator = None) -> dict:
+        ga = self._ga
         p_plus_hat, p_minus_hat, q_hat = self.posterior_means()
-        m = mean_field_beliefs(
-            self.G, state, p_plus_hat, p_minus_hat, q_hat, self.mf_tol, self.mf_max_iter
-        )
-        p01, p10 = field_transition_probs(self.G, m, p_plus_hat, p_minus_hat, q_hat)
+        pp = ga.edge_vec(p_plus_hat)
+        pm = ga.edge_vec(p_minus_hat)
+        qv = ga.node_vec(q_hat)
+        m0 = ga.node_vec(state)
+        if self.field_mode == "transient":
+            field = _transient(ga, m0, pp, pm, qv, self.gamma, self._transient_horizon)
+        elif self.field_mode == "stationary":
+            field = _stationary(ga, m0, pp, pm, qv, self.mf_tol, self.mf_max_iter)
+        else:
+            field = m0
+        p01_arr, p10_arr = _field_probs(ga, field, pp, pm, qv)
 
         # Bootstrap u_g, on the very first round, from the actual current state
         # (there is no realized-reach history yet); every later round instead uses
@@ -275,12 +343,10 @@ class MFBWIFair:
 
         w = group_welfare_weights(
             self.group_sizes, self.group_u_avg, self.alpha_fair, self.u_floor,
-            population_weighted=self.population_weighted,
+            welfare=self.welfare,
         )
 
         s_arr = np.array([1.0 if state[v] else 0.0 for v in self.nodes])
-        p01_arr = np.array([p01[v] for v in self.nodes])
-        p10_arr = np.array([p10[v] for v in self.nodes])
         w_arr = np.array([w[self.group_of[v]] for v in self.nodes])
 
         cost_convert = float(ACTION_COST[Action.CONVERT])
@@ -307,22 +373,21 @@ class MFBWIFair:
         action_is_paid = action_is_paid.copy()
         total_spend = float(cost_arr.sum())
 
-        # Tie-break fill (step 6 of the redesign): any leftover budget from the
-        # matching's discreteness is filled greedily by descending fill_key
-        # (closed-form index, or action-value gap at lambda* for the bisection
-        # path), exactly like the "act or don't" tie-breaking Lagrangian index
-        # methods use -- this keeps the hard budget invariant intact without
-        # reintroducing any per-group floor/quota mechanism.
-        leftover = self.budget - total_spend
-        if leftover > 1e-9:
-            not_paid_idx = np.where(~action_is_paid)[0]
-            order = sorted(not_paid_idx.tolist(), key=lambda i: fill_key[i], reverse=True)
-            for i in order:
-                c = float(cost_if_paid[i])
-                if c <= leftover + 1e-9:
-                    action_is_paid[i] = True
-                    total_spend += c
-                    leftover -= c
+        # Tie-break fill: any leftover budget from the matching's discreteness is
+        # filled greedily by descending fill_key (closed-form index, or action-value
+        # gap at lambda* for the bisection path). Keeps the hard budget invariant
+        # without any per-group floor/quota mechanism.
+        if self.fill_leftover:
+            leftover = self.budget - total_spend
+            if leftover > 1e-9:
+                not_paid_idx = np.where(~action_is_paid)[0]
+                order = sorted(not_paid_idx.tolist(), key=lambda i: fill_key[i], reverse=True)
+                for i in order:
+                    c = float(cost_if_paid[i])
+                    if c <= leftover + 1e-9:
+                        action_is_paid[i] = True
+                        total_spend += c
+                        leftover -= c
 
         assert total_spend <= self.budget + 1e-9, "MF-BWI-Fair budget invariant violated"
 
@@ -374,9 +439,9 @@ def run_mf_bwi_fair(
     simulator; the policy only ever sees posterior means derived from observations.
 
     Any extra keyword arguments (gamma, u_floor, solver, n_bisect_iters,
-    n_vi_sweeps, mf_tol, mf_max_iter, alpha0, beta0, population_weighted) are
-    forwarded to MFBWIFair's constructor; existing callers that only pass the
-    original positional/keyword arguments are unaffected.
+    n_vi_sweeps, mf_tol, mf_max_iter, alpha0, beta0, welfare, field_mode,
+    fill_leftover) are forwarded to MFBWIFair's constructor; existing callers that
+    only pass the original positional/keyword arguments are unaffected.
     """
     rng = np.random.default_rng(seed)
     p_plus_true, q_true = true_params_from_graph(G)
