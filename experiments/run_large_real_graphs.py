@@ -9,10 +9,12 @@
 
 Both use Weighted-Cascade edge probabilities (fixed) and the full-budget real
 graph protocol: T=30, B=100 (K=20), the beta and q sweep grids of the
-ego-Facebook full-budget runs, 6 trials. Algorithms: IMM (the scalable one-shot
+ego-Facebook full-budget runs. email_eu_core: 6 trials, RG samples 4/16/64.
+ca_grqc: 3 trials, RG samples 4/16 only (the 64-sample variant and the extra
+trials are too slow at 4,158 nodes). Algorithms: IMM (the scalable one-shot
 baseline; the Monte Carlo greedy baselines are too slow at this size),
 MF-BWI-Fair (default observed-state field), and repeated-greedy with a 2-round
-lookahead at each sample count in RG_SAMPLES (algorithm name
+lookahead at each sample count in the graph's RG sample list (algorithm name
 repeated_greedy_s<S>).
 
 Output: experiments/results_multigraph/<name>/{beta,q}_sweep.csv
@@ -47,7 +49,7 @@ from im_lab.simulator import true_params_from_graph  # noqa: E402
 
 DATA = os.path.join(REPO_ROOT, "data")
 RESULTS_DIR = os.path.join(EXP_DIR, "results_multigraph")
-RG_SAMPLES = (4, 16, 64)
+RG_SAMPLES = {"email_eu_core": (4, 16, 64), "ca_grqc": (4, 16)}
 RG_LOOKAHEAD = 2
 
 
@@ -84,20 +86,20 @@ def build_ca_grqc():
     return G
 
 
-def _config(name, build):
+def _config(name, build, n_trials):
     return MC.GraphConfig(
         name=name, build_graph=build, p_plus_mode="fixed",
-        K=20, B=100.0, T=30, N_TRIALS=6, IMM_EPSILON=0.5,
+        K=20, B=100.0, T=30, N_TRIALS=n_trials, IMM_EPSILON=0.5,
         DEFAULT_ALPHA_FAIR=0.0,
         BETA_VALUES=(0.0, 0.1, 0.2, 0.3, 0.5, 0.7),
         Q_VALUES=(0.0, 0.05, 0.1, 0.2, 0.4),
         BETA_SWEEP_Q=0.05, Q_SWEEP_BETA=0.15,
-        REPEATED_GREEDY_LOOKAHEAD=RG_LOOKAHEAD, REPEATED_GREEDY_NUM_SIMS=RG_SAMPLES[0],
+        REPEATED_GREEDY_LOOKAHEAD=RG_LOOKAHEAD, REPEATED_GREEDY_NUM_SIMS=RG_SAMPLES[name][0],
     )
 
 
-CONFIGS = {"email_eu_core": _config("email_eu_core", build_email_eu_core),
-           "ca_grqc": _config("ca_grqc", build_ca_grqc)}
+CONFIGS = {"email_eu_core": _config("email_eu_core", build_email_eu_core, 6),
+           "ca_grqc": _config("ca_grqc", build_ca_grqc, 3)}
 _G = {}
 
 
@@ -127,7 +129,7 @@ def job_fn(job):
     rows.append(MC.metrics_row(sweep, v, "imm", trial, traj, go, gs, rt, n_seeds=len(seeds)))
     traj, rt = MC.run_mfbwi_forward(G, cfg, tb, cfg.DEFAULT_ALPHA_FAIR, qr, trial_seed, sweep, v)
     rows.append(MC.metrics_row(sweep, v, "mf_bwi_fair", trial, traj, go, gs, rt))
-    for S in RG_SAMPLES:
+    for S in RG_SAMPLES[name]:
         traj, rt = MC.run_repeatedgreedy_vec_forward(G, cfg, tb, qr, trial_seed, sweep, v,
                                                      lookahead_rounds=RG_LOOKAHEAD, num_sims=S)
         rows.append(MC.metrics_row(sweep, v, f"repeated_greedy_s{S}", trial, traj, go, gs, rt))
