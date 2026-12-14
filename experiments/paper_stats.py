@@ -101,6 +101,39 @@ def gaps(target, sweeps=("beta", "q", "alpha")):
     tm = [sum(v) / len(v) for v in per_trial.values()]
     m, h = mci(tm)
     print(f"pooled gap vs RG (beta/q points averaged per trial, t-CI over trials): {m:+.2f}% [{m-h:+.2f}, {m+h:+.2f}], n_trials={len(tm)}, positive {sum(x > 0 for x in tm)}/{len(tm)}")
+    rg_curve(target)
+
+
+RG_VARIANTS = (("repeated_greedy_s4", 4), ("repeated_greedy", 16), ("repeated_greedy_s64", 64))
+
+
+def rg_curve(target):
+    """Pooled MF-vs-RG spread gap and runtime ratio for each RG sample count
+    (beta/q points averaged per trial, t-CI over trials)."""
+    per = {a: {} for a, _ in RG_VARIANTS}
+    rt = {a: [] for a, _ in RG_VARIANTS}
+    mft = []
+    for s in ("beta", "q"):
+        try:
+            d = load(target, s)
+        except FileNotFoundError:
+            continue
+        for p in sorted({k[1] for k in d}):
+            mf = vals(d, "mf_bwi_fair", p)
+            mft += vals(d, "mf_bwi_fair", p, "runtime_s")
+            for a, _ in RG_VARIANTS:
+                if (a, p) not in d:
+                    continue
+                for i, (x, y) in enumerate(zip(mf, vals(d, a, p))):
+                    per[a].setdefault(i, []).append((x - y) / y * 100)
+                rt[a] += vals(d, a, p, "runtime_s")
+    for a, S in RG_VARIANTS:
+        if not per[a]:
+            continue
+        tm = [sum(v) / len(v) for v in per[a].values()]
+        m, h = mci(tm)
+        ratio = (sum(rt[a]) / len(rt[a])) / (sum(mft) / len(mft))
+        print(f"  RG S={S:<3} pooled MF gap {m:+.2f}% [{m-h:+.2f}, {m+h:+.2f}]  RG/MF runtime {ratio:.1f}x")
 
 
 if __name__ == "__main__":
