@@ -34,8 +34,7 @@ Engineering. Author identity withheld for review.}}
 \begin{abstract}
 The classical influence-maximization guarantee assumes progressive
 diffusion, a monotone submodular objective, known parameters and no
-fairness requirement. We study influence control when all four fail at
-once: active nodes can recover or be turned back by their neighbors
+fairness requirement. We study influence control when all four fail: active nodes can recover or be turned back by their neighbors
 (backfire), edge probabilities are uncertain, and a disadvantaged group
 must not be neglected. We show that spontaneous recovery alone preserves
 monotone submodularity and that backfire is what breaks it. A sandwich
@@ -43,15 +42,16 @@ approximation gives a $\rho(1-1/e)$ guarantee for every backfire
 intensity, with a per-instance certificate of 0.43--0.63 on our benchmark,
 and $(1-1/e)$-hardness survives backfire. For repeated intervention we
 derive a closed-form Lagrangian index for the per-node control problem,
-which makes each round $O(Km+n\log n)$. The controller,
+making each round $O(Km+n\log n)$. The controller,
 MF-BWI-Fair, adds Bayesian parameter tracking and group-welfare weights.
 On eight synthetic and real graphs it sustains spread under backfire and
-recovery, where one-shot seeding with one round's budget loses up to
-85\% of its spread. It is not the strongest controller: it ends between
+recovery, where one-shot seeding loses up to
+85\% of its spread. It is not the strongest controller. It ends between
 $4.3\%$ behind and $2.2\%$ ahead of a repeated-greedy planner that knows
-the true parameters and uses 5--61 times its compute, the planner pulls
-ahead with more samples, and a budget-matched IMM heuristic with the
-true parameters is $2.3$--$3.4\%$ ahead on dense real graphs.
+the true parameters and uses 5--61 times its compute, and budget-matched
+IMM with the true parameters is $2.3$--$3.4\%$ ahead on dense
+real graphs. On two larger real networks it falls $6$--$17\%$ behind the
+planner and slightly behind one-shot IMM.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -147,7 +147,8 @@ combine exactly two (Section~\ref{sec:related}).
   closed-form Lagrangian index, and per-node marginal welfare weights for
   the isoelastic group-welfare objective of~\cite{rahmattalabi2021fair}.
 \item \textbf{An evaluation designed to find where the controller loses}
-  (Section~\ref{sec:results}): eight graphs (nine configurations), a
+  (Section~\ref{sec:results}): ten graphs (eleven configurations, two of
+  them real networks with up to 4{,}158 nodes), a
   repeated-greedy planner given the true parameters and run at three
   sample counts so that its cost--quality curve is visible, budget-matched
   variants of IMM, and a one-factor-at-a-time study of the experimental
@@ -158,13 +159,18 @@ combine exactly two (Section~\ref{sec:related}).
 than any single design choice: under backfire and recovery, one-shot
 seeding with one round's budget loses most of its spread on the
 synthetic graphs, while the sequential methods sustain it; on the dense
-real graphs MF-BWI-Fair's lead over it is smaller, $1$--$30\%$.
+real graphs MF-BWI-Fair's lead over it is smaller, $1$--$30\%$, and on
+the two larger real networks MF-BWI-Fair is $1$--$4\%$ behind one-shot
+IMM, although repeated greedy is still well ahead of it.
 Among sequential methods, MF-BWI-Fair is a cheap point on a
 cost--quality curve, not its top. A repeated-greedy planner that knows
 the true parameters and evaluates 16 Monte Carlo samples per candidate
 per round costs 5--61 times as much, and MF-BWI-Fair ends between $4.3\%$
 behind and $2.2\%$ ahead of it in spread, depending on the graph; with 64
-samples it is ahead on every graph except one, where the two tie. On the
+samples it is ahead on every one of these eight graphs except one, where
+the two tie. On two
+larger real networks, email-Eu-core and ca-GrQc, the gap grows to
+$6.3\%$ and $17.1\%$. On the
 dense real graphs a simple heuristic that also uses the true parameters,
 IMM re-seeding with maintenance, is $2.3$--$3.4\%$ ahead, about as
 strong as RG$_{16}$. Part of the gap is the price of learning the parameters online
@@ -763,8 +769,8 @@ Figure~\ref{fig:pipeline}. Each round:
   $\gamma=0.9$); and the stationary fixed point of $F$, which is
   identically zero on a directed acyclic graph with positive recovery
   rates. We chose the observed-state field on two graphs, the main
-  benchmark and the largest real graph; Section~\ref{sec:results-ablation}
-  reports all three fields on all eight graphs, so the other six are
+  benchmark and the largest ego-Facebook graph; Section~\ref{sec:results-ablation}
+  reports all three fields on the eight main graphs, so the other six are
   out-of-sample checks of that choice. The network-coupling method of Ou et
   al.~\cite{ou2022networked} does not apply here, since it requires a
   deterministic action-vector coupling rather than the bilinear
@@ -915,8 +921,10 @@ activation nor fails to cascade at all, either of which would mask the
 effects under study. This is the primary benchmark reported in
 Section~\ref{sec:results-main}; Section~\ref{sec:results-multigraph}
 additionally reports the same comparison on three further
-synthetic graphs at different scales and topologies and on three real
-social networks, checking that the main benchmark's qualitative finding
+synthetic graphs at different scales and topologies and on five real
+networks (three ego-Facebook friendship graphs, the email-Eu-core network
+with its real department labels, and the ca-GrQc co-authorship network),
+checking that the main benchmark's qualitative finding
 does not depend on this one hand-tuned graph, plus a fourth, larger
 synthetic graph whose community sizes follow the largest real one.
 
@@ -994,7 +1002,9 @@ use 6 trials (4 on \texttt{large\_sbm}), 4 values each of $\beta$
 samples for the one-shot seed selection (CELF 20, Fair-greedy 8,
 Saturate Greedy 20). The reduced \texttt{real\_facebook\_348}
 configuration uses $T=12$, $K/B=10/50$, 4 trials and $q=0.3$ in its
-$\beta$ sweep.
+$\beta$ sweep. The two larger real networks (Section~\ref{sec:results-multigraph})
+use the full-budget protocol with 6 trials (email-Eu-core) and 3 trials
+(ca-GrQc).
 
 \textbf{Metrics.} (a) time-averaged active-node count over the full
 horizon; (b) per-group reach fraction (own-group-size-normalized,
@@ -1110,7 +1120,7 @@ output on matched inputs.
 
 \subsubsection{Runtime scaling}
 \label{sec:results-scaling}
-The graphs in our spread experiments have at most 1{,}065 nodes, too
+The graphs in our spread experiments have at most 4{,}158 nodes, too
 few to test the per-round complexity of Theorem~\ref{thm:complexity}, so
 we separately time one MF-BWI-Fair decision on Barabasi--Albert graphs
 from $n=100$ to $n=100{,}000$ at fixed average degree $\approx6$ ($m=3$
@@ -1173,7 +1183,7 @@ process correlates them.
 
 \textbf{Which field to use.} This drift motivates the choice of field.
 Table~\ref{tab:field-ablation} runs MF-BWI-Fair with each of the three
-fields of Section~\ref{sec:algorithm} on all eight graphs (nine
+fields of Section~\ref{sec:algorithm} on the eight main graphs (nine
 configurations, counting the reduced-budget run of
 \texttt{real\_facebook\_348}), at every point of
 the $\beta$ and $q$ sweeps and with the trial seeds of the main
@@ -1187,7 +1197,7 @@ mean spread in 83 of the 84 (configuration, sweep point) cells, including
 all 62 cells of the seven out-of-sample configurations. The exception is the main benchmark at $q=0.4$,
 where all three fields are within one confidence half-width (102.7, 102.9,
 103.1; $\pm0.5$). It also has the highest mean min-group reach on every
-graph. The differences are small on the dense real graphs and largest
+one of these graphs. The differences are small on the dense real graphs and largest
 on the two graphs with six communities: on
 \texttt{real\_facebook\_3437}, relative to RG$_{16}$ and averaged over the
 $\beta$ and $q$ points, the observed-state field is $4.1\%$ behind, the
@@ -1253,7 +1263,8 @@ generalization on three further synthetic graphs -- \texttt{small\_sbm}
 (60 nodes), \texttt{large\_sbm} (240 nodes, double every block size of the
 main benchmark), and \texttt{barabasi\_albert} (150 nodes, a structurally
 different scale-free topology) -- and on three real social networks at
-increasing scale, all connected friendship subgraphs from the SNAP
+increasing scale (two larger real networks follow at the end of this
+section), all connected friendship subgraphs from the SNAP
 ego-Facebook dataset~\cite{mcauley2012learning}: \texttt{real\_facebook\_348}
 (224 nodes, 6{,}384 directed arcs), \texttt{real\_facebook\_686} (168 nodes,
 3{,}312 arcs), and \texttt{real\_facebook\_3437} (532 nodes, 9{,}624
@@ -1438,7 +1449,54 @@ all four            & $+1.0$ & $+1.4$ & $+1.5$ & $-4.4$  & $+24.3$ & $+18.0$ \\
 \end{tabular}
 \end{table}
 
-% LARGE_REAL_GRAPHS_PLACEHOLDER
+\textbf{Two larger real networks.} To test the comparison beyond the
+ego-Facebook graphs we add two SNAP networks~\cite{leskovec2007graph,yin2017local}
+with Weighted-Cascade probabilities and the full-budget protocol ($T=30$,
+$K/B=20/100$, the same 6 $\beta$ and 5 $q$ values). email-Eu-core (largest
+component: 986 nodes, 32{,}128 arcs) is the only graph in this paper with
+\emph{real} group labels: the six largest departments plus one residual
+group. ca-GrQc (4{,}158 nodes, 26{,}844 arcs) uses detected communities of
+at least 200 nodes plus a residual group (8 groups). The Monte Carlo
+one-shot baselines are too slow at this size, so the one-shot reference is
+IMM with $K$ seeds. email-Eu-core uses 6 trials and RG$_{4,16,64}$;
+ca-GrQc uses 3 trials and RG$_{4,16}$ only, because RG$_{64}$ would take
+about an hour per run. Table~\ref{tab:large-real} gives the result.
+On email-Eu-core MF-BWI-Fair is behind every RG variant at all 66
+(sweep point, trial) pairs, by $5.9$--$6.7\%$ pooled, and its min-group
+reach is about 4 points lower; it is also $0.9\%$ behind one-shot IMM,
+ahead of it only at $q=0.4$ ($+2.7\%$) and level at $\beta\ge0.5$.
+On ca-GrQc the gap is much wider. MF-BWI-Fair is $16.6\%$ behind RG$_4$
+and $17.1\%$ behind RG$_{16}$ (all 33 pairs), widening to $23.8\%$ at
+$q=0.4$, with min-group reach about 12 points lower; it is $3.8\%$ behind
+one-shot IMM in spread but 2.7 points ahead of it in min-group reach.
+RG$_{16}$ pays for this with about 20 minutes per run against 3.4\,s.
+One plausible reading is that on these larger, sparser graphs much of the
+value of an action lies several hops away, which RG's simulated lookahead
+captures and a per-node index computed from the neighbors' current state
+does not; we have not tested this explanation directly.
+These two graphs are the least favorable in the study for the index
+policy, and we report them as such.
+
+\begin{table}[t]
+\centering
+\caption{Larger real networks: MF-BWI-Fair's pooled spread gap (\%) to
+each baseline with a 95\% $t$-interval over trials, its min-group-reach
+difference to RG$_{16}$ (MR, points), and the RG$_{16}$/MF-BWI-Fair runtime
+ratio of mean runtimes (Cost). email = email-Eu-core, 6 trials; $^\dagger$GrQc = ca-GrQc,
+3 trials, no RG$_{64}$.}
+\label{tab:large-real}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{lcccccc}
+\toprule
+Graph & RG$_4$ & RG$_{16}$ & RG$_{64}$ & IMM & MR & Cost \\
+\midrule
+email & $-5.9\pm0.2$ & $-6.3\pm0.3$ & $-6.7\pm0.2$ & $-0.9\pm0.4$ & $-3.8$ & $41\times$ \\
+GrQc$^\dagger$ & $-16.6\pm0.8$ & $-17.1\pm0.7$ & -- & $-3.8\pm1.4$ & $-12.1$ & $345\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 \subsection{Validation against the original authors' IMM implementation}
 \label{sec:results-imm}
@@ -1469,13 +1527,17 @@ benchmark's 120 nodes.
 MF-BWI-Fair on a cost--quality curve rather than at its top. Acting every
 round is worth more than any refinement of how to act: every sequential
 method beats one-shot seeding with one round's budget under backfire and
-recovery, by a wide margin on the synthetic graphs. Spending the whole
+recovery on the eight main configurations, by a wide margin on the
+synthetic graphs; on the two larger real networks repeated greedy still
+does, by $5$--$16\%$, but MF-BWI-Fair does not. Spending the whole
 budget up front is a different matter, and on the densest real graph it
 is the best method we tested. Among sequential methods, MF-BWI-Fair is
 between $4.3\%$ behind and $2.2\%$ ahead of a planner that knows the true
 parameters and spends 5--61 times as much compute (RG$_{16}$) on the
 eight full configurations, and more samples make the planner stronger
-still. (The runtime ratios are approximate: MF-BWI-Fair and RG were run
+still. On the two larger real networks the gap is wider, $6.3\%$ on
+email-Eu-core and $17.1\%$ on ca-GrQc, so on the real graphs we tested
+the index policy's relative standing worsens as the graphs grow. (The runtime ratios are approximate: MF-BWI-Fair and RG were run
 in separate batches on the same machine.) On the dense real graphs, IMM
 re-seeding with maintenance, which uses the true parameters but no
 lookahead, is about as strong as RG$_{16}$. Two factors explain part of the gap.
@@ -1504,7 +1566,8 @@ correlations between neighbors and the forecast error compounds over
 rounds (Section~\ref{sec:results-ablation}), whereas the observed-state
 kernel is exact for the one step the per-node MDP uses. This explanation
 is consistent with the accuracy measurements, but we have not tested it
-causally. % LARGE_REAL_DISCUSSION_PLACEHOLDER
+causally. The two larger real networks were run only with the
+observed-state field.
 
 \textbf{Repeated-greedy knows the true parameters; MF-BWI-Fair does not.}
 We give repeated-greedy the true diffusion parameters as a strong-baseline
@@ -1617,14 +1680,18 @@ for an established group-welfare objective.
 
 Empirically, acting every round matters most: under backfire and
 recovery every sequential method outperforms one-shot seeding with one
-round's budget, by a wide margin on the synthetic graphs.
+round's budget on the eight main configurations, by a wide margin on the
+synthetic graphs.
 MF-BWI-Fair is a cheap point on the cost--quality curve of sequential
 control: it ends between $4.3\%$ behind and $2.2\%$ ahead of a
 repeated-greedy planner that knows the true parameters and uses 16
 samples at 5--61 times its compute, and the planner moves ahead with more
 samples; on dense real graphs a
 budget-matched IMM heuristic with maintenance and the true parameters is
-also ahead. The welfare weights raise min-group reach at no measurable
+also ahead. On two larger real networks the planner's lead grows to
+$6$--$17\%$ and MF-BWI-Fair falls slightly behind one-shot IMM, so the
+index policy's advantage is speed and freedom from the true parameters,
+not spread at scale. The welfare weights raise min-group reach at no measurable
 cost in
 spread, but they do not make MF-BWI-Fair fairer than the stronger
 planner. A one-factor study shows that an earlier, larger advantage on a

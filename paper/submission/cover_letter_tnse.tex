@@ -39,11 +39,15 @@ neglected. Its contributions are:
   given the true parameters at three levels of compute.
 \end{itemize}
 
-We report the empirical results as they are. Acting every round matters
-far more than any single design choice, and our controller is a fast
-point on a cost--quality curve: a repeated-greedy planner that knows the
-true parameters and spends 5 to 61 times as much compute is within a few
-percent of it and moves ahead with more compute.
+We report the empirical results as they are. Our controller is a fast
+point on a cost--quality curve, not its top. On eight synthetic and real
+networks a repeated-greedy planner that knows the true parameters and
+spends 5 to 61 times as much compute ends within a few percent of it and
+moves ahead with more compute. On two larger real networks, with up to
+4{,}158 nodes, the planner is 6 to 17\% ahead and our controller falls
+slightly behind one-shot IMM. What the controller offers is near-linear
+per-round cost, no need for the true parameters, and an interpretable
+per-node priority.
 
 The manuscript fits the journal's scope in dynamics and control of
 processes on networks, combining network-diffusion theory with sequential
