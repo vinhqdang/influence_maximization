@@ -244,6 +244,16 @@ W.~Chen, Y.~Wang, and S.~Yang, ``Efficient influence maximization in social
   networks,'' in \emph{Proceedings of the 15th ACM SIGKDD International
   Conference on Knowledge Discovery and Data Mining (KDD)}, 2009.
 
+\bibitem{leskovec2007graph}
+J.~Leskovec, J.~Kleinberg, and C.~Faloutsos, ``Graph evolution: Densification
+  and shrinking diameters,'' \emph{ACM Transactions on Knowledge Discovery from
+  Data}, vol.~1, no.~1, p.~2, 2007.
+
+\bibitem{yin2017local}
+H.~Yin, A.~R. Benson, J.~Leskovec, and D.~F. Gleich, ``Local higher-order graph
+  clustering,'' in \emph{Proceedings of the 23rd ACM SIGKDD International
+  Conference on Knowledge Discovery and Data Mining}, 2017, pp. 555--564.
+
 \bibitem{vondrak2013symmetry}
 J.~Vondr{\'a}k, ``Symmetry and approximability of submodular maximization
   problems,'' \emph{SIAM Journal on Computing}, vol.~42, no.~1, 2013.
