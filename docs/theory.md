@@ -252,14 +252,25 @@ that analysis has not been carried out. Killian et al. call indexability
 **Theorem 3.4 (per-round complexity).** With Props. 3.1-3.3, one round of the
 control policy costs
 $$O\big(K\,m\;+\;n\log n\big),$$
-where $K$ is the number of mean-field forecast iterations $m^{(t+1)}=F(m^{(t)})$,
-$t<K$, with $\gamma^K<0.01$ (so $K=44$ at $\gamma=0.9$). The field is the
-discount-weighted average of these iterates, not a stationary fixed point (on a DAG
-with positive recovery the stationary fixed point is identically zero). The $n\log n$ term is sorting nodes by
-$\lambda^*_v$ and filling the budget greedily; it is *exactly* equivalent to
-"smallest $\lambda$ with aggregate cost $\le B$", the target of the bisection it
-replaces (which cost $O(n\cdot I_{\text{bisect}}\cdot I_{\text{VI}})$, about
-$8\,000\,n$ scalar operations per round in our configuration).
+where $K$ is the number of evaluations of the map $F$ used to build the belief
+field. The default field is the observed state ($m=s$), so $K=1$ and the
+per-node kernel is the exact one-step kernel at the current state. The
+transient variant iterates $m^{(t+1)}=F(m^{(t)})$ for $t<K$ with $\gamma^K<0.01$
+($K=44$ at $\gamma=0.9$) and averages the iterates with discount weights; the
+stationary variant uses the fixed point of $F$ (identically zero on a DAG with
+positive recovery). On all nine experiment graphs the observed-state field gives
+the highest spread in 83 of 84 sweep cells (the field was chosen on the main
+benchmark and real_facebook_3437; see
+`experiments/results_multigraph/diagnostics/field_mode_ablation_summary.csv`).
+The $n\log n$ term is sorting nodes by $\lambda^*_v$ and making one greedy pass
+that funds every action still fitting in the budget. The first stretch of that
+pass, up to the first action that does not fit, is the common-price threshold
+allocation ("smallest $\lambda$ with aggregate cost $\le B$") targeted by the
+bisection it replaces (which cost $O(n\cdot I_{\text{bisect}}\cdot I_{\text{VI}})$,
+about $8\,000\,n$ scalar operations per round in our configuration). The pass
+then continues past that point, so the allocation is an index-ordered greedy
+knapsack, not a threshold policy; without the continuation, the all-tied round 0
+funds nothing.
 
 For comparison: naive KKT greedy with Monte Carlo is $O(k\,n\,R\,m)$ per seed
 set; IMM (Tang, Shi & Xiao 2015) is $O\big((k+\ell)(n+m)\log n/\varepsilon^2\big)$
