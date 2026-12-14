@@ -143,7 +143,22 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+    summarize(rows)
+    print(f"done in {time.time() - t0:.0f}s -> {OUT_CSV}, {SUMMARY_CSV}", flush=True)
 
+
+def _read_rows():
+    with open(OUT_CSV, newline="") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        r["param"] = float(r["param"]); r["trial"] = int(r["trial"])
+        r["time_avg_spread"] = float(r["time_avg_spread"]); r["min_group_reach"] = float(r["min_group_reach"])
+    return rows
+
+
+def summarize(rows):
+    """Write SUMMARY_CSV; gaps are relative to the current repeated_greedy rows
+    of the sweep CSVs (lookahead 2, 16 CRN samples per round)."""
     rg = _rg_means()
     cells = defaultdict(lambda: defaultdict(list))
     for r in rows:
@@ -164,8 +179,11 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(summ[0]))
         w.writeheader()
         w.writerows(summ)
-    print(f"done in {time.time() - t0:.0f}s -> {OUT_CSV}, {SUMMARY_CSV}", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--summarize-only" in sys.argv:
+        summarize(_read_rows())
+    else:
+        main()
