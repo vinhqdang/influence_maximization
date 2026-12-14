@@ -1,0 +1,70 @@
+\documentclass[11pt]{letter}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+
+\signature{Quang-Vinh Dang}
+\address{Quang-Vinh Dang \\ British University Vietnam \\ Hung Yen, Vietnam \\
+vinh.dq4@buv.edu.vn \\ ORCID 0000-0002-3877-8024}
+
+\begin{document}
+
+\begin{letter}{Editor-in-Chief\\IEEE Transactions on Network Science and Engineering}
+
+\opening{Dear Editor,}
+
+I am pleased to submit the manuscript ``Fair, Non-Progressive Influence
+Control Under Backfire and Parameter Uncertainty'' for consideration as a
+regular paper in IEEE Transactions on Network Science and Engineering.
+
+The paper studies how to steer a diffusion process on a network when the
+assumptions behind classical influence maximization fail together: active
+nodes can recover or be turned back by their neighbors, edge
+probabilities are uncertain, and a disadvantaged group must not be
+neglected. Its contributions are:
+
+\begin{itemize}
+\item a proof that spontaneous recovery alone preserves monotone
+  submodularity of cumulative spread on any graph, while neighbor-driven
+  backfire destroys it;
+\item a sandwich approximation with a $\rho(1-1/e)$ guarantee for every
+  backfire intensity, a per-instance certificate that we compute, and a
+  proof that $(1-1/e)$-hardness survives backfire;
+\item a closed-form Lagrangian index for the per-node control problem,
+  which makes each round of control near-linear in the size of the
+  network;
+\item an evaluation on eight synthetic and real networks, plus two larger
+  real networks, that compares the resulting controller with one-shot
+  seeding, budget-matched IMM variants and a repeated-greedy planner
+  given the true parameters at three levels of compute.
+\end{itemize}
+
+We report the empirical results as they are. Acting every round matters
+far more than any single design choice, and our controller is a fast
+point on a cost--quality curve: a repeated-greedy planner that knows the
+true parameters and spends 5 to 61 times as much compute is within a few
+percent of it and moves ahead with more compute.
+
+The manuscript fits the journal's scope in dynamics and control of
+processes on networks, combining network-diffusion theory with sequential
+control on graphs.
+
+An earlier version of this work was reviewed by IEEE Transactions on
+Knowledge and Data Engineering and was not accepted. The present
+manuscript has been substantially revised in response to that review:
+the mean-field update and the fairness weights were corrected, the
+evaluation was extended with budget-matched baselines, a stronger
+planner, a one-factor-at-a-time study and two further real networks, and
+several claims were withdrawn or weakened. A change log mapping each
+concern of that review to the corresponding change is available on
+request.
+
+This manuscript is original, has not been published, and is not under
+consideration elsewhere. I have no conflicts of interest to declare. Code
+and data to reproduce every result are available in a public repository,
+whose address will be provided after review.
+
+\closing{Sincerely,}
+
+\end{letter}
+\end{document}
