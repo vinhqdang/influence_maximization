@@ -41,27 +41,26 @@ probabilities are never known exactly, and interventions must not neglect a
 disadvantaged subpopulation. We study this combined relaxation. A sandwich
 approximation built from two monotone-submodular surrogates yields a
 $\rho(1-1/e)$ guarantee for \emph{every} backfire intensity
-$\beta\in[0,1)$, tight at $\beta=0$, with a per-instance, directly
-computable certificate; $(1-1/e)$-hardness survives backfire exactly. A
-closed-form Lagrangian index for the resulting 2-state/3-action per-node
+$\beta\in[0,1)$, tight at $\beta=0$, with a per-instance certificate that
+we compute on our benchmark; $(1-1/e)$-hardness survives backfire exactly.
+A closed-form Lagrangian index for the resulting 2-state/3-action per-node
 control problem replaces a bisection-plus-value-iteration inner loop with
 an $O(Km+n\log n)$-per-round procedure, roughly two orders of magnitude
-faster in practice. We also identify and correct a population-weighting
-pathology in an existing isoelastic-welfare fairness objective that
-systematically under-protects small groups, replacing it with an
-egalitarian reweighting. These pieces combine into MF-BWI-Fair, a control
-policy that further adds mean-field belief propagation and Bayesian
-parameter tracking. On a synthetic benchmark, MF-BWI-Fair sustains spread
-under backfire and recovery where one-shot baselines -- including
-independently reimplemented published algorithms (IMM, He--Kempe's robust
-Saturate Greedy) -- degrade sharply, and the fairness fix raises
-worst-off-group reach at negligible spread cost. The finding generalizes
-across four further synthetic graphs and three real Facebook ego-networks
-at increasing scale (224--532 nodes), with one disclosed exception: on the
-largest, most community-structured real graph, a more expensive rollout
-baseline retains a small, stable edge, examined in the Discussion section.
-We additionally validate our IMM reimplementation directly against the
-original authors' own C++ code.
+faster in practice. These pieces combine into MF-BWI-Fair, a control
+policy that adds Bayesian parameter tracking, a transition kernel that is
+exact at the observed network state, and
+per-node marginal weights for an isoelastic group-welfare objective. On a
+synthetic benchmark, MF-BWI-Fair sustains spread under backfire and
+recovery where one-shot baselines -- including independently
+reimplemented published algorithms (IMM, He--Kempe's robust Saturate
+Greedy) -- degrade sharply, and it leads a budget-matched repeated-greedy
+rollout baseline that is given the true parameters, by 2--33\% on the
+main benchmark. The lead holds on four further synthetic graphs (pooled
+$+8$--$15\%$) and is small (pooled $+0.7$--$2.5\%$) on three real Facebook
+ego-networks of 168--532 nodes, with no sweep point where repeated-greedy
+is significantly ahead. The default belief field was chosen on two of the
+eight graphs; an ablation on all of them reports every field. We additionally validate our IMM reimplementation against the
+original authors' C++ code.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -108,8 +107,8 @@ Prior work has relaxed these assumptions one, or occasionally two, at a
 time (Section~\ref{sec:related}). This paper studies all four relaxations
 \emph{together}: a model with recovery and backfire-driven deactivation
 (relaxing A1 and, as we show, A2), Bayesian tracking of unknown influence
-and recovery parameters (relaxing A3), and an egalitarian-welfare
-fairness objective over groups (relaxing A4). Our literature search found no
+and recovery parameters (relaxing A3), and an isoelastic group-welfare
+fairness objective (relaxing A4). Our literature search found no
 existing paper that combines all four axes; the two closest works each
 combine exactly two (Section~\ref{sec:related}).
 
@@ -120,12 +119,13 @@ combine exactly two (Section~\ref{sec:related}).
   or is backfired by an active in-neighbor, and any node -- active or not --
   can be (re-)activated by a successful positive trial from an active
   in-neighbor.
-\item \textbf{A proven submodularity result for recovery alone}
-  (Lemma~\ref{lem:recovery-submodular}): spontaneous, state-independent
-  recovery preserves monotone submodularity of cumulative spread on any
-  graph, via a layered live-edge-graph reachability argument. This isolates
-  recovery as the "free" relaxation; neighbor-dependent backfire is what
-  destroys the coverage structure.
+\item \textbf{Submodularity under recovery alone}
+  (Lemma~\ref{lem:recovery-submodular}): adapting the layered reduction of
+  non-progressive processes in Section~5 of Kempe et
+  al.~\cite{kempe2003maximizing}, with spontaneous recovery represented as a
+  random self-edge, cumulative spread stays monotone submodular on any
+  graph. This isolates recovery as the "free" relaxation;
+  neighbor-dependent backfire is what destroys the coverage structure.
 \item \textbf{A sandwich approximation theorem} (Theorem~\ref{thm:sandwich},
   \emph{proven}, instantiating the general sandwich technique
   of~\cite{lu2015competition} together with~\cite{nemhauser1978analysis}):
@@ -133,12 +133,13 @@ combine exactly two (Section~\ref{sec:related}).
   taken over two monotone-submodular surrogates and the raw objective
   achieves $\rho(1-1/e)\,\mathrm{OPT}_\beta$, where $\rho$ is an
   instance-dependent sandwich ratio that degenerates to the tight $1-1/e$
-  bound at $\beta=0$. The guarantee is also directly instance-certifiable:
-  a returned set ships its own approximation ratio, computable by simulating
-  the two $\beta=0$ surrogates.
+  bound at $\beta=0$. Given an exact value oracle, the greedy set on the
+  upper surrogate also carries a per-instance certificate computable by
+  simulation; we report its value on the main benchmark.
 \item \textbf{A closed-form Lagrangian index} (Propositions~\ref{prop:closedform}--\ref{prop:indexability},
   Theorem~\ref{thm:complexity}, \emph{proven} except for indexability itself,
-  which is checked numerically and explicitly flagged as such) for the
+  which is checked numerically on 20{,}000 random instances and explicitly
+  flagged as such) for the
   resulting 2-state/3-action per-node control problem, reducing the
   per-round decision from bisection with per-node value iteration to
   $O(Km+n\log n)$ -- an approximately $130\times$ speedup measured in this
@@ -149,17 +150,13 @@ combine exactly two (Section~\ref{sec:related}).
   $\beta$-dependent constant-factor worsening is numerically plausible but
   remains an open conjecture, not a claimed result of this paper
   (Section~\ref{sec:limitations}).
-\item \textbf{A corrected fairness mechanism}: we identify a measured
-  population-weighting pathology in the isoelastic welfare objective
-  of~\cite{rahmattalabi2021fair} (small groups are protected only once
-  under-served by a factor proportional to a group-size ratio) and replace
-  it with an egalitarian (population-unweighted) reweighting that protects
-  the worst-off group at a neutral default setting.
-\item \textbf{MF-BWI-Fair}, a control policy combining mean-field belief
-  propagation, Bayesian posterior tracking, the closed-form Lagrangian
-  index, and the corrected welfare reweighting, together with a preliminary
-  comparison against six algorithms including independently-verified
-  reimplementations of two published baselines.
+\item \textbf{MF-BWI-Fair}, a control policy combining Bayesian posterior
+  tracking, a per-node transition kernel that is exact at the observed
+  network state (mean-field forecasts are evaluated as variants), the
+  closed-form Lagrangian index, and per-node marginal welfare weights for
+  the isoelastic group-welfare objective of~\cite{rahmattalabi2021fair},
+  together with a comparison against six algorithms including
+  independently-verified reimplementations of two published baselines.
 \end{itemize}
 
 \section{Related Work}
@@ -192,9 +189,9 @@ over per-group reach and prove monotone submodularity via the
 concave-nondecreasing-composed-with-monotone-submodular lemma
 of~\cite{lin2011class}, giving an exact $(1-1/e)$ guarantee -- but only for
 the classical progressive IC model; their proof does not address
-deactivation or negative influence. This paper adopts their objective
-\emph{form}, not their guarantee, and additionally corrects a
-population-weighting side effect of their exact formula (Section~\ref{sec:fairness-fix}).
+deactivation or negative influence. This paper adopts their objective,
+not their guarantee, and uses its per-node marginal welfare as a reward
+weight inside the per-round controller (Section~\ref{sec:fairness-fix}).
 Rui et al.~\cite{rui2023scalable} and Feng et al.~\cite{feng2023influence}
 extend fairness to scalable and data-driven/learning-based settings,
 respectively; the latter is out of scope for the classical-algorithms focus
@@ -357,11 +354,11 @@ W_0(u) = \sum_g N_g \log u_g,
 \end{equation}
 population-weighted by group size $N_g$; $\alpha\to1$ is utilitarian,
 $\alpha=0$ is proportional fairness, and $\alpha\to-\infty$ approaches
-leximin. As detailed in Section~\ref{sec:fairness-fix}, this project
-identifies and corrects a measured pathology in the population-weighted
-form and adopts, by default, the egalitarian (population-unweighted)
-variant $W_\alpha(u)=\sum_g u_g^\alpha/\alpha$ instead, which counts each
-group once regardless of size.
+leximin. Writing $x_g=N_gu_g$ for the number of reached nodes in group $g$,
+the marginal welfare of one more reached node is
+$\partial W_\alpha/\partial x_g=u_g^{\alpha-1}$ ($1/u_g$ at $\alpha=0$);
+this per-node marginal is the reward weight MF-BWI-Fair uses
+(Section~\ref{sec:fairness-fix}).
 
 \section{Theoretical Results}
 \label{sec:theory}
@@ -386,6 +383,13 @@ $A_t = \{v : (v,t) \text{ reachable from } S\times\{0\}\text{ along live edges}\
 \emph{Proof.} By induction on $t$; at $t=0$ both sides equal $S$, and the
 inductive step is exactly the layered-semantics transition rule read as a
 reachability statement. $\blacksquare$
+
+Lemma~\ref{lem:layered} is the time-expanded reduction that Kempe,
+Kleinberg, and Tardos use for non-progressive processes
+(\cite{kempe2003maximizing}, Section~5), where a node's state in each round
+is a copy of the node in a layered graph. The only new ingredient here is
+that spontaneous, state-independent recovery appears as a random self-edge,
+so the reduction, and with it submodularity, carries over unchanged.
 
 \begin{lemma}[Recovery alone preserves monotone submodularity]
 \label{lem:recovery-submodular}
@@ -465,20 +469,35 @@ $\beta\in[0.1,0.7]$ regime our empirical study targets -- because it
 exploits the \emph{structure} of the perturbation (a bounded extra kill
 rate) rather than treating it adversarially, and it holds for every
 $\beta$, recovering the tight $(1-1/e)$ exactly at $\beta=0$ (where $L=U$,
-$\rho=1$). It also yields a practical corollary: since $L$ and $U$ are
-ordinary $\beta=0$ processes that can be simulated directly, $f_\beta(S)/U(S)$
-is a directly computable, per-instance certificate,
-$f_\beta(S)\ge \frac{f_\beta(S)}{U(S)}(1-\frac1e)\mathrm{OPT}_\beta$ -- the
-algorithm ships its own approximation guarantee on every instance it is run
-on.
+$\rho=1$). It also yields a per-instance certificate. Because greedy on
+$U$ gives $U(S_U)\ge(1-\frac1e)\max_{|S|\le k}U(S)\ge(1-\frac1e)\mathrm{OPT}_\beta$,
+\begin{equation}
+\label{eq:certificate}
+f_\beta(S_{\mathrm{sand}})\ \ge\ f_\beta(S_U)\ \ge\ \frac{f_\beta(S_U)}{U(S_U)}\Big(1-\frac1e\Big)\mathrm{OPT}_\beta .
+\end{equation}
+The ratio $f_\beta(S_U)/U(S_U)$ involves only the greedy set $S_U$ and two
+directly simulable processes, so it can be computed on every instance. The
+certificate applies to $S_U$ and hence to $S_{\mathrm{sand}}$, not to an
+arbitrary set $S$: for a generic $S$ there is no guarantee that
+$U(S)\ge(1-\frac1e)\mathrm{OPT}_\beta$. Like Theorem~\ref{thm:sandwich}
+itself, it assumes exact evaluation of $U$ and $f_\beta$; with Monte Carlo
+estimates it holds up to sampling error.
+Section~\ref{sec:results-certificate} reports its value on the main
+benchmark.
 
 \begin{proposition}[Finite-horizon bound on $\rho$]
 \label{prop:rho-bound}
-$\rho \ge (1-\beta\Delta_{\mathrm{in}})^T$.
+Let $\delta_{\max}\eqdef\max_v\delta_v\in[0,1]$. Then
+$\rho \ge (1-\delta_{\max})^T \ge \big(\max\{0,\,1-\beta\Delta_{\mathrm{in}}\}\big)^T$.
 \end{proposition}
 This is proven by charging every self-edge of a witness reachability path
-under the coupling of Lemma~\ref{lem:lower}, and is conservative (it ignores
-re-activation through alternate paths). A tighter steady-state conjecture,
+under the coupling of Lemma~\ref{lem:lower}: each self-edge survives the
+extra recovery of $L$ with probability at least $1-\delta_{\max}$, and a
+path to layer $t\le T$ uses at most $T$ self-edges. The second inequality
+uses $\delta_v\le\min\{1,\beta\Delta_{\mathrm{in}}\}$; both bounds lie in
+$[0,1]$. The bound is conservative: it ignores re-activation through
+alternate paths, and at the horizons used here it is close to zero
+(Section~\ref{sec:results-certificate}). A tighter steady-state conjecture,
 $\rho \gtrsim q/(q+\beta\Delta_{\mathrm{in}})$ for $q=\min_v q_v$, is stated
 in the underlying project notes as an explicit \emph{conjecture}: the
 heuristic single-sojourn argument does not account for the downstream
@@ -490,7 +509,7 @@ tightening the sandwich ratio).
 \subsection{A closed-form index for the control problem}
 \label{sec:index}
 
-Given the mean-field belief field (Section~\ref{sec:algorithm}), each
+Given the belief field (Section~\ref{sec:algorithm}), each
 node's per-round control problem is a 2-state MDP -- states
 $s\in\{0,1\}$, discount $\gamma$, reward $w$ at $s=1$ -- with natural
 transitions $a=p_{01}$ (activate), $b=p_{10}$ (deactivate), and three
@@ -558,32 +577,46 @@ enumeration of the four policies. $\blacksquare$
 Define node $v$'s index $\lambda^\star_v$ as the largest $\lambda\ge0$ at
 which the optimal policy still takes the paid action at $v$'s current state.
 \end{proposition}
-A proof \emph{sketch} shows the paid action's advantage over NONE has a
-strictly negative slope in $\lambda$ from the cost term, while the value
-gap $V^*_1-V^*_0$ is non-increasing in $\lambda$ on each linear piece,
-checked by finite case analysis over the four policies. \textbf{We state
-plainly, matching the underlying project notes' own status label, that
-indexability -- i.e., that the paid set is a down-set $[0,\lambda^\star_v]$
--- is only verified numerically here} (on random instances, over a fine
-$\lambda$ grid, checking that per-node cost is non-increasing in
-$\lambda$), not proven in general; the finite four-policy structure makes
-this tractable to check exactly where Killian et
-al.~\cite{killian2021beyond} call general multi-action indexability
-"notoriously difficult" and avoid it. The index itself is defined as the
-supremum of the paid set, which remains well-defined and exactly computable
-regardless.
+\textbf{Indexability -- that the paid set is a down-set
+$[0,\lambda^\star_v)$ -- is verified numerically, not proven.} A natural
+proof route would show that the optimal value gap $V^*_1-V^*_0$ is
+non-increasing in $\lambda$, but that property is false here: CONVERT's
+cost lowers $V^*_0$ faster than MAINTAIN's lowers $V^*_1$, and on 20{,}000
+random instances ($a,b\sim U[0,1]$, $w\sim U[0.01,10]$,
+$\gamma\sim U[0.5,0.99]$, $c_C=5$, $c_M=1$, a grid of 4{,}001 prices) the gap
+increased somewhere in $\lambda$ on 19{,}777 of them. The down-set property
+itself held on all 20{,}000 instances at both states. Because each node
+has only four policies, this check is exact on the grid, which is where
+general multi-action indexability, which Killian et
+al.~\cite{killian2021beyond} call "notoriously difficult," becomes
+tractable to test. The index is defined as the supremum of the paid set,
+so it remains well-defined and exactly computable even where the down-set
+property might fail.
 
 \begin{theorem}[Per-round complexity]
 \label{thm:complexity}
 Given Propositions~\ref{prop:closedform}--\ref{prop:indexability}, one
 round of the control policy costs $O(Km+n\log n)$, where $K$ is the number
-of mean-field fixed-point iterations (geometric convergence under a
-contraction condition on $\Delta\max(p^+,p^-)$).
+of evaluations of the map $F$ used to build the belief field
+(Section~\ref{sec:algorithm}): $K=1$ for the default observed-state field
+and $K=44$ for the transient forecast variant at $\gamma=0.9$.
 \end{theorem}
-The $n\log n$ term sorts nodes by $\lambda^\star_v$ and fills the shared
-budget greedily -- exactly "smallest $\lambda$ with aggregate cost
-$\le B$," the target of the bisection-plus-value-iteration procedure it
-replaces, which cost $O(n\cdot I_{\mathrm{bisect}}\cdot I_{\mathrm{VI}})$
+The $n\log n$ term sorts nodes by $\lambda^\star_v$. MF-BWI-Fair then makes
+a single greedy pass in that order, funding every node whose action still
+fits in the remaining budget. The first stretch of this pass, up to the
+first node that does not fit, is the common-price threshold allocation:
+the smallest price $\lambda$ with aggregate cost $\le B$ (given
+indexability), the target of the bisection-plus-value-iteration procedure
+it replaces. The pass then continues past that node, so it can fund a
+cheaper, lower-index MAINTAIN while a higher-index CONVERT that does not
+fit stays unfunded. The final allocation is therefore an index-ordered
+greedy knapsack, not a common-price policy. The continuation is not
+optional: when more nodes tie at the marginal index than the budget can
+pay for, the strict threshold rule funds none of them. This happens at
+the first round, when every node is inactive and all indices are equal, so
+the continuation makes the entire selection there (ties are broken by a
+fixed node order). The replaced procedure cost
+$O(n\cdot I_{\mathrm{bisect}}\cdot I_{\mathrm{VI}})$
 (on the order of $8000\,n$ scalar operations per round in our
 configuration); this project's own measurements put the closed-form
 replacement at roughly $130\times$ faster per round than that bisection
@@ -654,38 +687,59 @@ Figure~\ref{fig:pipeline}. Each round:
   maintains posterior means $\hat p_{uv}^+, \hat p_{uv}^-, \hat q_v$ for
   every edge/node from observed trial outcomes; the policy never sees the
   simulator's hidden true parameters, only these running estimates.
-\item \textbf{Mean-field belief fixed point.} Exact per-node marginals
-  require tracking correlations across the whole active-set distribution,
-  intractable at scale. We use the standard individual-based / N-intertwined
-  mean-field approximation from network epidemic models: each node's
-  in-neighbors are replaced by their marginal activation probabilities
-  $m_u$, giving the self-consistency equation
+\item \textbf{Belief field.} Each node's MDP needs the probability that
+  the node changes state in the next round without intervention, which
+  depends on its in-neighbors' states. Write
+  $A_v(m)\eqdef\prod_{u\in N_{\mathrm{in}}(v)}(1-\hat p^+_{uv}m_u)$ (no
+  positive trial succeeds) and
+  $D_v(m)\eqdef\prod_{u\in N_{\mathrm{in}}(v)}(1-\hat p^-_{uv}m_u)$ (no
+  backfire trial succeeds) for a field $m\in[0,1]^n$ of in-neighbor
+  activation probabilities. The one-step map implied by Eq.~(1) under the
+  individual-based (N-intertwined) mean-field
+  approximation~\cite{vanmieghem2009virus} is
   \begin{equation}
-  \begin{split}
-  m_v = m_v(1-\hat q_v)\!\!\prod_{u\in N_{\mathrm{in}}(v)}\!\!(1-\hat p^-_{uv}m_u) \\
-  {}+(1-m_v)\Big(1-\!\!\prod_{u\in N_{\mathrm{in}}(v)}\!\!(1-\hat p^+_{uv}m_u)\Big),
-  \end{split}
+  F(m)_v \;=\; 1-A_v(m) \;+\; m_v\,(1-\hat q_v)\,D_v(m)\,A_v(m).
   \end{equation}
-  solved by Jacobi fixed-point iteration to tolerance $10^{-4}$ or 50
-  iterations. We verified directly that the alternative network-coupling
-  method of Ou et al.~\cite{ou2022networked} does not apply here, since it
-  requires a deterministic action-vector coupling rather than the
-  genuinely bilinear neighbor-\emph{state} coupling this model has.
-\item \textbf{Group welfare weights.} Each group's current marginal
-  welfare weight $w_g$ is computed from its tracked time-averaged realized
-  reach $u_g$ (Section~\ref{sec:fairness-fix}), egalitarian by default.
-\item \textbf{Closed-form Lagrangian index.} Using the converged belief
-  field to obtain each node's "no-action" transition probabilities
-  $p_{01}(v), p_{10}(v)$, each node's 2-state/3-action MDP is built with
+  The first term activates $v$ through a successful positive trial,
+  whether or not $v$ was active, which includes the rescue of an active node
+  that would otherwise recover or be backfired; the second keeps an active
+  node that is neither deactivated nor in need of rescue. When neighbor
+  states are known (all $m_u\in\{0,1\}$), $F$ is exact: it equals the true
+  one-step activation probability. MF-BWI-Fair's default field is the
+  observed state, $m=s$, so the kernel passed to the index (item~4) is the
+  exact one-step kernel at the current state. The mean-field map also gives
+  two forward-looking fields, which we evaluate as variants: the
+  discount-weighted forecast
+  $\bar m=\sum_{t<K}\gamma^t m^{(t)}/\sum_{t<K}\gamma^t$ with $m^{(0)}=s$,
+  $m^{(t+1)}=F(m^{(t)})$, truncated where $\gamma^t<0.01$ ($K=44$ at
+  $\gamma=0.9$); and the stationary fixed point of $F$, which is
+  identically zero on a directed acyclic graph with positive recovery
+  rates. We chose the observed-state field on two graphs, the main
+  benchmark and the largest real graph; Section~\ref{sec:results-ablation}
+  reports all three fields on all eight graphs, so the other six are
+  out-of-sample checks of that choice. The network-coupling method of Ou et
+  al.~\cite{ou2022networked} does not apply here, since it requires a
+  deterministic action-vector coupling rather than the bilinear
+  neighbor-\emph{state} coupling this model has.
+\item \textbf{Group welfare weights.} Each group's per-node marginal
+  welfare weight $w_g=u_g^{\alpha-1}$ is computed from its tracked
+  time-averaged realized reach $u_g$ (Section~\ref{sec:fairness-fix}).
+\item \textbf{Closed-form Lagrangian index.} Each node's "no-action"
+  transition probabilities are read off the field,
+  $p_{01}(v)=1-A_v(m)$ and
+  $p_{10}(v)=\big(1-(1-\hat q_v)D_v(m)\big)A_v(m)$ (deactivation
+  requires both a natural deactivation and no rescue), and each node's
+  2-state/3-action MDP is built with
   reward $r_v(s)=w_{g(v)}\cdot s$, and the shared-budget Lagrangian
   relaxation is solved via the closed-form index of
   Section~\ref{sec:index} (a bisection-plus-value-iteration oracle is kept
   as a test reference).
-\item \textbf{Leftover-budget fill.} Any budget left over from the index
-  scan's discreteness is filled by a greedy tie-break on each node's
-  closed-form index (or Bellman gap, under the bisection oracle), keeping
-  the hard budget constraint intact without reintroducing per-group floors
-  or quotas.
+\item \textbf{Index-ordered allocation.} Nodes are funded in descending
+  index order, skipping any whose action no longer fits in the remaining
+  budget. This is a greedy knapsack, not a common-price threshold policy:
+  it can fund a lower-index node while a higher-index node that does not
+  fit stays unfunded (Section~\ref{sec:index}). It keeps the hard budget
+  constraint without per-group floors or quotas.
 \item \textbf{Execute, observe, update.} Actions are applied; the simulator
   advances one round under the layered-semantics transition rule
   (Section~\ref{sec:model}); observed trial outcomes update the Bayesian
@@ -708,30 +762,29 @@ Figure~\ref{fig:pipeline}. Each round:
   outcomes; the policy never sees the simulator's true parameters.
 };
 \node[panel, right=0.4cm of p1] (p2) {
-  {\bfseries\scriptsize 2. Mean-field belief fixed point}\\[3pt]
-  {\tiny$m_v=m_v(1-\hat q_v)\!\!\prod\limits_{u\in N_{\mathrm{in}}(v)}\!\!(1-\hat p^-_{uv}m_u)$\\[1pt]
-  $+(1-m_v)\big(1-\!\!\prod\limits_{u\in N_{\mathrm{in}}(v)}\!\!(1-\hat p^+_{uv}m_u)\big)$}\\[3pt]
-  Solved by Jacobi iteration to tol.\ $10^{-4}$ or 50 iterations (Eq.~5).
+  {\bfseries\scriptsize 2. Belief field}\\[3pt]
+  $F(m)_v=1-A_v+m_v(1-\hat q_v)D_vA_v$, exact when $m\in\{0,1\}^n$.\\[3pt]
+  Default $m=s$ (observed state): exact one-step kernel. Variants:
+  mean-field forecast, fixed point of $F$.
 };
 \node[panel, right=0.4cm of p2] (p3) {
   {\bfseries\scriptsize 3. Closed-form Lagrangian index}\\[3pt]
   Per node: 2-state/3-action MDP -- NONE, CONVERT (cost $c_C$), MAINTAIN
   (cost $c_M$).\\[3pt]
   $\lambda^\star_v :=$ largest $\lambda$ at which the paid action is still
-  optimal at $v$'s current state (Prop.~5).
+  optimal at $v$'s current state (Prop.~\ref{prop:indexability}).
 };
 \node[panel, right=0.4cm of p3] (p4) {
   {\bfseries\scriptsize 4. Fairness reweighting}\\[3pt]
-  Egalitarian welfare:\\
-  $W_\alpha(u)=\sum_g u_g^\alpha/\alpha$\\[3pt]
-  Marginal weight $w_g=u_g^{\alpha-1}$, recomputed each round from tracked
+  Welfare $W_\alpha=\sum_g N_g u_g^\alpha/\alpha$\\[3pt]
+  Per-node marginal $w_g=u_g^{\alpha-1}$, recomputed each round from tracked
   reach $u_g$ (Section~\ref{sec:fairness-fix}).
 };
 \node[panel, right=0.4cm of p4] (p5) {
-  {\bfseries\scriptsize 5. Select \& fill budget}\\[3pt]
-  Sort nodes by $\lambda^\star_v$ descending; take the prefix fitting
-  budget $B$.\\[3pt]
-  Fill any leftover budget by a greedy tie-break on the remaining index.
+  {\bfseries\scriptsize 5. Index-ordered allocation}\\[3pt]
+  Fund nodes in descending $\lambda^\star_v$ order, skipping any whose
+  action no longer fits in budget $B$.\\[3pt]
+  (Index-ordered greedy knapsack.)
 };
 \node[panel, right=0.4cm of p5] (p6) {
   {\bfseries\scriptsize 6. Execute, observe, update}\\[3pt]
@@ -763,42 +816,43 @@ gives the corresponding pseudocode.}
 \begin{algorithmic}[1]
 \REQUIRE graph $G$, state $s$, budget $B$, fairness exponent $\alpha$
 \STATE $(\hat p^+,\hat p^-,\hat q) \gets$ posterior means from tracker
-\STATE $m \gets$ mean-field fixed point of Eq.~(5) from $(s,\hat p^+,\hat p^-,\hat q)$
-\STATE $(p_{01}, p_{10}) \gets$ field transition probabilities from $m$
+\STATE $m \gets s$ \hfill (observed-state field; forecast variants in Sec.~\ref{sec:results-ablation})
+\STATE $(p_{01}, p_{10}) \gets$ field transition probabilities at $m$ under $(\hat p^+,\hat p^-,\hat q)$
 \STATE $u \gets$ tracked per-group time-averaged reach
-\STATE $w \gets$ \textsc{GroupWelfareWeights}$(u, \alpha)$ \hfill (egalitarian default)
+\STATE $w_g \gets u_g^{\alpha-1}$ for each group $g$ \hfill (per-node marginal welfare)
 \FOR{each node $v$}
   \STATE build 2-state/3-action MDP with reward $w_{g(v)}\cdot s_v$, kernel $(p_{01}(v), p_{10}(v))$
   \STATE $\lambda^\star_v \gets$ closed-form index (Prop.~\ref{prop:indexability})
 \ENDFOR
-\STATE sort nodes by $\lambda^\star_v$ descending; select prefix fitting in $B$
-\STATE greedily fill leftover budget by descending index among unselected nodes
+\STATE in descending $\lambda^\star_v$ order, fund each node whose action still fits in the remaining budget
 \STATE apply CONVERT/MAINTAIN to selected nodes, NONE elsewhere
 \STATE observe transition, update Bayesian tracker and $u_g$
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{The fairness fix: population-weighted vs.\ egalitarian welfare}
+\subsection{Per-node welfare weights}
 \label{sec:fairness-fix}
 
-Rahmattalabi et al.'s isoelastic welfare weight, implemented exactly as
-published, is $w_g=N_g u_g^{\alpha-1}$ (or $N_g/u_g$ at $\alpha=0$): the
-correct marginal utility for maximizing \emph{aggregate} welfare, in which
-a group's contribution scales with its population. This has a concrete,
-measured downside for the stated goal of not neglecting a small group: at
-$\alpha=0$, group $g$'s weight exceeds group $g'$'s only once
-$u_{g'}/u_g > N_{g'}/N_g$ -- the smaller group must be under-served by a
-factor proportional to the group-size \emph{ratio} before the mechanism
-reacts at all. On this project's own three-group (20/40/60) benchmark
-graph, at a neutral $\alpha_{\mathrm{fair}}=0$ this kept the smallest group
-at a visibly lower realized reach than the largest purely because a
-$3\times$ reach gap was required before the weight formula began favoring
-it. We therefore adopt, as the default, the egalitarian
-(population-unweighted) form $w_g=u_g^{\alpha-1}$ (or $1/u_g$ at
-$\alpha=0$), a standard alternative welfare form in the social-welfare and
-fair-division literature (not a new mechanism), counting each group once
-regardless of size -- the appropriate choice when fairness means each
-\emph{group}, not each person, is treated fairly regardless of population.
+MF-BWI-Fair pursues the isoelastic welfare $W_\alpha$ of Rahmattalabi et
+al.~\cite{rahmattalabi2021fair} (Section~\ref{sec:model}) by subgradient
+reweighting: each round, every node's per-round reward is multiplied by the
+marginal welfare of reaching one more node of its group. Since the reward
+counts individual active nodes, the relevant derivative is with respect to
+the number of reached nodes $x_g=N_gu_g$, giving
+\begin{equation}
+w_g=\frac{\partial W_\alpha}{\partial x_g}=u_g^{\alpha-1}\quad(\alpha\ne0),
+\qquad w_g=\frac1{u_g}\quad(\alpha=0).
+\end{equation}
+The derivative with respect to the reach \emph{fraction},
+$\partial W_\alpha/\partial u_g=N_gu_g^{\alpha-1}$, is not a per-node weight:
+using it would multiply each node's reward by its group's size and so
+favor large groups, because the factor $N_g$ in $W_\alpha$ cancels against
+the $1/N_g$ in $u_g=x_g/N_g$. At $\alpha=1$ every node has weight one
+(utilitarian); as $\alpha$ decreases, nodes of currently under-reached
+groups receive larger weights. A group-egalitarian alternative,
+$\sum_g u_g^\alpha/\alpha$, counts each group once regardless of size and
+gives $w_g=u_g^{\alpha-1}/N_g$; we use Rahmattalabi et al.'s objective as
+published.
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -815,14 +869,21 @@ Section~\ref{sec:results-main}; Section~\ref{sec:results-multigraph}
 additionally reports the same six-algorithm comparison on three further
 synthetic graphs at different scales and topologies and on three real
 social networks, checking that the main benchmark's qualitative finding
-does not depend on this one hand-tuned graph. A fourth, larger synthetic
-graph targeting a more specific follow-up question is introduced later,
-in Section~\ref{sec:limitations}.
+does not depend on this one hand-tuned graph, plus a fourth, larger
+synthetic graph whose community sizes follow the largest real one.
 
 \textbf{Budget and horizon.} Per-round budget $B=100$, horizon $T=30$
 rounds. One-shot baselines are given $k=20$ seeds, chosen so that
 $k\cdot\mathrm{cost}(\mathrm{CONVERT})=100=B$: one round's worth of
-MF-BWI-Fair's budget, spent once at round 0.
+MF-BWI-Fair's budget, spent once at round 0. This is the standard one-shot
+setting these algorithms were designed for, not a budget-matched
+comparison: MF-BWI-Fair and repeated-greedy may spend up to $B$ in every
+round. Repeated-greedy is therefore the budget-matched comparator. The
+gap to the one-shot baselines measures the value of intervening
+repeatedly, not the quality of the index policy as such. All methods
+start propagating in the same round: a one-shot baseline's seeds are
+active from round~0, and the two sequential methods are given one free
+seeding round, which is dropped from the metrics.
 
 \textbf{Baselines.} \emph{KKT-greedy/CELF}~\cite{kempe2003maximizing,leskovec2007cost}:
 classical Monte Carlo greedy under plain progressive IC ($\beta=0$, $q=0$),
@@ -864,8 +925,9 @@ published numbers.
 horizon; (b) per-group reach fraction (own-group-size-normalized,
 time-averaged) and its minimum across groups; (c) wall-clock runtime.
 Sweeps are conducted over backfire intensity $\beta$, recovery rate $q$,
-and the fairness exponent $\alpha_{\mathrm{fair}}$, each with 15
-independent trials using common random numbers across the swept parameter
+and the fairness exponent $\alpha_{\mathrm{fair}}$, with 15
+independent trials on the main benchmark and the three full-budget real
+graphs and 4--6 on the other graphs using common random numbers across the swept parameter
 within a trial to reduce sweep-trend noise without narrowing between-trial
 variance.
 
@@ -878,26 +940,25 @@ variance.
 Table~\ref{tab:main-spread} reports time-averaged spread for all six
 algorithms at the extremes of the backfire ($\beta$) and recovery ($q$)
 sweeps described in Section~\ref{sec:setup}, as mean $\pm$ half-width of
-a 95\% confidence interval over the 15 trials. Figure~\ref{fig:main-sweeps}
-shows the full sweep rather than just these three points, and confirms
-the same pattern holds in between. At $\beta=0$, $q=0.05$, close to the
-plain progressive-IC setting every one-shot baseline targets,
-Lemma~\ref{lem:recovery-submodular} guarantees that neither MF-BWI-Fair
-nor repeated-greedy can exceed the proven $(1-1/e)$ ceiling, regardless of
-$q$; consistent with that, a paired Wilcoxon signed-rank test finds them
-statistically indistinguishable there ($W=49$, $p=0.53$, $n=15$). Once
-either $\beta$ or $q$ departs from its low end, MF-BWI-Fair opens a lead
-over every other algorithm that is both large and statistically
-significant: the same paired test rejects equality against
-repeated-greedy and against the best one-shot baseline at every other
-column and sweep point we checked ($p<0.001$ in every case), and the
-lead reaches more than $6\times$ the best one-shot baseline's spread at
-$q=0.4$.
+a 95\% confidence interval over the 15 trials; Figure~\ref{fig:main-sweeps}
+shows the full sweeps. MF-BWI-Fair has the highest mean spread at every
+sweep point, including the near-progressive end ($\beta=0$, $q=0.05$:
+112.1 vs.\ 108.8 for repeated-greedy). A paired Wilcoxon signed-rank test (normal approximation)
+rejects equality against repeated-greedy and against the best one-shot
+baseline at each of the 11 sweep points ($p<0.001$ in every case; in every
+one of the 15 trials MF-BWI-Fair is ahead of both). The lead over
+repeated-greedy grows with either parameter, from $+3\%$ at $\beta=0$ to
+$+11\%$ at $\beta=0.7$ and $+33\%$ at $q=0.4$, where MF-BWI-Fair's spread
+is $6.5\times$ that of the best one-shot baseline. The comparison with the
+one-shot baselines is not budget-matched (Section~\ref{sec:setup}); the
+comparison with repeated-greedy is.
 
 \begin{table}[t]
 \centering
 \caption{Time-averaged spread, 120-node SBM benchmark: mean $\pm$
-half-width of a 95\% CI over 15 trials. SG = He--Kempe's Saturate Greedy.}
+half-width of a 95\% CI over 15 trials. SG = He--Kempe's Saturate Greedy.
+One-shot baselines spend $B$ once; repeated-greedy and MF-BWI-Fair may
+spend $B$ every round.}
 \label{tab:main-spread}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -906,21 +967,14 @@ half-width of a 95\% CI over 15 trials. SG = He--Kempe's Saturate Greedy.}
 Algorithm & $\beta{=}0,q{=}0.05$ & $\beta{=}0.7,q{=}0.05$ & $\beta{=}0.15,q{=}0.4$ \\
 \midrule
 KKT-greedy/CELF   & 78.0$\pm$1.9  & 50.8$\pm$1.9  & 11.8$\pm$2.1 \\
-Fair-greedy       & 78.4$\pm$2.2  & 52.6$\pm$2.2  & 13.7$\pm$2.3 \\
+Fair-greedy       & 78.4$\pm$2.1  & 52.6$\pm$2.3  & 13.7$\pm$2.3 \\
 IMM               & 77.7$\pm$2.1  & 53.1$\pm$2.2  & 15.7$\pm$2.6 \\
 He--Kempe SG      & 72.8$\pm$1.9  & 48.9$\pm$2.4  & 12.2$\pm$2.6 \\
-Repeated-greedy   & \textbf{108.8}$\pm$0.5 & 96.3$\pm$1.2  & 77.2$\pm$1.9 \\
-MF-BWI-Fair       & \textbf{108.5}$\pm$0.5 & \textbf{104.6}$\pm$0.5 & \textbf{102.0}$\pm$0.5 \\
+Repeated-greedy   & 108.8$\pm$0.5 & 96.3$\pm$1.1  & 77.2$\pm$1.9 \\
+MF-BWI-Fair       & \textbf{112.1}$\pm$0.3 & \textbf{106.9}$\pm$0.3 & \textbf{102.7}$\pm$0.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-We bold both column-1 entries deliberately, since the 0.3-point gap
-between them is well inside the pair's own trial-to-trial noise: their
-95\% CIs overlap almost entirely, and the paired test above finds no
-significant difference. This matches the $(1-1/e)$-tie the theory
-predicts at this point, so we report it as a tie, not as an unresolved
-discrepancy.
 
 \begin{figure}[t]
 \centering
@@ -930,104 +984,176 @@ discrepancy.
 \caption{Full sweeps underlying Table~\ref{tab:main-spread} (mean $\pm$
 95\% CI shading, 15 trials per point): time-averaged spread vs.\ backfire
 intensity $\beta$ at $q=0.05$ (top) and vs.\ recovery rate $q$ at
-$\beta=0.15$ (bottom), all six algorithms. Both sweeps show the same
-shape reported in the text at the three extreme points: MF-BWI-Fair
-statistically tied with repeated-greedy at the low end and opening a
-significant, growing lead as either parameter increases, with the four
-one-shot baselines clustered well below both throughout.}
+$\beta=0.15$ (bottom), all six algorithms.}
 \label{fig:main-sweeps}
 \end{figure}
 
-The four one-shot classical baselines (KKT-greedy, Fair-greedy, IMM,
-He--Kempe robust) cluster together throughout, as expected: none of them
-is designed to act more than once or to track a changing state, so all
-four degrade together as backfire/recovery intensify, regardless of
-which classical guarantee they individually carry. He--Kempe's Saturate
-Greedy is consistently the weakest of the four (it hedges against a
-worst-case scenario corner that never actually realizes in this
-benchmark, spending roughly 25\% fewer seeds -- about 15 of the
-$K=20$ budget -- to do so); this is the correct, expected behavior of a
-robustness guarantee under a benign instance, not a defect. MF-BWI-Fair's
-margin over He--Kempe specifically is the cleanest evidence that
-\emph{paying for robustness against a probability range} and
-\emph{adaptively learning the realized value inside that range} are not
-the same thing: MF-BWI-Fair beats He--Kempe by a wide margin even at
-$\beta=0$, $q=0.05$ (108.5 vs.\ 72.8), where it is merely tied with
-repeated-greedy.
+The four one-shot baselines (KKT-greedy, Fair-greedy, IMM, He--Kempe)
+cluster together throughout: none of them acts more than once or tracks a
+changing state, so all four degrade together as backfire and recovery
+intensify, whatever classical guarantee each carries. He--Kempe's Saturate
+Greedy is usually the weakest of the four (not at high recovery, where all
+four are within noise of each other); it hedges against a worst-case
+corner of the probability range that does not occur in this
+benchmark, and spends about 15 of its 20 seeds to do so. That is the
+expected behavior of a robustness guarantee on a benign instance, not a
+defect.
 
-Fairness (min-group reach, the minimum own-group-normalized reach across
-groups) tells a related story once the population-weighting pathology in
-the isoelastic welfare objective is corrected (Section~\ref{sec:algorithm}):
-at the neutral default, MF-BWI-Fair matches or leads repeated-greedy's
-min-group reach almost everywhere ($\beta=0$: 0.888 vs.\ 0.880; $\beta=0.7$:
-0.809 vs.\ 0.781; $q=0.4$: 0.826 vs.\ 0.590), with a single small residual
-gap at $q=0$ (0.895 vs.\ 0.898). Total spread is essentially unchanged by
-the fairness correction, so this is a genuine improvement in the
-default operating point rather than a trade-off paid for it. The
-$\alpha_{\mathrm{fair}}$ knob provides an additional, independent lever
-on top of this default. Min-group reach trends upward from 0.809 at the
-utilitarian extreme ($\alpha_{\mathrm{fair}}=1$) to 0.859 at a
-leximin-like extreme ($\alpha_{\mathrm{fair}}=-8$), and it crosses
-repeated-greedy's fixed 0.817 near $\alpha_{\mathrm{fair}}\approx0.5$.
-This trend is not perfectly monotonic at every intermediate point:
-$\alpha_{\mathrm{fair}}=0.5$ shows a local peak of 0.863, and
-$\alpha_{\mathrm{fair}}=0$ a local dip to 0.829. We attribute these
-intermediate wiggles to trial noise, since they fall inside the
-15-trial confidence intervals rather than reversing the overall trend.
-Total spread likewise trends higher, from 105.8 to 107.6, rather than
-falling across the same range, so fairness and spread are not in tension
-in this benchmark, even though neither quantity moves perfectly
-monotonically at every intermediate $\alpha_{\mathrm{fair}}$ value
-tested. On the runtime axis, the
-closed-form Lagrangian index (Section~\ref{sec:algorithm}) is
-approximately $130\times$ faster per per-round decision than the
-bisection-plus-value-iteration procedure it replaces, at identical
-output (verified on matched inputs), making MF-BWI-Fair's per-round cost
-$O(Km+n\log n)$ rather than the multiplicatively more expensive
-bisection oracle.
+\textbf{Fairness.} Min-group reach (the minimum own-group-normalized
+reach across groups) is higher for MF-BWI-Fair than for repeated-greedy at
+all four extreme points ($\beta=0$: 0.912 vs.\ 0.880; $\beta=0.7$: 0.856
+vs.\ 0.781; $q=0$: 0.910 vs.\ 0.898; $q=0.4$: 0.828 vs.\ 0.590). We do
+not attribute the whole difference to the welfare weights: repeated-greedy
+has no fairness mechanism, and part of the gap follows from MF-BWI-Fair's
+higher total spread. The $\alpha_{\mathrm{fair}}$ sweep ($\beta=0.15$,
+$q=0.05$) isolates the weights. Min-group reach rises monotonically from
+$0.864\pm0.004$ at the utilitarian end ($\alpha_{\mathrm{fair}}=1$) to
+$0.899\pm0.004$ at $\alpha_{\mathrm{fair}}=-8$, while total spread stays
+within 109.0--109.6, so on this benchmark the extra fairness costs no
+measurable spread. Repeated-greedy's min-group reach at the same setting
+is 0.817.
+
+\textbf{Index runtime.} The closed-form Lagrangian index
+(Section~\ref{sec:index}) is about $130\times$ faster per round than the
+bisection-plus-value-iteration procedure it replaces, with identical
+output on matched inputs.
 
 \subsubsection{Runtime scaling}
 \label{sec:results-scaling}
-Every experiment above uses graphs of at most 532 nodes, the largest
-real graph in Section~\ref{sec:results-multigraph}. That scale is too
-small to stress-test the $O(Km+n\log n)$ per-round complexity claimed in
-Theorem~\ref{thm:complexity}, so we separately measure MF-BWI-Fair's
-wall-clock per-round decision time on Barabasi--Albert graphs from
-$n=100$ to $n=100{,}000$ nodes, holding average degree fixed at
-$\approx6$ ($m=3$ attachments) so that the measurement isolates the
-$n$-dependence from degree effects. Figure~\ref{fig:scaling} shows the
-result. Per-round time grows from 0.013s at $n=100$ to 43.8s at
-$n=100{,}000$; a least-squares fit in log-log space gives an empirical
-power law of $O(n^{1.30})$ over $n\in[1000,100{,}000]$, mildly
-superlinear rather than the pure linear-in-$n$ behavior a reader might
-expect from a casual reading of $O(Km+n\log n)$ with $m=O(n)$ at fixed
-average degree. This does not violate Theorem~\ref{thm:complexity},
-because the theorem leaves $K$ (the number of mean-field fixed-point
-iterations to converge) as a separate, instance-dependent factor and
-never asserts $K=O(1)$. We think the most plausible explanation is
-structural: Barabasi--Albert graphs' heavy-tailed degree distribution
-produces a small number of increasingly high-degree hub nodes as $n$
-grows, and these hubs mildly weaken the fixed point's contraction rate,
-which in turn mildly increases $K$ with $n$ on this specific graph
-family. We report this as a real, disclosed effect rather than as a
-claimed $O(n)$ result, and we leave a fuller characterization of $K$'s
-own graph-family dependence to future work. Even with this caveat, the
-measured cost remains dramatically more favorable than the classical
-alternatives compared against in Section~\ref{sec:index}: naive Monte
-Carlo KKT-greedy's $O(knRm)$ per seed set is untenable at
-$n=100{,}000$, since a single seed selection would already require on
-the order of $k\cdot n\cdot R$ full-graph passes, whereas MF-BWI-Fair
-completes a full per-round decision in under a minute at this scale on
-ordinary hardware, with no GPU or distributed infrastructure.
+The graphs in our spread experiments have at most 1{,}065 nodes, too
+few to test the per-round complexity of Theorem~\ref{thm:complexity}, so
+we separately time one MF-BWI-Fair decision on Barabasi--Albert graphs
+from $n=100$ to $n=100{,}000$ at fixed average degree $\approx6$ ($m=3$
+attachments), with 5\% of nodes active (median of five calls).
+Figure~\ref{fig:scaling} shows the result for each belief field. With the
+default observed-state field, a decision takes 0.001\,s at $n=100$ and
+2.0\,s at $n=100{,}000$ (599{,}982 edges). A log-log fit over
+$n\ge1{,}000$ gives $n^{1.17}$, slightly above linear; the
+$n\log n$ sort accounts for part of this, and we did not profile the rest.
+The transient forecast costs 15--90\% more per decision (the overhead
+shrinks as $n$ grows) and the stationary
+field about the same as the default, since the forecast and the
+fixed-point iteration are vectorized over edges. For comparison, one Monte
+Carlo greedy seed selection at this scale would need on the order of
+$k\cdot n\cdot R$ full-graph simulations.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/runtime_scaling.png}
-\caption{MF-BWI-Fair per-round wall-clock time vs.\ graph size $n$
-(Barabasi--Albert, average degree $\approx6$, log-log axes), against an
-$O(n)$ reference line and the fitted $O(n^{1.30})$ power law.}
+\caption{MF-BWI-Fair per-round decision time vs.\ graph size $n$
+(Barabasi--Albert, average degree $\approx6$, log-log axes) for the three
+belief fields, with fitted power laws over $n\ge1{,}000$ and an $O(n)$
+reference line.}
 \label{fig:scaling}
 \end{figure}
+
+\subsection{Sandwich certificate on the benchmark}
+\label{sec:results-certificate}
+
+Eq.~\eqref{eq:certificate} turns the sandwich bound into a
+per-instance number, $[f(S_U)/U(S_U)](1-1/e)$, where $S_U$ is the greedy
+maximizer of the upper surrogate. We computed it on the main benchmark for
+three trials of the $\beta$ sweep ($q=0.05$, $k=20$, $T=30$), with $S_U$
+chosen by CELF on a 300-sample Monte Carlo estimate of $U$ and $f$, $U$,
+$L$ evaluated at $S_U$ with 3{,}000 samples each. Because both steps are
+Monte Carlo estimates rather than exact oracles, the reported values are
+estimates of the certificate. The certified fraction of $\mathrm{OPT}$
+falls from 0.632 at $\beta=0$ to 0.591, 0.555, 0.523, 0.469 and 0.425 at
+$\beta=0.1$, 0.2, 0.3, 0.5 and 0.7 (means over the three trials; the
+trial-to-trial standard deviation is below 0.002). The a-priori bound of
+Proposition~\ref{prop:rho-bound} is far weaker on the same instances:
+$(1-\delta_{\max})^T$ is 0.063 at $\beta=0.1$ and below $10^{-3}$ for
+$\beta\ge0.3$, because it compounds a worst-case per-round loss over all
+$T$ rounds. On this benchmark the certificate, not the a-priori bound, is
+the informative guarantee.
+
+\subsection{Belief-field ablation and mean-field accuracy}
+\label{sec:results-ablation}
+
+\textbf{One-step and multi-step accuracy.} With true parameters, we
+compared the one-step map $F$ of Section~\ref{sec:algorithm} with Monte
+Carlo (20{,}000 draws) from random 0/1 states on the main benchmark
+(three trials at each of $\beta\in\{0,0.3,0.7\}$). Its mean absolute error
+per node is 0.0013--0.0020, the same as the Monte Carlo noise floor
+(0.0016--0.0020), and its largest per-node error is below 0.009, as expected from an exact formula. Iterated forward from 20
+active nodes, the mean-field forecast drifts: its mean per-node error grows
+to 0.033--0.040 after ten rounds and its predicted active count is off by
+7--8\%, because the map treats in-neighbors as independent and the true
+process correlates them.
+
+\textbf{Which field to use.} This drift motivates the choice of field.
+Table~\ref{tab:field-ablation} runs MF-BWI-Fair with each of the three
+fields of Section~\ref{sec:algorithm} on all eight graphs (nine
+configurations, counting the reduced-budget run of
+\texttt{real\_facebook\_348}), at every point of
+the $\beta$ and $q$ sweeps and with the trial seeds of the main
+experiments (so the observed-state rows coincide with the results reported
+elsewhere in this section). We picked the observed-state field after
+running the main benchmark and \texttt{real\_facebook\_3437}; the other
+six graphs were run afterwards, as out-of-sample checks, although
+\texttt{large\_community\_sbm} borrows its community sizes from
+\texttt{real\_facebook\_3437}. The observed-state field has the highest
+mean spread in 83 of the 84 (configuration, sweep point) cells, including
+all 62 cells of the seven out-of-sample configurations. The exception is the main benchmark at $q=0.4$,
+where all three fields are within one confidence half-width (102.7, 102.9,
+103.1; $\pm0.5$). It also has the highest mean min-group reach on every
+graph. The differences are small on the dense real graphs and largest
+where the forward-looking fields fall behind repeated-greedy:
+on \texttt{real\_facebook\_3437} the observed-state field is $0.7\%$ ahead
+of repeated-greedy on average over the $\beta$ and $q$ points, the transient forecast $3.0\%$ behind and
+the stationary fixed point $3.3\%$ behind; on
+\texttt{large\_community\_sbm} the figures are $+7.5\%$, $-0.6\%$ and
+$-1.2\%$.
+
+\begin{table}[t]
+\centering
+\caption{Belief-field ablation: MF-BWI-Fair's mean spread gap to
+repeated-greedy (\%, averaged over the $\beta$ and $q$ sweep points) and
+mean min-group reach, per field. $^\dagger$Graphs on which the default
+field was chosen.}
+\label{tab:field-ablation}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Gap to RG (\%)} & \multicolumn{3}{c}{Min-group reach} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Graph & obs. & trans. & stat. & obs. & trans. & stat. \\
+\midrule
+main SBM$^\dagger$        & $+9.1$  & $+7.7$  & $+7.4$  & .882 & .855 & .852 \\
+fb-3437$^\dagger$         & $+0.7$  & $-3.0$  & $-3.3$  & .775 & .706 & .705 \\
+fb-348                    & $+1.0$  & $+0.2$  & $-0.1$  & .824 & .820 & .818 \\
+fb-686                    & $+2.5$  & $+1.8$  & $+1.7$  & .880 & .876 & .876 \\
+fb-348 (reduced)          & $+10.5$ & $+4.6$  & $+3.8$  & .573 & .534 & .527 \\
+small SBM                 & $+15.0$ & $+12.0$ & $+11.7$ & .878 & .843 & .841 \\
+large SBM                 & $+12.7$ & $+11.4$ & $+11.0$ & .899 & .887 & .885 \\
+BA                        & $+12.9$ & $+12.2$ & $+11.8$ & .934 & .928 & .923 \\
+large comm.\ SBM          & $+7.5$  & $-0.6$  & $-1.2$  & .654 & .583 & .574 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Cost of parameter uncertainty.}
+\label{sec:results-ablation-true}
+Repeated-greedy uses the true diffusion parameters; MF-BWI-Fair uses
+posterior means. On \texttt{real\_facebook\_3437}, the graph with the
+smallest margin, we reran MF-BWI-Fair with its posterior pinned to the
+true parameters at six operating points ($\beta\in\{0,0.3,0.7\}$,
+$q\in\{0,0.2,0.4\}$; 5 trials each). Its mean gap to repeated-greedy rises
+from $+0.47\%$ with the Bayesian tracker to $+2.13\%$ with true
+parameters, a paired difference of $+1.66$ percentage points (95\% CI
+$[+1.24,+2.08]$). On this graph, learning the parameters online costs
+MF-BWI-Fair more than its whole margin over the true-parameter baseline.
+
+\textbf{The budget fill is not optional.} The index-ordered greedy pass of
+Section~\ref{sec:index} goes on past the first action that does not fit.
+Stopping there instead (a strict common-price threshold) funds nothing in
+round~0 on the main benchmark: with no node active and no observations
+yet, every node has the same index, the threshold price makes the tied
+block's total cost exceed $B$, and the threshold rule funds none of it.
+The process then never starts, and spread is 0 at every sweep point
+(15 trials each), both with the default observed-state field and with the
+transient forecast. The fill is what breaks the tie.
 
 \subsection{Multi-graph and real-network validation}
 \label{sec:results-multigraph}
@@ -1039,102 +1165,105 @@ main benchmark), and \texttt{barabasi\_albert} (150 nodes, a structurally
 different scale-free topology) -- and on three real social networks at
 increasing scale, all connected friendship subgraphs from the SNAP
 ego-Facebook dataset~\cite{mcauley2012learning}: \texttt{real\_facebook\_348}
-(224 nodes, 6{,}384 edges), \texttt{real\_facebook\_686} (168 nodes,
-3{,}312 edges), and \texttt{real\_facebook\_3437} (532 nodes, 9{,}624
-edges, the sparsest and most community-structured of the three, with 6
+(224 nodes, 6{,}384 directed arcs), \texttt{real\_facebook\_686} (168 nodes,
+3{,}312 arcs), and \texttt{real\_facebook\_3437} (532 nodes, 9{,}624
+arcs; each friendship is two arcs; the sparsest and most community-structured of the three, with 6
 detected communities of sizes 39--165) (Weighted-Cascade edge
 probabilities~\cite{chen2009efficient}, and community-detection-derived
 groups as a structural fairness proxy in the absence of demographic
 attributes).
 
-\textbf{The synthetic-graph finding reproduces across scale and topology.}
-On all three additional synthetic graphs, MF-BWI-Fair is tied with
-repeated-greedy at $\beta=q=0$ and opens a clear, growing lead as $\beta$
-or $q$ increases, in both spread and min-group reach -- e.g.\
-\texttt{large\_sbm} at $q=0.4$: 202.8 vs.\ 164.2 spread ($+23\%$);
-\texttt{small\_sbm} at $q=0.4$: min-group reach 0.772 vs.\ 0.553. This
-result is not an artifact of the one hand-tuned 120-node graph used for
-the main benchmark. A fourth synthetic graph, \texttt{large\_community\_sbm}
-(1,065 nodes, six disparately-sized communities), targets a more specific
-question and is discussed with the real-graph exception in
-Section~\ref{sec:limitations}.
+Pooled gaps below are relative spread differences to repeated-greedy,
+averaged over the $\beta$ and $q$ sweep points within each trial, with a
+95\% $t$-interval over trials (the sweep points of one trial share random
+numbers, so the trial is the independent unit). Per-point tests use the
+Wilcoxon signed-rank test, without a multiplicity correction across the 11
+points. The smaller synthetic and reduced-budget runs have only 4--6
+trials per point, too few for a per-point signed-rank test to reach
+$p<0.05$ with 4 trials; for those we report whether the sign was the same
+in every trial.
 
-\textbf{The real network initially diverged; restoring compute budget and
-fixing a harness bug both mattered, and together resolve it.} At a
-necessarily reduced compute budget (shorter horizon, smaller $K$/$B$,
-fewer Monte Carlo samples, and critically a cut-down 1-rollout
-repeated-greedy instead of its 2-rollout library default -- required to
-keep runtime tractable at \texttt{real\_facebook\_348}'s $\sim\!28.5$
-average degree, 4--9$\times$ every synthetic graph tested), MF-BWI-Fair
-did \emph{not} show the dominant advantage seen on every synthetic graph:
-it trailed repeated-greedy by 2--11\% in spread at every checkpoint tested
-and showed a mixed, sometimes clearly worse, min-group reach (e.g.\
-$\beta=0.5$: 0.351 vs.\ 0.474, a 26\% deficit). We report this plainly,
-as an honest negative finding, rather than omitting it. Re-running the
-identical graph with compute budget fully restored to the main
-benchmark's settings ($T=30$, $B=100$, $K=20$, 15 trials, full Monte
-Carlo sample counts, repeated-greedy's own 2-rollout default)
-flips every one of the four original checkpoints from ``MF-BWI-Fair
-behind'' to ``tied or ahead'' (Table~\ref{tab:realgraph}), confirming
-budget was the dominant cause of the initial divergence on this graph.
+\textbf{Synthetic graphs.} On \texttt{small\_sbm}, \texttt{large\_sbm} and
+\texttt{barabasi\_albert}, MF-BWI-Fair is ahead of repeated-greedy in
+every trial at every sweep point, with pooled gaps of $+15.1\%$
+($[13.4,16.8]$), $+12.8\%$ ($[11.0,14.5]$) and $+12.9\%$ ($[11.8,14.0]$).
+As on the main benchmark the lead grows with recovery: on
+\texttt{large\_sbm} at $q=0.4$, 212.2 vs.\ 164.2 ($+29\%$); on
+\texttt{small\_sbm} at $q=0.4$, min-group reach 0.821 vs.\ 0.553.
 
-Extending the same full-budget protocol to two further real graphs at
-different scales (\texttt{real\_facebook\_686}, 168 nodes;
-\texttt{real\_facebook\_3437}, 532 nodes, the sparsest and most
-community-structured of the three) surfaced a second, independent cause:
-a harness bug under which one-shot baselines' seed sets were marked active
-\emph{before} the first simulation round, letting them start propagating
-a full round earlier than the two sequential methods (MF-BWI-Fair and
-repeated-greedy), which both spend their own first round only selecting
-seeds. This head start is negligible on graphs that saturate in a handful
-of rounds but compounds over a longer growth phase on
-\texttt{real\_facebook\_3437}'s sparser topology, and was responsible for
-MF-BWI-Fair trailing 4 of 5 baselines in mean spread on that graph,
-including the one-shot IMM baseline -- a result that should not occur
-under matched conditions and was the tell that something in the harness,
-not the algorithm, was at fault. Fixing the bug (giving both sequential
-methods an equivalent free seeding round) and re-running all three real
-graphs to completion (240/240 cells each) confirms this: MF-BWI-Fair now
-beats or ties every one-shot baseline at all three real-graph scales
-(the previously-losing comparison to IMM on \texttt{real\_facebook\_3437}
-flips to within $0.3\%$, i.e.\ noise), matching the pattern already seen
-on \texttt{real\_facebook\_348} and \texttt{real\_facebook\_686}. The one
-comparison the fix does \emph{not} change is MF-BWI-Fair vs.\
-repeated-greedy on \texttt{real\_facebook\_3437} specifically: both
-methods received the identical correction, so their $\sim\!2.5$--$2.7\%$
-spread gap (repeated-greedy ahead) is essentially unchanged before and
-after the fix, and is best explained by a real, algorithm-specific
-effect rather than a harness artifact; we examine why in
-Section~\ref{sec:limitations}. The qualitative pattern documented on
-\texttt{real\_facebook\_348} -- tied at low backfire/recovery, a growing
-MF-BWI-Fair lead as either increases -- holds against every one-shot
-baseline at all three real-graph scales post-fix.
+\textbf{Real graphs at full budget.} On the three real graphs, run with
+the main benchmark's settings and 15 trials, MF-BWI-Fair's lead over
+repeated-greedy is much smaller: pooled $+1.0\%$ ($[0.8,1.2]$) on
+\texttt{real\_facebook\_348}, $+2.5\%$ ($[2.3,2.6]$) on
+\texttt{real\_facebook\_686} and $+0.7\%$ ($[0.6,0.9]$) on
+\texttt{real\_facebook\_3437}; MF-BWI-Fair's pooled gap is positive in all
+15 trials on each. The last graph is one of the two on which
+the belief field was chosen (Section~\ref{sec:results-ablation}), so its
+result is not independent evidence. Per point, the paired test finds
+MF-BWI-Fair ahead at 9 of 11 $\beta$/$q$ points on
+\texttt{real\_facebook\_348}, 11 of 11 on \texttt{real\_facebook\_686} and
+6 of 11 on \texttt{real\_facebook\_3437}; no point has repeated-greedy
+significantly ahead (the closest is \texttt{real\_facebook\_3437} at
+$q=0.4$, $-0.7\%$, $p=0.10$). Against the best one-shot baseline the lead
+is significant at every point ($p\le0.003$), from $+1.2\%$
+(\texttt{real\_facebook\_3437}, $\beta=0$) to $+30\%$
+(\texttt{real\_facebook\_686}, $q=0.4$). These dense graphs saturate
+quickly, which compresses every method's spread toward the same ceiling.
+Min-group reach is higher for MF-BWI-Fair than for repeated-greedy at
+every sweep point on \texttt{real\_facebook\_686} and
+\texttt{real\_facebook\_3437}, but not on \texttt{real\_facebook\_348}:
+there it is lower at high backfire ($\beta=0.5$: 0.776 vs.\ 0.790;
+$\beta=0.7$: 0.740 vs.\ 0.758) and high recovery ($q=0.2$: 0.803 vs.\
+0.809; $q=0.4$: 0.713 vs.\ 0.754), so the fairness advantage seen elsewhere does not hold on this
+graph.
 
-Across all eight graphs tested (synthetic and real), the one-shot
-advantage shrinks markedly with graph size and density (from $+70\%$ on
-the 60-node \texttt{small\_sbm} to at most $+9.6\%$, and a statistical
-tie, on the three real graphs), while the repeated-greedy comparison
-stays within a few percent of parity everywhere except the two most
-disparately-structured graphs (\texttt{real\_facebook\_3437} and
-\texttt{large\_community\_sbm} from Section~\ref{sec:limitations}), where
-it is MF-BWI-Fair that trails slightly.
+\textbf{A larger community-structured graph.} \texttt{large\_community\_sbm}
+(1{,}065 nodes) is a stochastic block model with
+\texttt{real\_facebook\_3437}'s six community-size ratios
+(165:137:79:42:39:70) scaled to twice its size, but much sparser (4.85
+arcs per node against 18.1), so it tests community sizes, not density. MF-BWI-Fair is ahead of repeated-greedy in every trial at 7
+of 8 sweep points, with a pooled gap of $+7.6\%$ ($[6.9,8.2]$); at $q=0.4$
+the two are tied ($+0.2\%$). Its min-group reach is higher at every point
+(e.g.\ 0.767 vs.\ 0.576 at $\beta=0$). Figure~\ref{fig:large-community-sweeps}
+shows the $\beta$ sweep.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/large_community_sbm_beta.png}
+\caption{\texttt{large\_community\_sbm} (1,065 nodes, six community
+sizes scaled from \texttt{real\_facebook\_3437}): time-averaged spread
+vs.\ backfire intensity $\beta$ at $q=0.05$, mean $\pm$ 95\% CI shading,
+6 trials per point.}
+\label{fig:large-community-sweeps}
+\end{figure}
+
+\textbf{Sensitivity to the compute configuration.} We also ran
+\texttt{real\_facebook\_348} in a reduced configuration (shorter horizon,
+smaller seed count and budget, fewer Monte Carlo samples, a 1-rollout
+instead of a 2-rollout repeated-greedy, 4 trials).
+Table~\ref{tab:realgraph} compares the two configurations. MF-BWI-Fair's
+lead is larger under the reduced configuration ($+5$ to $+16\%$ in
+spread; pooled $+10.8\%$, $[9.1,12.4]$). One candidate cause is the weaker
+1-rollout repeated-greedy, but the reduced configuration changes several
+settings at once, so the comparison does not identify which setting is
+responsible.
 
 \begin{table}[t]
 \centering
-\caption{Real Facebook ego-network (\texttt{real\_facebook\_348}):
-MF-BWI-Fair vs.\ repeated-greedy, reduced vs.\ full compute budget
-(full-budget column post-harness-fix).}
+\caption{\texttt{real\_facebook\_348}: MF-BWI-Fair relative to
+repeated-greedy under the reduced and the full (main-benchmark)
+configuration.}
 \label{tab:realgraph}
 \begin{tabular}{lcc}
 \toprule
-Checkpoint & Reduced budget & Full budget \\
+Checkpoint & Reduced (4 trials) & Full (15 trials) \\
 \midrule
-$\beta=0.0$, spread    & $-9.3\%$ & $-1.2\%$ (tied) \\
-$\beta=0.5$, spread    & $-5.1\%$ & $\mathbf{+1.5\%}$ \\
-$\beta=0.5$, min-reach & $-26\%$  & $\mathbf{+3.1\%}$ \\
-$q=0.1$, spread        & $-4.2\%$ & $-0.2\%$ (tied) \\
-$q=0.4$, spread        & $-2.3\%$ & $\mathbf{+2.7\%}$ \\
-$q=0.4$, min-reach     & $+14\%$  & $\mathbf{+3.5\%}$ \\
+$\beta=0.0$, spread    & $+5.1\%$  & $+0.6\%$ \\
+$\beta=0.5$, spread    & $+6.2\%$  & $+1.6\%$ \\
+$\beta=0.5$, min-reach & $+7.2\%$  & $-1.8\%$ \\
+$q=0.1$, spread        & $+15.4\%$ & $+0.3\%$ \\
+$q=0.4$, spread        & $+9.6\%$  & $+0.9\%$ \\
+$q=0.4$, min-reach     & $+28.5\%$ & $-5.4\%$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1164,91 +1293,29 @@ benchmark's 120 nodes.
 \section{Discussion and Limitations}
 \label{sec:limitations}
 
-\textbf{Graph coverage remains limited, and the largest real network
-tested shows a narrower, specifically-attributed exception.}
-Section~\ref{sec:results-multigraph} shows that the main benchmark's
-finding reproduces cleanly across two further synthetic scales and a
-structurally different scale-free topology. It also reproduces against
-every one-shot classical baseline on all three real social networks we
-tested, in the same qualitative shape (tied at low backfire/recovery,
-with a growing MF-BWI-Fair lead as either increases), but only once we
-match compute budget to the main benchmark and fix a harness bug that
-had given one-shot baselines an unearned propagation head start. Three
-real networks is still a small sample, and all three are SNAP
-ego-Facebook subgraphs. On the largest and sparsest of the three (532
-nodes, 6 detected communities), MF-BWI-Fair trails one baseline,
-repeated-greedy specifically, by a small, stable $\sim\!2.5$--$2.7\%$
-mean spread margin. The harness fix does not change this margin, since
-repeated-greedy receives the identical correction.
+\textbf{Graph coverage and the choice of belief field.} We chose the
+belief field on two graphs, the main benchmark and
+\texttt{real\_facebook\_3437}, and the field matters most on the second:
+with either forward-looking mean-field field MF-BWI-Fair trails
+repeated-greedy there by about 3\%, and with the observed-state field it
+leads by 0.7\% (Table~\ref{tab:field-ablation}). The six graphs run
+after that choice (seven configurations) agree with it in every cell, and
+on \texttt{large\_community\_sbm} the effect is as large (from about $-1\%$
+to $+7.5\%$). Our reading is that multi-step mean-field forecasts are
+biased on these graphs: they ignore correlations between neighbors, and
+the forecast error compounds over rounds (Section~\ref{sec:results-ablation}),
+whereas the observed-state kernel is exact for the one step the per-node
+MDP actually uses. This explanation is consistent with the accuracy
+measurements but we have not tested it causally. The real graphs are three
+ego-Facebook subgraphs of at most 532 nodes, and on them the margins over
+repeated-greedy are 1--2\%. Larger and more varied real networks, and a
+one-factor-at-a-time study of the compute configuration behind
+Table~\ref{tab:realgraph}, remain future work.
 
-Two explanations for this residual gap compete. First, it could be a
-genuine control-quality gap: repeated-greedy's expensive per-round
-joint-rollout evaluation can capture community-bridging effects that
-MF-BWI-Fair's cheaper, mean-field-decoupled Lagrangian index cannot.
-Second, it could be a parameter-uncertainty cost: we deliberately hand
-repeated-greedy the true diffusion parameters directly, as a
-strong-baseline design choice (Section~\ref{sec:setup}), while
-MF-BWI-Fair only ever sees its own Bayesian posterior estimates. We
-distinguish the two with a direct ablation. We re-run MF-BWI-Fair on the
-same graph with its Bayesian tracker bypassed and its own posterior
-forced to the true parameters throughout, at 6 representative $\beta$/$q$
-operating points and 5 trials each. This leaves the gap to
-repeated-greedy statistically unchanged: the mean gap is $-2.60\%$ with
-the Bayesian posterior (15 trials, same 6 points) and $-2.81\%$ with true
-parameters (5 trials), a $-0.21$ percentage-point difference with an
-approximate 95\% CI of $[-0.73,+0.31]$ -- crossing zero, and if anything
-trending in the opposite direction from what the uncertainty-cost
-explanation would predict. This ablation therefore finds no support for
-the uncertainty-cost explanation and, by elimination, favors the first:
-the residual gap looks like a genuine control-quality effect of the
-mean-field-decoupled index rather than a cost of not knowing the true
-parameters. It is not, on its own, a controlled test of density or
-degree as confounds -- the smaller, denser 348-node and 686-node graphs
-simply show no such gap against any baseline, including repeated-greedy,
-which argues against density/degree alone as a simple, monotonic driver
-across the three real graphs tested, though (as the next paragraph
-finds) it does not yet isolate density's possible interaction with
-\texttt{real\_facebook\_3437}'s specific community structure.
-
-What structural property of \texttt{real\_facebook\_3437} drives it is
-less clear than a first look suggests. The natural candidate --
-that six disparately-sized communities are simply harder for mean-field
-decoupling as a network grows -- is directly testable by scaling that
-same structure up on a synthetic graph, so we built one:
-\texttt{large\_community\_sbm}, a stochastic block model with
-\texttt{real\_facebook\_3437}'s own six community-size ratios
-(165:137:79:42:39:70) scaled to twice its node count ($n=1{,}065$), at a
-modest average degree ($\approx\!9.7$) comparable to the other synthetic
-checks above rather than to \texttt{real\_facebook\_3437}'s own denser
-topology ($\approx\!36$). MF-BWI-Fair beats every one-shot baseline by a
-wide margin at every point of both sweeps on this graph, exactly as
-everywhere else, but the gap to repeated-greedy neither reproduces nor
-grows: pooled across all 8 sweep points (6 trials each), the mean gap is
-$-1.05\%$ (95\% CI $[-1.74\%,-0.36\%]$), smaller than
-\texttt{real\_facebook\_3437}'s $-2.5$--$2.7\%$, individually
-indistinguishable from zero at 5 of 8 points, and it even flips sign at
-the highest recovery rate tested ($q=0.4$: $+1.81\%$, CI crossing zero)
-(Figure~\ref{fig:large-community-sweeps}). Scaling the same
-community-size ratio up, at a typical synthetic density, is therefore
-not on its own sufficient to reproduce \texttt{real\_facebook\_3437}'s
-gap. Graph density, or some other property specific to that one real
-network, remains a live alternative we have not yet isolated. Broader
-real-network coverage beyond the ego-Facebook family, and a
-density-matched (rather than community-ratio-matched) synthetic test,
-remain future work.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/large_community_sbm_beta.png}
-\caption{\texttt{large\_community\_sbm} (1,065 nodes, six community
-sizes scaled from \texttt{real\_facebook\_3437}): time-averaged spread
-vs.\ backfire intensity $\beta$ at $q=0.05$, mean $\pm$ 95\% CI shading,
-6 trials per point (the $q$ sweep, omitted for space, shows the same
-pattern). MF-BWI-Fair (teal) leads every one-shot baseline throughout
-and tracks repeated-greedy (yellow) closely, unlike the stable,
-one-sided gap seen on \texttt{real\_facebook\_3437} itself.}
-\label{fig:large-community-sweeps}
-\end{figure}
+\textbf{Repeated-greedy knows the true parameters; MF-BWI-Fair does not.}
+We give repeated-greedy the true diffusion parameters as a strong-baseline
+choice, while MF-BWI-Fair sees only its posterior means. A comparison that
+removes this asymmetry is in Section~\ref{sec:results-ablation-true}.
 
 \textbf{A further backfire-dependent hardness worsening remains an open
 conjecture, deliberately not claimed as a result.} A candidate constant
@@ -1286,12 +1353,14 @@ trustworthy, but this does not extend to He--Kempe or Rahmattalabi et
 al., whose reported numbers here remain characterizations of independent
 reimplementations only.
 
-\textbf{The mean-field approximation's own error is not separately
-quantified.} The belief fixed point of Section~\ref{sec:algorithm} is an
-approximation whose deviation from the true (intractable) joint
-activation distribution has not been bounded or measured in isolation from
-the end-to-end policy's performance; this is a natural target for future
-analysis.
+\textbf{The per-node decomposition is an approximation.} The default
+kernel is exact for one step at the observed state, but each node's MDP
+then holds its in-neighbors' influence fixed over the discounted horizon,
+although those neighbors change state. The index is exact for this
+decoupled model, not for the coupled network process, and we have no
+bound on the resulting loss. The mean-field forecasts we tested as
+alternatives do not remove the decoupling and, on our graphs, perform
+worse.
 
 \textbf{The sandwich bound is demonstrably loose, and this is a direction,
 not a hidden flaw.} Exact computation on small instances (2--8 nodes,
@@ -1345,24 +1414,26 @@ $\rho(1-1/e)$ guarantee for every backfire intensity, and we gave a
 closed-form index that makes the resulting control problem tractable at
 near-linear per-round cost. We proved that $(1-1/e)$-hardness survives
 backfire exactly, and we explicitly declined to upgrade a plausible but
-unproven constant-factor worsening result to theorem status. We also
-corrected a measured fairness pathology in an existing welfare objective
-and implemented the result in MF-BWI-Fair.
+unproven constant-factor worsening result to theorem status. MF-BWI-Fair
+puts these results into a controller whose per-node kernel is exact at
+the observed state and whose rewards carry per-node marginal weights
+for an established group-welfare objective.
 
-On the main benchmark, MF-BWI-Fair matches or exceeds every tested
-baseline, including independently-verified published algorithms, in both
-spread and fairness, and this finding reproduces across three further
-synthetic graphs spanning two scales and a structurally different
-topology. On three real social networks tested at increasing scale, the
-finding initially did not hold. We traced this to two distinct causes: a
-necessarily reduced compute budget, and a harness bug that gave one-shot
-baselines an unearned one-round propagation head start over the two
-sequential methods. Fixing both restores MF-BWI-Fair's lead over every
-one-shot classical baseline at all three real-graph scales, with one
-exception discussed in Section~\ref{sec:limitations}. Testing on real
-networks beyond the ego-Facebook family used here remains open for
-future work. We also directly validated our IMM reimplementation
-against the original authors' C++ code and found it trustworthy.
+On the main benchmark, MF-BWI-Fair has higher spread than every tested
+baseline at every sweep point, including a repeated-greedy baseline that
+spends the same per-round budget and knows the true parameters. The lead
+holds on four further synthetic graphs (tied at one point) and is small
+on three real ego-Facebook networks (pooled $+0.7$ to $+2.5\%$;
+significant at 9, 11 and 6 of 11 sweep points, with no point where
+repeated-greedy is significantly ahead). MF-BWI-Fair's min-group reach is
+also higher there, except on one graph at high backfire or recovery. The
+default belief field, the exact one-step kernel at the observed state, was
+chosen on two graphs; the other six, run afterwards, agree with that choice in every sweep cell, and forward-looking
+mean-field forecasts do worse. Open questions are larger and more varied
+real networks, a bound for the per-node decoupling, and the cost of
+learning parameters online, which on the largest real graph exceeds
+MF-BWI-Fair's margin. We also validated our IMM reimplementation against
+the original authors' C++ code.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

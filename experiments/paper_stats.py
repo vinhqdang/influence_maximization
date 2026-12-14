@@ -84,6 +84,7 @@ def gaps(target, sweeps=("beta", "q", "alpha")):
     """Per-point MF vs RG and vs best one-shot % gaps with paired tests."""
     print(f"== {target} ==")
     allg = []
+    per_trial = {}
     for s in sweeps:
         try:
             d = load(target, s)
@@ -92,10 +93,14 @@ def gaps(target, sweeps=("beta", "q", "alpha")):
         for p in sorted({k[1] for k in d}):
             mf = vals(d, "mf_bwi_fair", p); rg = vals(d, "repeated_greedy", p); bo = best_one_shot(d, p); b1 = vals(d, bo, p)
             g = [(a - b) / b * 100 for a, b in zip(mf, rg)]; allg += g
+            if s in ("beta", "q"):
+                for i, x in enumerate(g):
+                    per_trial.setdefault(i, []).append(x)
             _, prg = wilcoxon(mf, rg); _, p1 = wilcoxon(mf, b1)
             print(f"{s}={p:<5} MF={mci(mf)[0]:7.2f} RG={mci(rg)[0]:7.2f} gapRG={mci(g)[0]:+6.2f}% (p={prg:.3f})  1shot[{bo}]={mci(b1)[0]:7.2f} gap1={(mci(mf)[0]-mci(b1)[0])/mci(b1)[0]*100:+6.2f}% (p={p1:.3f})  MFmin={mci(vals(d,'mf_bwi_fair',p,'min_group_reach'))[0]:.3f} RGmin={mci(vals(d,'repeated_greedy',p,'min_group_reach'))[0]:.3f}")
-    m, h = mci(allg)
-    print(f"pooled gap vs RG over all points/trials: {m:+.2f}% (approx 95% CI [{m-1.96*(h/ (T_CRIT.get(len(allg),2.0)))*1:+.2f}, {m+1.96*(h/(T_CRIT.get(len(allg),2.0))):+.2f}], n={len(allg)})")
+    tm = [sum(v) / len(v) for v in per_trial.values()]
+    m, h = mci(tm)
+    print(f"pooled gap vs RG (beta/q points averaged per trial, t-CI over trials): {m:+.2f}% [{m-h:+.2f}, {m+h:+.2f}], n_trials={len(tm)}, positive {sum(x > 0 for x in tm)}/{len(tm)}")
 
 
 if __name__ == "__main__":

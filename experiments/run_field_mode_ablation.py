@@ -123,7 +123,7 @@ def _ci(xs):
         return mu, 0.0
     sd = math.sqrt(sum((x - mu) ** 2 for x in xs) / (n - 1))
     # two-sided 95% t quantiles for the trial counts used here
-    t = {5: 2.776, 10: 2.262, 15: 2.145, 20: 2.093, 30: 2.045}.get(n, 1.96)
+    t = {4: 3.182, 5: 2.776, 6: 2.571, 10: 2.262, 15: 2.145, 20: 2.093, 30: 2.045}.get(n, 1.96)
     return mu, t * sd / math.sqrt(n)
 
 

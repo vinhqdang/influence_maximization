@@ -230,6 +230,10 @@ Q.-P. Fang, J.-L. Shi, X.~Rui, J.~Zhang, and Z.~Wang, ``Scalable fair influence
   blocking maximization via approximately monotonic submodular optimization,''
   2026.
 
+\bibitem{vanmieghem2009virus}
+P.~Van~Mieghem, J.~Omic, and R.~E. Kooij, ``Virus spread in networks,''
+  \emph{IEEE/ACM Transactions on Networking}, vol.~17, no.~1, pp. 1--14, 2009.
+
 \bibitem{mcauley2012learning}
 J.~McAuley and J.~Leskovec, ``Learning to discover social circles in ego
   networks,'' in \emph{Advances in Neural Information Processing Systems

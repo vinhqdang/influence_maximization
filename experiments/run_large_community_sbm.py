@@ -16,8 +16,8 @@ external graph needed, so no waiting on the pending Google Cloud grant).
 Graph: stochastic_block_model_graph with 6 blocks in real_facebook_3437's
 detected-community size ratio (165:137:79:42:39:70), scaled by 2x
 (330:275:158:84:78:140, n=1065), with p_in/p_out calibrated (0.015/0.0015)
-to give an average degree (~9.7) in the same modest range as the other
-synthetic multi-graph configs (large_sbm, barabasi_albert) rather than
+to give a low average degree (5,162 directed arcs over 1,065 nodes, i.e.
+~4.85 arcs per node; real_facebook_3437 has ~18.1) rather than
 matching real_facebook_3437's own higher density -- isolating the
 COMMUNITY-STRUCTURE effect from a density effect, which the true-parameter
 ablation (Section 6) already ruled out as the explanation on 3437 itself.
