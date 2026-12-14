@@ -25,6 +25,7 @@ Run: python3 experiments/run_large_real_graphs.py [email_eu_core|ca_grqc ...]
 from __future__ import annotations
 
 import csv
+import json
 import multiprocessing as mp
 import os
 import sys
@@ -136,6 +137,11 @@ def job_fn(job):
     return name, sweep, rows
 
 
+def _job_with_key(job):
+    _, _, rows = job_fn(job)
+    return job, rows
+
+
 def main(names):
     t0 = time.time()
     for name in names:
@@ -144,13 +150,26 @@ def main(names):
         print(f"[{name}] n={G.number_of_nodes()} arcs={G.number_of_edges()} groups={graphs.group_sizes(G)}", flush=True)
         jobs = [(name, sw, t, float(v)) for sw in ("beta", "q")
                 for v in (cfg.BETA_VALUES if sw == "beta" else cfg.Q_VALUES) for t in range(cfg.N_TRIALS)]
-        out = {"beta": [], "q": []}
-        with mp.Pool(4) as pool:
-            for i, (_, sw, rows) in enumerate(pool.imap_unordered(job_fn, jobs, chunksize=1)):
-                out[sw].extend(rows)
-                print(f"  [{name}] {i + 1}/{len(jobs)} ({time.time() - t0:.0f}s)", flush=True)
         d = os.path.join(RESULTS_DIR, name)
         os.makedirs(d, exist_ok=True)
+        # Per-job checkpoint so an interrupted run resumes where it stopped.
+        ckpt = os.path.join(d, "checkpoint.jsonl")
+        out = {"beta": [], "q": []}
+        done = set()
+        if os.path.exists(ckpt):
+            with open(ckpt) as f:
+                for line in f:
+                    rec = json.loads(line)
+                    done.add(tuple(rec["job"]))
+                    out[rec["job"][1]].extend(rec["rows"])
+        todo = [j for j in jobs if tuple(j) not in done]
+        print(f"  [{name}] {len(done)} jobs from checkpoint, {len(todo)} to run", flush=True)
+        with mp.Pool(4) as pool, open(ckpt, "a") as fck:
+            for i, (job, rows) in enumerate(pool.imap_unordered(_job_with_key, todo, chunksize=1)):
+                out[job[1]].extend(rows)
+                fck.write(json.dumps({"job": list(job), "rows": rows}) + "\n")
+                fck.flush()
+                print(f"  [{name}] {len(done) + i + 1}/{len(jobs)} ({time.time() - t0:.0f}s)", flush=True)
         for sw, rows in out.items():
             rows.sort(key=lambda r: (float(r["param"]), r["trial"], r["algorithm"]))
             with open(os.path.join(d, f"{sw}_sweep.csv"), "w", newline="") as f:
