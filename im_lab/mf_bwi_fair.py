@@ -41,13 +41,17 @@ The per-node no-action kernel at a field f is
   p01_v = 1 - A_v(f),    p10_v = (1 - (1 - q_hat_v) D_v(f)) A_v(f).
 
 Field modes (choose the field f):
-  "transient" (default): f = discount-weighted average of m^(t), t < H, where
+  "current" (default): f = the observed 0/1 state. Since the state is fully
+      observed, the kernel is then the exact one-step transition probability of
+      every node (given the parameter estimates); the only approximation left is
+      that the per-node MDP treats that kernel as stationary. In ablations on the
+      main benchmark and the largest real graph this beat both alternatives.
+  "transient": f = discount-weighted average of m^(t), t < H, where
       m^(0) = observed state and m^(t+1) = F(m^(t)), with H = ceil(log(0.01) /
       log(gamma)). This starts from the actual observed state, so an active upstream
       neighbour still raises p01 on a DAG. The stationary fixed point would wrongly
       set that probability to zero when the upstream node is expected to recover.
   "stationary": f = the fixed point of F.
-  "current": f = the observed 0/1 state.
 
 --- Index and fairness (unchanged in spirit) ---
 Each node's 2-state, 3-action MDP is solved in Lagrangian form (Killian, Perrault,
@@ -235,7 +239,7 @@ class MFBWIFair:
         n_vi_sweeps: int = 200,
         solver: str = "closed_form",
         welfare: str = "rahmattalabi",
-        field_mode: str = "transient",
+        field_mode: str = "current",
         fill_leftover: bool = True,
     ):
         if solver not in ("closed_form", "bisection"):
