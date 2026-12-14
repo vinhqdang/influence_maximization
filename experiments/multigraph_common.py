@@ -121,6 +121,8 @@ class GraphConfig:
     # MULTIGRAPH_VALIDATION.md), so this harness uses 1/1 by default --
     # documented as a scope reduction, not a claim that 1 rollout of 1 round
     # is what the algorithm "should" use.
+    # The repeated_greedy rows in the results CSVs were replaced by
+    # rerun_repeated_greedy_rows.py (lookahead 2; 4, 16, 64 CRN samples).
     REPEATED_GREEDY_LOOKAHEAD: int = 1
     REPEATED_GREEDY_NUM_SIMS: int = 1
 

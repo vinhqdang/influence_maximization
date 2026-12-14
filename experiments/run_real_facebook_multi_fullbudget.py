@@ -49,6 +49,11 @@ from run_multigraph_validation import (
 
 RESULTS_ROOT = os.path.join(os.path.dirname(__file__), "results_multigraph")
 
+# NOTE: GraphConfig's actual defaults are REPEATED_GREEDY_LOOKAHEAD=1 and
+# REPEATED_GREEDY_NUM_SIMS=1, so the repeated_greedy rows this driver wrote
+# used a 1x1 rollout, not 2x2 as the comment below says. The repeated_greedy
+# rows in the results CSVs were replaced by rerun_repeated_greedy_rows.py
+# (lookahead 2; 4, 16 and 64 CRN samples per round).
 # Exactly common.py's main-study constants (see run_real_facebook_fullbudget.py's
 # CONFIG for the detailed rationale) -- T=30, B=100, K=20, N_TRIALS=15,
 # CELF_NUM_SIMS=40, FAIR_NUM_SIMS=20, ROBUST_KEMPE_NUM_SIMS=60, IMM_EPSILON=0.5,

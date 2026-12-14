@@ -77,6 +77,11 @@ CHECKPOINT_PATH = os.path.join(RESULTS_DIR, "checkpoint.json")
 # ROBUST_KEMPE_NUM_SIMS=60, IMM_EPSILON=0.5, ROBUST_KEMPE_GAMMA=0.3, the same
 # BETA_VALUES/Q_VALUES/ALPHA_VALUES grids and BETA_SWEEP_Q/Q_SWEEP_BETA/
 # ALPHA_SWEEP_BETA/ALPHA_SWEEP_Q sweep points run_comparison.py uses, and
+# NOTE: GraphConfig's actual defaults are REPEATED_GREEDY_LOOKAHEAD=1 and
+# REPEATED_GREEDY_NUM_SIMS=1, so the repeated_greedy rows this driver wrote
+# used a 1x1 rollout, not 2x2 as the comment below says. The repeated_greedy
+# rows in the results CSVs were replaced by rerun_repeated_greedy_rows.py
+# (lookahead 2; 4, 16 and 64 CRN samples per round).
 # repeated_greedy's own library defaults (REPEATED_GREEDY_LOOKAHEAD=2,
 # REPEATED_GREEDY_NUM_SIMS=2 -- the GraphConfig dataclass defaults, so simply
 # not overridden here) instead of the reduced 1x1 used in
