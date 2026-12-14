@@ -24,7 +24,11 @@ from run_multigraph_validation import ALGO_COLORS, ALGO_LABELS  # noqa: E402
 RES = os.path.join(EXP, "results_multigraph")
 FIG = os.path.join(os.path.dirname(EXP), "paper", "figures")
 T975 = {3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 10: 2.262, 15: 2.145, 20: 2.093}  # two-sided 95% t, keyed by n
-ALGOS = ["kkt_greedy", "fair_greedy", "imm", "robust_kempe", "repeated_greedy", "mf_bwi_fair"]
+ALGOS = ["kkt_greedy", "fair_greedy", "imm", "robust_kempe",
+         "repeated_greedy_s4", "repeated_greedy", "repeated_greedy_s64", "mf_bwi_fair"]
+# Repeated-greedy at three sample counts: same color, different line style.
+EXTRA_STYLE = {"repeated_greedy_s4": ("RG (S=4)", ":"), "repeated_greedy": ("RG (S=16)", "-"),
+               "repeated_greedy_s64": ("RG (S=64)", "--")}
 
 
 def ci_summary(path):
@@ -49,8 +53,10 @@ def plot(path, xlabel, out):
         if a not in s:
             continue
         x, mu, hw = s[a]
-        ax.plot(x, mu, marker="o", ms=4, label=ALGO_LABELS[a], color=ALGO_COLORS[a])
-        ax.fill_between(x, mu - hw, mu + hw, color=ALGO_COLORS[a], alpha=0.25, lw=0)
+        color = ALGO_COLORS["repeated_greedy" if a in EXTRA_STYLE else a]
+        label, ls = EXTRA_STYLE[a] if a in EXTRA_STYLE else (ALGO_LABELS[a], "-")
+        ax.plot(x, mu, marker="o", ms=4, label=label, color=color, ls=ls)
+        ax.fill_between(x, mu - hw, mu + hw, color=color, alpha=0.18, lw=0)
     ax.set_xlabel(xlabel)
     ax.set_ylabel("Time-averaged active nodes")
     ax.grid(alpha=0.3)
