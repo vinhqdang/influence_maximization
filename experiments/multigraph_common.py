@@ -424,3 +424,41 @@ def summarize(rows, algos, value_key="param"):
                 "n": len(sub),
             }
     return out, values
+
+
+def run_repeatedgreedy_vec_forward(G, config: GraphConfig, true_beta, q_range, trial_seed, sweep, param,
+                                   lookahead_rounds=None, num_sims=None):
+    """Vectorized counterpart of run_repeatedgreedy_forward: T+1 rounds, first
+    round's output dropped (see run_mfbwi_forward's docstring). Lookahead and
+    num_sims default to the config's REPEATED_GREEDY_* values when None."""
+    from im_lab.baselines.repeated_greedy_vec import run_repeated_greedy_vec
+
+    if lookahead_rounds is None:
+        lookahead_rounds = config.REPEATED_GREEDY_LOOKAHEAD
+    if num_sims is None:
+        num_sims = config.REPEATED_GREEDY_NUM_SIMS
+    _assign_params(G, config, q_range=q_range, trial_seed=trial_seed)
+    t0 = time.perf_counter()
+    result = run_repeated_greedy_vec(
+        G, true_beta=true_beta, T=config.T + 1, budget=config.B,
+        lookahead_rounds=lookahead_rounds, num_sims=num_sims,
+        seed=context_seed(config.name, "repeated_forward", sweep, param, trial_seed),
+    )
+    runtime = time.perf_counter() - t0
+    return result["trajectory"][1:], runtime
+
+
+def run_imm_reseed_forward(G, config: GraphConfig, true_beta, q_range, trial_seed, sweep, param, variant):
+    """IMM-reseed counterpart of run_repeatedgreedy_forward: T+1 rounds, first
+    round's output dropped. variant is "reseed" or "reseed_maintain"."""
+    from im_lab.baselines.imm_reseed import run_imm_reseed
+
+    _assign_params(G, config, q_range=q_range, trial_seed=trial_seed)
+    t0 = time.perf_counter()
+    result = run_imm_reseed(
+        G, true_beta=true_beta, T=config.T + 1, budget=config.B, variant=variant,
+        epsilon=config.IMM_EPSILON,
+        seed=context_seed(config.name, "imm_reseed_forward", variant, sweep, param, trial_seed),
+    )
+    runtime = time.perf_counter() - t0
+    return result["trajectory"][1:], runtime
