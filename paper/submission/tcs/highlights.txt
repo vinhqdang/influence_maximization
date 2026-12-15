@@ -1,0 +1,5 @@
+- Spontaneous recovery keeps cumulative spread monotone submodular; backfire breaks it
+- A sandwich approximation gives a rho(1-1/e) guarantee for every backfire level
+- (1-1/e)-hardness of influence maximization survives neighbor-driven backfire
+- A closed-form Lagrangian index makes each control round near-linear in graph size
+- The index policy is fast but trails a costlier true-parameter planner at scale
