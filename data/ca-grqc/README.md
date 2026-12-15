@@ -11,3 +11,6 @@
   arcs). No demographic labels exist; fairness groups are detected communities
   (greedy modularity), with communities below a size threshold merged into one
   residual group, as for the ego-Facebook graphs.
+
+- **Terms of use**: the SNAP dataset page states no license; SNAP asks that
+  users cite the dataset (the citation above). Checked 2026-12-15.

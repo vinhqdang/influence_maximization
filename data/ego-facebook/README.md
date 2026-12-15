@@ -50,3 +50,6 @@ MF-BWI-Fair) can stay tractable on.
   (`im_lab.graphs.assign_communities_as_groups`) -- see
   `experiments/MULTIGRAPH_VALIDATION.md` for the explicit "this is a proxy,
   not real demographic data" note repeated at the point of use.
+
+- **Terms of use**: the SNAP dataset page states no license; SNAP asks that
+  users cite the dataset (the citation above). Checked 2026-12-15.

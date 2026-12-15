@@ -17,3 +17,6 @@
   16,064 undirected edges = 32,128 directed arcs). Fairness groups are the real
   department labels: the six largest departments are separate groups and all
   other departments form one residual group.
+
+- **Terms of use**: the SNAP dataset page states no license; SNAP asks that
+  users cite the dataset (the citation above). Checked 2026-12-15.
