@@ -912,6 +912,55 @@ $\sum_g u_g^\alpha/\alpha$, counts each group once regardless of size and
 gives $w_g=u_g^{\alpha-1}/N_g$; we use Rahmattalabi et al.'s objective as
 published.
 
+\subsection{A worked example}
+\label{sec:example}
+Figure~\ref{fig:worked-example} runs MF-BWI-Fair for three rounds on a
+10-node graph with a majority group (nodes 0--5, circles) and a minority
+group (nodes 6--9, squares) joined by two bridge edges. Every arc has
+$p_{uv}=0.3$, every node $q_v=0.15$, $\beta=0.3$, the budget is $B=7$
+(one CONVERT at cost 5 plus two MAINTAINs at cost 1), $\alpha=0$, and nodes
+0, 1 and 7 start active. The policy sees only its posterior estimates; the
+simulator uses the true parameters.
+
+\emph{Round 1.} The minority's reach ($u_1=0.25$) is below the majority's
+($u_0=0.33$), so its welfare weight is larger ($w_1=4.0$ against
+$w_0=3.0$). The highest indices are MAINTAIN on the active minority node~7
+(3.27) and CONVERT on its inactive neighbor~9 (2.57). Funding the next
+candidates in index order, CONVERT on node~4 or~5 (1.93), would exceed the
+budget, so $\lambda^*=1.93$ and the matching funds nodes~7 and~9. The
+leftover unit of budget then goes, by the fill pass, to MAINTAIN on the
+active node~0 (dashed ring). Nodes 2, 6 and 9 become active.
+
+\emph{Round 2.} The minority now has the higher reach ($u_1=0.5$), so the
+weights reverse ($w_1=2.0$, $w_0=2.4$) and the CONVERT goes to the majority
+node~4. Nodes~0 and~9 are maintained. Two active nodes that were not
+maintained, 1 and~6, switch off through recovery or backfire, while 3, 4
+and~8 become active.
+
+\emph{Round 3.} With seven nodes active, maintaining all of them uses the
+whole budget, and every MAINTAIN index (at least 0.27) is above the best
+CONVERT index (node~6, 0.14), so no node is converted. Nodes~1 and~5 are
+activated by their neighbors and the round ends with 9 of 10 nodes active.
+
+The example shows the three parts of the policy at work: the welfare
+weights move the CONVERT between groups as their reach changes, the index
+trades a costly conversion against cheaper maintenance of nodes that are
+already active, and the fill pass spends budget that the price threshold
+leaves unused.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/worked_example.pdf}
+\caption{Three rounds of MF-BWI-Fair on a 10-node graph with two groups
+(Section~\ref{sec:example}). Filled nodes are active at the start of the
+round; the number beside each node is its closed-form index. Green rings
+are CONVERT actions and blue rings MAINTAIN actions; dashed rings were
+funded by the fill pass. $+$ and $-$ mark nodes that became active or
+inactive during the round. $\lambda^*$ is the round's price and $w_0,w_1$
+are the group welfare weights.}
+\label{fig:worked-example}
+\end{figure*}
+
 \section{Experiments}
 \label{sec:results}
 
