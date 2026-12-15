@@ -338,7 +338,10 @@ sequential control theory at all; Section~\ref{sec:index} is, to the depth
 of our search, the first to do so for a node-level activation/maintenance
 control problem.
 
-\section{Problem Formulation}
+\section{Model and Theoretical Results}
+\label{sec:theory}
+
+\subsection{Problem formulation}
 \label{sec:model}
 
 Let $G=(V,E)$ be a directed graph, $n=|V|$, $m=|E|$, with a partition of $V$
@@ -416,8 +419,7 @@ $\partial W_\alpha/\partial x_g=u_g^{\alpha-1}$ ($1/u_g$ at $\alpha=0$);
 this per-node marginal is the reward weight MF-BWI-Fair uses
 (Section~\ref{sec:fairness-fix}).
 
-\section{Theoretical Results}
-\label{sec:theory}
+\subsection{Overview of the results}
 
 Statements below preserve the status labels of the underlying project
 notes exactly: \emph{proven} (theorem, proposition, lemma, with a proof or
@@ -731,7 +733,7 @@ report this only as an open conjecture, with supporting (not conclusive)
 structural and numerical evidence, in
 Section~\ref{sec:limitations}.
 
-\section{Algorithm: MF-BWI-Fair}
+\section{The MF-BWI-Fair Algorithm}
 \label{sec:algorithm}
 
 MF-BWI-Fair (Mean-Field Belief with a Lagrangian index and isoelastic-Welfare
@@ -910,7 +912,10 @@ $\sum_g u_g^\alpha/\alpha$, counts each group once regardless of size and
 gives $w_g=u_g^{\alpha-1}/N_g$; we use Rahmattalabi et al.'s objective as
 published.
 
-\section{Experimental Setup}
+\section{Experiments}
+\label{sec:results}
+
+\subsection{Setup}
 \label{sec:setup}
 
 \textbf{Graph.} The primary validation graph is a single synthetic
@@ -929,6 +934,39 @@ with its real department labels, and the ca-GrQc co-authorship network),
 checking that the main benchmark's qualitative finding
 does not depend on this one hand-tuned graph, plus a fourth, larger
 synthetic graph whose community sizes follow the largest real one.
+Table~\ref{tab:graphs} lists every graph used, from 60 to 4{,}158 nodes;
+per-decision runtime is measured separately on graphs of up to
+$10^5$ nodes (Section~\ref{sec:results-scaling}).
+
+\begin{table}[t]
+\centering
+\caption{Graphs used in the experiments. Groups are fairness groups
+(planted blocks for the stochastic block models, detected communities for
+ego-Facebook and ca-GrQc, departments for email-Eu-core). RG lists the
+repeated-greedy sample counts that were run. ``15 (4)'': 15 trials at full
+budget, 4 in the reduced configuration (Appendix~\ref{app:onefactor}).}
+\label{tab:graphs}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrl}
+\toprule
+Graph & Type & Nodes & Arcs & Groups & Trials & RG \\
+\midrule
+\texttt{small\_sbm} & SBM & 60 & 164 & 3 & 6 & 4/16/64 \\
+main benchmark & SBM & 120 & 422 & 3 & 15 & 4/16/64 \\
+\texttt{barabasi\_albert} & BA & 150 & 882 & 3 & 6 & 4/16/64 \\
+\texttt{large\_sbm} & SBM & 240 & 1{,}278 & 3 & 4 & 4/16/64 \\
+\texttt{large\_community\_sbm} & SBM & 1{,}065 & 5{,}162 & 6 & 6 & 4/16/64 \\
+\texttt{real\_facebook\_686} & ego-Facebook & 168 & 3{,}312 & 3 & 15 & 4/16/64 \\
+\texttt{real\_facebook\_348} & ego-Facebook & 224 & 6{,}384 & 4 & 15 (4) & 4/16/64 \\
+\texttt{real\_facebook\_3437} & ego-Facebook & 532 & 9{,}624 & 6 & 15 & 4/16/64 \\
+email-Eu-core & email & 986 & 32{,}128 & 7 & 6 & 4/16/64 \\
+ca-GrQc & co-author. & 4{,}158 & 26{,}844 & 8 & 3 & 4/16 \\
+\midrule
+runtime scaling & BA & $10^2$--$10^5$ & $\le 6\cdot10^5$ & -- & 5 calls & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{Budget and horizon.} Per-round budget $B=100$, horizon $T=30$
 rounds. One-shot baselines are given $k=20$ seeds, chosen so that
@@ -1003,9 +1041,6 @@ independent trials on the main benchmark and the three full-budget real
 graphs and 4--6 on the other graphs using common random numbers across the swept parameter
 within a trial to reduce sweep-trend noise without narrowing between-trial
 variance.
-
-\section{Results}
-\label{sec:results}
 
 \subsection{Main benchmark: a 120-node stochastic block model}
 \label{sec:results-main}
@@ -1104,7 +1139,7 @@ although above RG$_4$ (0.874).
 \textbf{Index runtime.} The closed-form Lagrangian index
 (Section~\ref{sec:index}) is about $130\times$ faster per round than the
 bisection-plus-value-iteration procedure it replaces, with identical
-output on matched inputs. Per-decision runtime on graphs of up to $10^5$ nodes is reported in Appendix~\ref{sec:results-scaling}.
+output on matched inputs.
 
 \subsection{Sandwich certificate on the benchmark}
 \label{sec:results-certificate}
@@ -1129,6 +1164,35 @@ the informative guarantee.
 \end{sloppypar}
 
 \textbf{Ablations.} The belief-field ablation, the accuracy of the mean-field forecast, the cost of parameter uncertainty and the role of the budget fill are reported in Appendix~\ref{sec:results-ablation}.
+
+\subsection{Runtime scaling}
+\label{sec:results-scaling}
+The graphs in our spread experiments have at most 4{,}158 nodes, too
+few to test the per-round complexity of Theorem~\ref{thm:complexity}, so
+we separately time one MF-BWI-Fair decision on Barabasi--Albert graphs
+from $n=100$ to $n=100{,}000$ at fixed average degree $\approx6$ ($m=3$
+attachments), with 5\% of nodes active (median of five calls).
+Figure~\ref{fig:scaling} shows the result for each belief field. With the
+default observed-state field, a decision takes 0.001\,s at $n=100$ and
+2.0\,s at $n=100{,}000$ (599{,}982 edges). A log-log fit over
+$n\ge1{,}000$ gives $n^{1.17}$, slightly above linear; the
+$n\log n$ sort accounts for part of this, and we did not profile the rest.
+The transient forecast costs 15--90\% more per decision (the overhead
+shrinks as $n$ grows) and the stationary
+field about the same as the default, since the forecast and the
+fixed-point iteration are vectorized over edges. For comparison, one Monte
+Carlo greedy seed selection at this scale would need on the order of
+$k\cdot n\cdot R$ full-graph simulations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/runtime_scaling.png}
+\caption{MF-BWI-Fair per-round decision time vs.\ graph size $n$
+(Barabasi--Albert, average degree $\approx6$, log-log axes) for the three
+belief fields, with fitted power laws over $n\ge1{,}000$ and an $O(n)$
+reference line.}
+\label{fig:scaling}
+\end{figure}
 
 \subsection{Multi-graph and real-network validation}
 \label{sec:results-multigraph}
@@ -1328,8 +1392,10 @@ GrQc$^\dagger$ & $-16.6\pm0.8$ & $-17.1\pm0.7$ & -- & $-3.8\pm1.4$ & $-12.1$ & $
 
 
 
-\section{Discussion and Limitations}
+\section{Discussion and Conclusion}
 \label{sec:limitations}
+
+\subsection{Discussion and limitations}
 
 \textbf{Where the index policy stands.} The experiments place
 MF-BWI-Fair on a cost--quality curve rather than at its top. Acting every
@@ -1471,7 +1537,8 @@ needing the unverified property the conjecture above depends on. We flag
 this as the single most promising next step toward a proof, should this
 line of work be pursued further.
 
-\section{Conclusion}
+\subsection{Conclusion}
+\label{sec:conclusion}
 
 This paper formalized a combined relaxation of the four assumptions
 behind the classical influence-maximization guarantee: progressive
@@ -1545,35 +1612,6 @@ code was found for either; those numbers remain characterizations of this
 project's own reimplementations only, cross-checked against the papers'
 stated algorithms and theorem statements, not the original authors'
 published numbers.
-
-\subsection{Runtime scaling}
-\label{sec:results-scaling}
-The graphs in our spread experiments have at most 4{,}158 nodes, too
-few to test the per-round complexity of Theorem~\ref{thm:complexity}, so
-we separately time one MF-BWI-Fair decision on Barabasi--Albert graphs
-from $n=100$ to $n=100{,}000$ at fixed average degree $\approx6$ ($m=3$
-attachments), with 5\% of nodes active (median of five calls).
-Figure~\ref{fig:scaling} shows the result for each belief field. With the
-default observed-state field, a decision takes 0.001\,s at $n=100$ and
-2.0\,s at $n=100{,}000$ (599{,}982 edges). A log-log fit over
-$n\ge1{,}000$ gives $n^{1.17}$, slightly above linear; the
-$n\log n$ sort accounts for part of this, and we did not profile the rest.
-The transient forecast costs 15--90\% more per decision (the overhead
-shrinks as $n$ grows) and the stationary
-field about the same as the default, since the forecast and the
-fixed-point iteration are vectorized over edges. For comparison, one Monte
-Carlo greedy seed selection at this scale would need on the order of
-$k\cdot n\cdot R$ full-graph simulations.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.75\linewidth]{figures/runtime_scaling.png}
-\caption{MF-BWI-Fair per-round decision time vs.\ graph size $n$
-(Barabasi--Albert, average degree $\approx6$, log-log axes) for the three
-belief fields, with fitted power laws over $n\ge1{,}000$ and an $O(n)$
-reference line.}
-\label{fig:scaling}
-\end{figure}
 
 \subsection{Belief-field ablation and mean-field accuracy}
 \label{sec:results-ablation}
