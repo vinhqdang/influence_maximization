@@ -288,9 +288,10 @@ max-$k$-cover, so no polynomial-time algorithm achieves better than $1-1/e$
 unless P=NP (Feige 1998); in the value-oracle model this is information-
 theoretic (Nemhauser & Wolsey 1978). Adding backfire does not remove these
 hard instances (take $\beta$ irrelevant on them), so **$1-1/e$ is an unbeatable
-ceiling for every $\beta\ge0$**. This is why MF-BWI-Fair *ties* the strongest
-repeated-greedy baseline at $\beta=q=0$ in every experiment: both sit at the
-ceiling. Any claim of "winning at zero backfire" would be false.
+ceiling for every $\beta\ge0$**. No method can therefore claim a better
+worst-case guarantee at zero backfire. (Empirically MF-BWI-Fair does not win
+there either: repeated greedy with 16 samples is ahead of it at $\beta=0$ on
+the real graphs.)
 
 **Cited 4.2.** For arbitrary non-monotone, non-submodular set functions there
 is no constant-factor approximation in general; Horel & Singer (NeurIPS 2016)
