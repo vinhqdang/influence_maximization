@@ -1,0 +1,36 @@
+# Submission history
+
+## 3. Theoretical Computer Science (Elsevier): submitted 2026-12-15
+
+- **Status:** submitted, awaiting editor assignment.
+- **Manuscript ID:** (add when the confirmation email arrives)
+- **Section:** A, Algorithms, automata, complexity and games
+- **Review model:** single-anonymized, so the author name is on the manuscript
+- **Charges:** none on the subscription route (hybrid journal; open access optional with APC)
+- **Submitted version:** commit `15daaed` on `main`
+  - Manuscript: `paper/tcs/main.pdf`, 42 pages, elsarticle preprint 12pt
+  - Source: `paper/tcs/main.tex`, `paper/tcs/references.bib`, `paper/tcs/main.bbl`, `paper/tcs/figures/`
+  - Highlights: `paper/submission/tcs/highlights.txt`
+  - Cover letter: `paper/submission/tcs/cover_letter_tcs.pdf`
+- **Structure:** 6 sections (Introduction; Related Work; Model and Theoretical Results; The MF-BWI-Fair Algorithm, with a worked example; Experiments; Discussion and Conclusion) plus Appendix A
+- **Declarations as submitted:** CRediT (single author); no competing interests; no specific funding; data availability via the public GitHub repository
+- **Still to provide if requested:** author biography (≤100 words) and passport-type photo
+
+### Known weaknesses a reviewer may raise
+
+- Indexability of the per-node problem is verified numerically on 20,000 instances, not proven.
+- The backfire-dependent hardness worsening (Prop. 5.3 in `docs/theory.md`) is conditional.
+- On the two largest real networks MF-BWI-Fair is 6.3% (email-Eu-core) and 17.1% (ca-GrQc) behind repeated greedy with 16 samples, and 1–4% behind one-shot IMM.
+- ca-GrQc was run with 3 trials and without the 64-sample planner, for runtime reasons.
+
+## 2. IEEE Transactions on Network Science and Engineering: prepared, not submitted
+
+- A full version was prepared: `paper/fair_backfire_influence_control.tex`, 15 pages, IEEEtran.
+- Its cover letter and change log are in `paper/submission/`.
+- It was dropped because of mandatory overlength charges (US$220 per page beyond 10, about US$1,100 in total).
+
+## 1. IEEE Transactions on Knowledge and Data Engineering: rejected
+
+- **Manuscript ID:** TKDE-2026-09-3435
+- **Decision:** reject, 13 December 2026. R1 and R2 recommended major revision; R3 recommended reject.
+- The concerns were addressed in the revision. `paper/submission/change_log.md` maps each concern (T1–T8, E1–E5) to the change made.
