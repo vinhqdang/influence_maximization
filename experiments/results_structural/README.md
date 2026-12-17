@@ -146,7 +146,10 @@ distance from the annealed threshold: p = R q / kappa per graph instance, R in {
 q = 0.1, beta in {0, 0.9}; families regular, er, tri3, clique4, ws_r0.2, ws_r0.01,
 hk_t0.0, hk_t0.9, cm_g2.5, three instances each (instance 0 is the graph of the
 fixed-p runs), 5 replicates, T = 300, mean over rounds 151..300. Columns also give the
-crossing point m_c(p, beta), the fraction of active node-rounds with m > m_c, and the
-quenched mean-field prediction. Figure: `figures/loss_matched.{pdf,png}`
+crossing point m_c(p, beta), the fraction of active node-rounds with m > m_c (the
+active-neighbour histogram is uncapped here, MAX_M = 1000), the mean number of active
+in-neighbours over active node-rounds, the instance's maximum degree, the mean active
+fraction over rounds 151..225 and 226..300 (stationarity check), and the quenched
+mean-field prediction. Figure: `figures/loss_matched.{pdf,png}`
 (`make_structural_figures.py`, `figure_loss_matched`); losses are means of per-instance
 losses with standard errors over instances.

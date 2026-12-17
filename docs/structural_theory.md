@@ -157,6 +157,9 @@ heterogeneity with distance. At matched p = R q / kappa (3 instances each):
   ws_r0.01 0.589; HK 0.498 (C = 0.03) -> 0.538 (C = 0.52); ER 0.468, CM 2.5 0.468.
   QMF 0.425-0.430 for all.
 - R = 6: homogeneous 0.384 -> 0.394; HK 0.428 -> 0.440.
-- No active node-round reaches m_c at matched distance (m_c 42-50 homogeneous,
-  90-130 heterogeneous at R = 3), so the hub-protection explanation of section 5
-  is not supported; clustering raises the loss on heterogeneous graphs too.
+- No active node-round reaches m_c at R = 3 (m_c 42-51 homogeneous, beyond their
+  maximum degree; 82-156 on the heterogeneous instances), and at R = 6 only
+  hk_t0.9 has any (at most 0.23%), so the hub-protection explanation of section 5
+  is not supported at matched distance; clustering raises the loss on
+  heterogeneous graphs too, and at R = 6 heterogeneous graphs lose more
+  (0.426-0.428 vs 0.384-0.394), partly predicted by QMF.
