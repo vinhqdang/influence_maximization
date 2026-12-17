@@ -137,7 +137,11 @@ node-rounds at beta=0.3 on CM nu=2.5 and HK), homogeneous graphs essentially nev
 - Finite size (ER, q=0.1): p*/p_c = 1.126 / 1.104 / 1.105 (beta=0) and
   1.19 / 1.205 / 1.198 (beta=0.9) at n = 1e3 / 1e4 / 1e5.
 - Estimator calibration: applied to the annealed curve the estimator gives
-  0.97 (beta=0) and 0.89 (beta=0.9) on the regular graph; calibrated shift 0.19.
-- q = 0.5 (6-regular): p*/p_c = 1.07, 1.07, 1.09, 1.10 for beta = 0..0.9; the pair
+  0.97 (beta=0) and 0.89 (beta=0.9) on the regular graph; calibrated shift 0.20.
+- q = 0.5 (6-regular, fine grid p/p_c = 1.00..1.40, 4 replicates): p*/p_c = 1.067,
+  1.077, 1.097, 1.113 for beta = 0, 0.3, 0.6, 0.9 (bootstrap SE < 0.001); the pair
   heuristic predicts 1.09 -> 1.18. The beta-dependence weakens at high q, as the
-  heuristic predicts, but the heuristic overestimates its size.
+  heuristic predicts, but the heuristic overestimates its size by about 2x, as at
+  q = 0.1. (The coarse 0.1 grid gave the non-monotone 1.07, 1.07, 1.09, 1.10.)
+- Stationarity (threshold_round3.csv part C): T = 1600 changes the fitted points
+  little; see the manuscript, Section "The invasion threshold in simulation".

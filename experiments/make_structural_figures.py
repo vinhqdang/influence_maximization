@@ -488,15 +488,17 @@ def figure_threshold_shift():
     ax1.legend(frameon=False, fontsize=7.5, loc="upper left")
     ax1.grid(color="0.92", lw=0.6)
     summ = [r for r in read_csv("threshold_summary.csv") if int(r["n"]) == 100000]
-    series = [("regular", 0.1, "o", OI_ORANGE, "6-regular, q = 0.1"),
-              ("er", 0.1, "s", OI_BLUE, "Erdős–Rényi, q = 0.1"),
-              ("regular", 0.5, "^", OI_GREEN, "6-regular, q = 0.5")]
-    for fam, qq, mk, col, lab in series:
-        e = sorted([r for r in summ if r["family"] == fam and float(r["q"]) == qq],
-                   key=lambda r: float(r["beta"]))
+    series = [("regular", 0.1, "coarse", "o", OI_ORANGE, "6-regular, q = 0.1"),
+              ("er", 0.1, "coarse", "s", OI_BLUE, "Erdős–Rényi, q = 0.1"),
+              ("regular", 0.5, "fine", "^", OI_GREEN, "6-regular, q = 0.5")]
+    for fam, qq, grid, mk, col, lab in series:
+        e = sorted([r for r in summ if r["family"] == fam and float(r["q"]) == qq
+                    and r["grid"] == grid], key=lambda r: float(r["beta"]))
         bs = [float(r["beta"]) for r in e]
         ps = [float(r["p_star_over_pc"]) for r in e]
-        ax2.plot(bs, ps, mk + "-", color=col, ms=5, lw=1, label=lab)
+        se = [float(r["boot_se"]) if r["boot_se"] != "nan" else 0.0 for r in e]
+        ax2.errorbar(bs, ps, yerr=[2 * s for s in se], fmt=mk + "-", color=col, ms=5, lw=1,
+                     capsize=2, label=lab)
         kap = 6.0 if fam == "regular" else float([r for r in est if r["family"] == fam][0]["kappa"])
         bl = np.linspace(0, 0.9, 31)
         pc = qq / kap

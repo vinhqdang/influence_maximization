@@ -45,21 +45,22 @@ and only large active neighbourhoods protect. In the degree-based mean
 field the invasion threshold does not depend on $\beta$; backfire lowers
 the active level and divides its initial growth by about $1+\beta$. In
 simulations on random graphs with up to $10^5$ nodes, however, the onset
-of activity moves above the mean-field threshold as $\beta$ grows, a sign
-of dynamical correlations. On 15 graph families with mean degree 6 the
-quenched mean field predicts the stationary level to within 0.03 on
-average. Degree heterogeneity and community structure change the level
-little. Clustering increases the loss caused by backfire on
+of activity, estimated by extrapolation, moves above the mean-field
+threshold as $\beta$ grows, a sign of dynamical correlations. On 15
+graph families with mean degree 6 the quenched mean field predicts the
+stationary level to within 0.03 on average, and degree heterogeneity
+and community structure change the level little. At about three times
+the threshold, clustering increases the loss caused by backfire on
 degree-homogeneous graphs, whether the triangles come from a lattice or
 from random cliques, but hardly at all on heterogeneous Holme--Kim
-graphs. We
-then study budgeted sequential control with unknown parameters and group
-fairness. An index policy that treats nodes as independent falls up to
-17\% behind a repeated-greedy planner that knows the true parameters, on
-sparse, highly clustered graphs, with or without backfire. Adding the
-expected one-round effect of each node on its out-neighbours (a
-spillover correction) narrows the gap in 34 of 36 sweeps and leaves
-$8\%$ on the hardest of 19 graphs.
+graphs; further above threshold the effect disappears. We then study
+budgeted sequential control with unknown parameters and group fairness.
+An index policy that treats nodes as independent falls up to 17\%
+behind a repeated-greedy planner with the true parameters on sparse,
+highly clustered graphs, with or without backfire. Adding each node's
+expected one-round effect on its out-neighbours improves the policy
+relative to the planner in 34 of 36 sweeps and leaves an $8\%$ gap on
+the hardest of 19 graphs.
 \end{abstract}
 
 \begin{keyword}
@@ -129,14 +130,16 @@ with $n=1{,}000$ nodes and mean degree about 6, covering random regular,
 Erd\H{o}s--R\'enyi, scale-free configuration models, Watts--Strogatz
 small worlds, clustered scale-free (Holme--Kim) graphs and stochastic
 block models, plus two random clique graphs that have clustering
-without lattice geometry. At fixed mean degree the structure of the
-graph barely moves the stationary active fraction, and the quenched mean
-field is accurate at $p\approx6p_c$; at $p\approx3p_c$ it overestimates
-activity on every family. On degree-homogeneous graphs clustering
-increases the relative loss caused by backfire, from $0.47$ without
-clustering to $0.50$ at $C=0.40$ and $0.57$ at $C=0.58$, and lattice and
-random-clique constructions give the same loss at the same clustering;
-the mean field predicts no change. On heterogeneous Holme--Kim graphs
+without lattice geometry. At $p\approx6p_c$ the structure of the graph
+at fixed mean degree barely moves the stationary active fraction and the
+quenched mean field is accurate; at $p\approx3p_c$ the mean field
+overestimates activity on every family. There, on degree-homogeneous
+graphs, clustering increases the relative loss caused by backfire at
+$\beta=0.9$, from $0.47$ without clustering to $0.50$ at $C=0.40$ and
+$0.57$ at $C=0.58$; lattice and random-clique constructions at similar
+clustering agree within the replicate error, and the mean field
+predicts no change. At $p\approx6p_c$ and under weighted cascade the
+effect is $0.01$ or less. On heterogeneous Holme--Kim graphs
 clustering up to $0.51$ changes the loss by less than $0.01$, and their
 hubs are the only nodes that reach the protective range of the local
 response.
@@ -163,7 +166,7 @@ knows the true parameters and simulates two rounds ahead. Across 19
 graphs the index policy is within a few per cent of the planner on most
 graphs, but falls $17\%$ behind on a Watts--Strogatz graph with
 clustering $0.58$ and on the ca-GrQc co-authorship network (clustering
-$0.56$), and $8\%$ behind on a Watts--Strogatz graph with clustering
+$0.56$), and $7.8\%$ behind on a Watts--Strogatz graph with clustering
 $0.31$. The three ego-Facebook graphs are as clustered but $2.8$--$4.4$
 times denser, and there the gap is $1$--$4\%$. These gaps are the same
 with and without backfire: on the controlled families they barely
@@ -171,31 +174,21 @@ change between $\beta=0$ and $\beta=0.5$, so this part of the paper
 concerns index control of the rescue--recovery dynamics on clustered
 graphs rather than backfire itself. We add to each node's reward the
 expected one-round change its activity causes in its out-neighbours'
-activation probabilities. This spillover correction narrows the gap to
-the planner in 34 of the 36 sweeps we ran, removes most of it on the
-moderately clustered graphs, and halves it on the two most clustered
-ones, at a runtime cost of at most about $50\%$. These associations
-between structure and control come from 19 graphs and are
-hypothesis-generating. A control experiment shows that
-the gain comes mainly from counting downstream influence at all, not
-from accounting for the sign of backfire.
+activation probabilities. This spillover correction improves the
+policy relative to the planner in 34 of the 36 sweeps we ran, removes
+most of the gap on the moderately clustered graphs, and halves it on the
+two most clustered ones, at a runtime cost of at most about $50\%$. A
+control experiment shows that the gain comes mainly from counting
+downstream influence at all, not from accounting for the sign of
+backfire. These associations between structure and control rest on 19
+graphs.
 
-\textbf{What we do not claim.} The fairness mechanism is a reweighting,
-not a guarantee: at the default $\alpha_{\mathrm{fair}}=0$ the
-controller's min-group reach on the main benchmark is $1.9$ points below
-RG$_{16}$'s and $3.3$ below RG$_{64}$'s. The planner with true parameters is still
-ahead on sparse, highly clustered graphs ($8\%$ on the most clustered
-Watts--Strogatz graph, $6\%$ on ca-GrQc), and on the dense ego-Facebook
-graphs a budget-matched IMM heuristic with the true parameters is
-$1.5$--$1.7\%$ ahead of the corrected controller. We measure, but do not
-predict, the threshold shift and the clustering effect; a pair-level
-theory for them is open. The non-monotone response is a
-special case of a general framework~\cite{gleeson2013binary}, and the
-optimization results are instantiations of known techniques. The
-contribution is the combination: a concrete backfire-rescue mechanism
-whose local law, mean-field behaviour and structural dependence we work
-out and test, and a measured account of how that structure decides where
-a cheap index controller loses and how to repair it.
+\textbf{Scope.} The non-monotone response is a special case of a
+general framework~\cite{gleeson2013binary}, and the optimization
+results are instantiations of known techniques. The threshold shift and
+the clustering effect are measured, not predicted, and the fairness
+mechanism is a reweighting rather than a guarantee. Limits of the
+controller are listed in Section~\ref{sec:limitations}.
 
 The paper is organised as follows. Section~\ref{sec:related} reviews
 related work. Section~\ref{sec:theory} defines the model and gives the
@@ -418,7 +411,7 @@ active node is therefore in the harmful range. The non-monotonicity
 concerns deactivation only. The probability that a node whose
 neighbourhood is frozen at $m$ active in-neighbours is active in the long
 run, $a(m)/(a(m)+f(m))$, increases in $m$ on every grid point we checked
-($p\in[0.01,0.5]$, $\beta\in[0,1]$, $q\in[0.01,0.9]$, $m\le200$): a few
+($p\in[0.01,0.5]$, $\beta\in[0,1)$, $q\in[0.01,0.9]$, $m\le200$): a few
 active neighbours make an active node more likely to switch off, but
 they make an inactive node more likely to switch on by more. Under the weighted-cascade
 convention, $p_{uv}=1/d_v$ for an in-degree-$d_v$ node, the edge
@@ -465,7 +458,8 @@ unstable, so that a non-trivial active state appears, when
 \begin{equation}
 p\,\frac{\langle k^2\rangle}{\langle k\rangle}>q ,
 \end{equation}
-independently of $\beta$.
+independently of $\beta$. When $p\langle k^2\rangle/\langle k\rangle<q$,
+$\Theta=0$ is locally stable.
 \end{proposition}
 \begin{proof}
 Expanding at $\Theta=0$, $\bar a_k=kp\Theta+O(\Theta^2)$ and
@@ -476,7 +470,9 @@ enters $\bar f_k$ only through $\eta$, at order $\Theta$, and so does not affect
 the linear term. When the slope exceeds 1, the right side $G(\Theta)$ of
 Eq.~(\ref{eq:hmf}) satisfies $G(\Theta)>\Theta$ for small $\Theta>0$ and
 $G(1)\le1$, so a non-trivial fixed point exists by the intermediate value
-theorem. $\qed$
+theorem. When the slope is below 1, $G(\Theta)<\Theta$ for small
+$\Theta>0$, so the iteration $\Theta\mapsto G(\Theta)$ returns to $0$ from
+small perturbations. $\qed$
 \end{proof}
 
 Backfire requires an active node to be in contact with another active
@@ -620,7 +616,7 @@ the seeds and covered elements in every round.
 For every fixed $\beta\in[0,1)$, approximating $\max_{|S|\le k}f_\beta(S)$
 within $1-1/e+\varepsilon$ for any $\varepsilon>0$ is NP-hard.
 \end{remark}
-The argument is the standard reduction from max-$k$-cover on the instances
+\noindent\emph{Proof sketch.} The argument is the standard reduction from max-$k$-cover on the instances
 above, with elements replicated so that the seed count is negligible. It
 uses instances on which backfire has no effect, so it says nothing about
 whether backfire makes the problem harder; that question is open.
@@ -632,11 +628,11 @@ For sequential control each node is treated as a two-state Markov
 decision process with three actions (no action; a paid conversion of an
 inactive node; a paid maintenance of an active node), coupled to the
 others only through a shared per-round budget and through the
-transition probabilities its neighbours induce. Under a Lagrange price
+transition probabilities its neighbours induce. Rewards are discounted by a factor $\gamma\in(0,1)$ per round. Under a Lagrange price
 on the budget the four stationary policies of this process have
 closed-form values, the optimal value is convex and piecewise linear in
-the price, and each node's index, the largest price at which paying is
-still optimal, is computed exactly in $O(1)$; indexability is verified
+the price, and each node's index, the supremum of the prices at which paying is
+optimal, is computed exactly in $O(1)$; indexability is verified
 numerically. Appendix~\ref{sec:index} gives the closed forms and the
 verification.
 
@@ -852,8 +848,10 @@ corrected reward weight is
 w^{\mathrm{eff}}_v=\max\Big\{0,\;w_{g(v)}+\omega\gamma\sum_{j\in N_{\mathrm{out}}(v)}w_{g(j)}\Delta_{vj}\Big\},
 \end{equation}
 which replaces $w_{g(v)}$ in the index computation; the transition kernel
-and the allocation rule are unchanged. We use $\omega=1$ throughout, so
-the neighbour term is discounted by one round. All $\Delta_{vj}$ are
+and the allocation rule are unchanged. Here $\gamma$ is the discount
+factor of the index (Section~\ref{sec:index-short}) and $\omega\ge0$ is
+a weight on the neighbour term. We use $\omega=1$ throughout, so the
+neighbour term is simply discounted by one round. All $\Delta_{vj}$ are
 computed in one vectorized pass over the arcs, so the correction adds
 $O(|E|)$ work per round, which is within the existing $O(K|E|+n\log n)$
 budget of Theorem~\ref{thm:complexity}.
@@ -1008,13 +1006,13 @@ comparison checks the simulator rather than an approximation; its value
 is to show which part of the curve the dynamics actually visits. At
 $\beta\ge0.3$ the deactivation probability is above $q$ at every
 neighbourhood size with enough data ($m\le11$, 10 and 9 for $\beta=0.3$,
-0.6 and 0.9). The protective range begins at $m_c=13$, 19 and 21. On the
+0.6 and 0.9). The protective range begins at $m_c=13.0$, $18.7$ and $20.5$. On the
 homogeneous families (regular, Erd\H{o}s--R\'enyi, block models,
 Watts--Strogatz) essentially no active node reaches it (fewer than
 $0.1\%$ of active node-rounds). On the heterogeneous families hubs do:
 at $\beta=0.3$, $4$--$7\%$ of active node-rounds on the configuration
 model with $\nu=2.5$ and on the Holme--Kim graphs have $m>m_c$, and
-$1.6$--$2.8\%$ at $\beta=0.9$.
+$1.5$--$2.3\%$ at $\beta=0.9$.
 
 \begin{figure}[!tbp]
 \centering
@@ -1028,7 +1026,7 @@ omitted. Dashed line: isolated node ($f(0)=q$).}
 \label{fig:local}
 \end{figure}
 
-\textbf{At fixed mean degree, structure changes the level little.}
+\textbf{At fixed mean degree, structure changes the level little away from threshold.}
 Figure~\ref{fig:stationary} shows the stationary active fraction against
 $\beta$ for six families at $p=0.05$ and $p=0.1$. Backfire lowers the
 level substantially, from $0.81$--$0.88$ at $\beta=0$ to $0.53$--$0.54$
@@ -1049,7 +1047,9 @@ at $\beta=0$ and $0.685$--$0.699$ at $\beta=0.9$.
 \includegraphics[width=\linewidth]{figures/stationary_vs_beta.pdf}
 \caption{Stationary active fraction against backfire intensity $\beta$
 for six graph families ($n=1{,}000$, $\langle k\rangle\approx6$, $q=0.1$).
-Points: simulation, mean of 5 replicates. Lines: quenched mean field, Eq.~(\ref{eq:qmf}).}
+Points: simulation, mean of 5 replicates. Lines: quenched mean field,
+Eq.~(\ref{eq:qmf}). The bands quoted in the text are over all 15
+families.}
 \label{fig:stationary}
 \end{figure}
 
@@ -1057,13 +1057,13 @@ Points: simulation, mean of 5 replicates. Lines: quenched mean field, Eq.~(\ref{
 families and $\beta$ values, the mean absolute error of the quenched mean
 field is $0.007$ at $p=0.1$ (maximum $0.022$), $0.026$ at $p=0.05$
 (maximum $0.112$) and $0.002$ under weighted cascade (maximum $0.007$).
-With uniform $p$ the annealed prediction has the same errors to three
-decimals on these nearly uncorrelated graphs; under weighted cascade the
+With uniform $p$ the annealed prediction has the same mean absolute
+errors to three decimals (per family the two differ by at most $0.009$) on these nearly uncorrelated graphs; under weighted cascade the
 edge probabilities differ between edges and only the quenched form
 applies. The errors are larger at $p=0.05$, and there the mean field
 overestimates activity on every family and every $\beta$. At $p=0.05$ and
 $\beta=0.9$ the simulated loss $1-\rho(0.9)/\rho(0)$ exceeds the
-quenched prediction by $0.025$--$0.043$ on the regular, random,
+quenched prediction by $0.024$--$0.043$ on the regular, random,
 configuration-model and block-model graphs and by $0.014$--$0.025$ on the
 Holme--Kim graphs.
 A uniform bias of this kind is what one expects from dynamical
@@ -1084,21 +1084,28 @@ and short paths: Newman's clustered random graph~\cite{newman2009random}
 with every node in three triangles ($C=0.20$, mean path $4.6$), and a
 graph in which every node belongs to two random 4-cliques ($C=0.40$,
 mean path $5.3$). Holme--Kim graphs add triangles to a heavy-tailed
-preferential-attachment graph. At $p=0.05$ the loss on the homogeneous
-graphs grows with clustering and the two constructions fall on one
-curve: $0.467$ on the regular graph and on WS with $r=1$, $0.475$ with
+preferential-attachment graph. Each construction is a single graph
+instance with 5 replicates. At $p=0.05$ ($p\approx3p_c$) the loss on the
+homogeneous graphs grows with clustering: $0.467$ on the regular graph and on WS with $r=1$, $0.475$ with
 triangles ($C=0.20$), $0.488$ on WS with $r=0.2$ ($C=0.31$), $0.498$ with
 4-cliques ($C=0.40$), $0.524$ on WS with $r=0.05$ ($C=0.52$) and $0.567$
-on WS with $r=0.01$ ($C=0.58$), with standard errors of $0.003$--$0.008$.
-The quenched mean field predicts $0.42$--$0.43$ for all of them. Only
-the last point, the graph with very long paths, lies clearly above the
-curve of the random clique graphs, so lattice geometry adds to the
-effect at the extreme but is not needed for it. On the Holme--Kim graphs
+on WS with $r=0.01$ ($C=0.58$), with standard errors of $0.004$--$0.009$.
+The quenched mean field predicts $0.42$--$0.43$ for all of them. The
+two clique graphs lie close to the Watts--Strogatz points at similar
+clustering, within about two standard errors, although the unclustered
+graphs themselves differ by up to $0.014$ (Erd\H{o}s--R\'enyi $0.453$,
+regular $0.467$) and the rise at $C=0.20$ is only $0.008$. Only the
+last point, the graph with very long paths, lies clearly above the
+clique graphs, so lattice geometry adds to the effect at the extreme but
+is not needed for it. On the Holme--Kim graphs
 the loss changes by less than $0.01$ between $C=0.03$ and $C=0.51$
 ($0.409$, $0.414$, $0.418$, standard errors $0.002$--$0.003$, so the
-rise is about two standard errors). At $p=0.1$ all of these effects are
-small: the loss stays within $0.381$--$0.394$ on the homogeneous graphs
-and within $0.005$ on the Holme--Kim graphs.
+rise is about two standard errors). The effect depends on the distance from the threshold. At $p=0.1$
+($p\approx6p_c$) the loss stays within $0.380$--$0.394$ on the
+homogeneous graphs (a rise of $0.008$ from the regular graph to WS with
+$r=0.01$) and within $0.005$ on the Holme--Kim graphs, and under
+weighted cascade it is $0.296$ on the regular graph and $0.295$ on WS
+with $r=0.01$, so there is no clustering effect at all.
 
 The local response does not explain the effect directly. Mean numbers
 of active neighbours are not higher on the clustered homogeneous graphs
@@ -1195,24 +1202,35 @@ averages over the last 400), as the zero of a straight line fitted to
 the replicate-averaged stationary fraction over the points where it lies
 between $0.02$ and $0.25$ (Figure~\ref{fig:threshold-shift}). On the
 regular graph $p^*/p_c$ is $1.16$, $1.20$, $1.23$ and $1.28$ at
-$\beta=0$, $0.3$, $0.6$ and $0.9$; on the Erd\H{o}s--R\'enyi graph it is
-$1.10$, $1.13$, $1.15$ and $1.20$. Changing the fitting window to
+$\beta=0$, $0.3$, $0.6$ and $0.9$; on the Erd\H{o}s--R\'enyi graph,
+where $\beta=0$ and $0.9$ have 4 replicates, it is $1.11$, $1.13$,
+$1.15$ and $1.20$. Changing the fitting window to
 $[0.01,0.15]$, $[0.005,0.2]$ or $[0.03,0.35]$ moves individual estimates
 by up to $0.06$, but the increase from $\beta=0$ to $\beta=0.9$ stays
-between $0.09$ and $0.16$ on both graphs. Two checks support the
+between $0.09$ and $0.16$ on both graphs. Three checks support the
 estimates. First, the estimator is biased low, not high: applied to the
 annealed mean-field curve on the same grid it returns $0.97$ at
 $\beta=0$ and $0.89$ at $\beta=0.9$ on the regular graph ($0.96$ and
 $0.88$ on the Erd\H{o}s--R\'enyi graph), because the mean-field curve
 is concave. Measured against these calibration values the shift from
-$\beta=0$ to $\beta=0.9$ is $0.19$ on the regular graph and $0.18$ on the
+$\beta=0$ to $\beta=0.9$ is $0.20$ on the regular graph and $0.18$ on the
 Erd\H{o}s--R\'enyi graph, larger than the raw values. Second, the
-estimate does not move with system size. With the same estimator on
+estimate changes by at most $0.02$ with system size and does not drift
+with $n$. With the same estimator on
 Erd\H{o}s--R\'enyi graphs ($n=10^3$ with 24 replicates, each on a new
 graph; $n=10^4$ with 8; $n=10^5$ with 4), $p^*/p_c$ is $1.126$, $1.104$
 and $1.105$ at $\beta=0$ (bootstrap standard errors $0.006$, $0.005$,
 $0.001$) and $1.19$, $1.205$ and $1.198$ at $\beta=0.9$ (standard errors
-$0.04$, $0.006$, $0.002$).
+$0.04$, $0.006$, $0.002$). Third, the runs are long enough. Repeating single runs on both
+$n=10^5$ graphs for 1{,}600 rounds at $p/p_c\in\{1.1,1.2,1.3\}$
+($\beta=0$) and $\{1.1,\dots,1.5\}$ ($\beta=0.9$), the mean over rounds
+801--1{,}600 differs from that over rounds 401--800 by at most $0.005$
+at every point inside the fitting window except one: on the regular
+graph at $\beta=0$ and $1.2\,p_c$ it falls from $0.034$ to $0.021$.
+Using the longer average there raises that estimate from $1.16$ to
+$1.17$, which would make the shift slightly smaller, not larger. Points
+below the window decay further towards zero, as expected near a
+threshold.
 
 Two effects are visible. At $\beta=0$ the threshold already lies about
 $10$--$16\%$ above the annealed value, as is familiar for SIS-type
@@ -1233,13 +1251,15 @@ by a factor of about $1.8$ (between $1.3$ and $2.3$ depending on the
 fitting window), presumably because it assumes that the activator stays
 active. It also predicts that the $\beta$-dependence weakens at higher
 recovery rates, because backfire then adds less to $f(1)$ relative to
-$q$. We tested this on the 6-regular graph at $q=0.5$ (same protocol):
-$p^*/p_c$ is $1.07$, $1.07$, $1.09$ and $1.10$ at $\beta=0$, $0.3$,
-$0.6$ and $0.9$, a rise of $0.03$ against $0.12$ at $q=0.1$, while the
-heuristic predicts $0.09$ against $0.22$. The direction is again right
-and the size again overestimated. Backfire thus acts at first order at
-invasion in the real dynamics: every activation creates the active pair
-that the mean field treats as a second-order event. Above the
+$q$. We tested this on the 6-regular graph at $q=0.5$, where the
+activity rises steeply above threshold, with a finer grid
+($p/p_c\in\{1.00,1.05,\dots,1.40\}$, 4 replicates, otherwise the same
+protocol): $p^*/p_c$ is $1.067$, $1.077$, $1.097$ and $1.113$ at
+$\beta=0$, $0.3$, $0.6$ and $0.9$ (bootstrap standard errors below
+$0.001$), a rise of $0.046$ against $0.12$ at $q=0.1$, while the
+heuristic predicts $0.09$ against $0.22$. The weakening is as predicted
+and the size is again overestimated, by about the same factor. Backfire thus acts at first order at
+invasion in the real dynamics. Above the
 threshold, backfire also flattens the growth more than the factor
 $1+\beta$ of Eq.~(\ref{eq:amplitude}) suggests
 (Figure~\ref{fig:threshold-shift}a).
@@ -1252,8 +1272,10 @@ $1+\beta$ of Eq.~(\ref{eq:amplitude}) suggests
 (points, mean of 2 replicates) and the annealed mean field (lines).
 (b) Simulated threshold $p^*$, relative to the mean-field threshold
 $p_c=q\langle k\rangle/\langle k^2\rangle$, estimated by linear
-extrapolation (points; 2 replicates per point, 4 for the
-Erd\H{o}s--R\'enyi graph at $\beta\in\{0,0.9\}$), and the pair
+extrapolation (points, with $\pm2$ bootstrap standard errors where there
+are at least 3 replicates, smaller than the markers; 2 replicates per point, 4 for the
+Erd\H{o}s--R\'enyi graph at $\beta\in\{0,0.9\}$ and for the regular
+graph at $q=0.5$, where the grid is finer), and the pair
 heuristic $p(\kappa-1)=f(1)$ (dashed, same colour).}
 \label{fig:threshold-shift}
 \end{figure}
@@ -1496,7 +1518,7 @@ email-Eu-core ($C=0.41$, $\langle k\rangle\approx33$) sits in between at
 $-6.3\%$ (Table~\ref{tab:large-real}). Clustering alone is therefore
 not the predictor; across the 19 graphs the Pearson correlation between
 the gap and $C/\langle k\rangle$ is $-0.84$, but the Spearman
-correlation is only $-0.32$, so the relation is better described as a
+correlation is only about $-0.3$, so the relation is better described as a
 threshold than as a trend, and the Pearson value is carried mainly by
 the two graphs with gaps of $17\%$. These are associations across 19
 single instances that also differ in size, edge-probability convention
@@ -1576,10 +1598,10 @@ WS, $r=0.01$      & 0.58 & 6.0 & $-17.2$ & $-8.0$ & $-7.2$ & $+4.5$ & $-13.0$ & 
 \end{table}
 
 \textbf{The spillover correction.} Adding the expected one-round
-neighbour effects to each node's reward narrows the gap on almost every
-graph, unclustered ones included, and most where the gap is large
+neighbour effects to each node's reward improves the policy relative to
+RG$_{16}$ on almost every graph, unclustered ones included, and most where the gap is large
 (Figure~\ref{fig:gap-structure}, filled points). Over all 36 sweeps
-of the 19 graphs (19 $\beta$, 10 $q$ and 7 $\alpha$ sweeps) the correction narrows the gap to RG$_{16}$ in 34 and
+of the 19 graphs (19 $\beta$, 10 $q$ and 7 $\alpha$ sweeps) the correction improves the gap to RG$_{16}$ in 34 and
 raises min-group reach relative to RG$_{16}$ in 35; the exceptions are
 two sweeps on \texttt{barabasi\_albert}, where the gap changes by less
 than $0.2$ points. The largest gains are on the clustered sparse graphs:
@@ -1679,13 +1701,13 @@ protective range, on heterogeneous graphs only hubs do, and under
 weighted-cascade weights it may not exist. Backfire lowers the
 active level without moving the mean-field invasion threshold. The
 simulated threshold does move: it rises with $\beta$, and the shift does
-not shrink with system size, because activations create active pairs in
-which backfire acts at first order. At fixed mean degree the structure
-of the graph changes the level little. On degree-homogeneous graphs
-clustering increases the loss from backfire, by the same amount whether
-the triangles come from a lattice or from random cliques, and the mean
-field misses it; on heterogeneous Holme--Kim graphs it has almost no
-effect. We expected clustered neighbourhoods to help in the protective
+not shrink with system size, presumably because activations create active pairs in which backfire acts at first order. Well above threshold the
+structure of the graph at fixed mean degree changes the level little. At
+about three times the threshold, clustering increases the loss from
+backfire on degree-homogeneous graphs, by similar amounts whether the
+triangles come from a lattice or from random cliques, and the mean field
+misses it; on heterogeneous Holme--Kim graphs, and further above
+threshold on all graphs, it has almost no effect. We expected clustered neighbourhoods to help in the protective
 regime and did not find that at mean degree 6. Pair or
 approximate master equation
 approximations~\cite{gleeson2013binary,peralta2020binary} adapted to
@@ -1702,10 +1724,10 @@ out-neighbours' activation probabilities removes about half of the gap
 on the two hardest graphs and most of it elsewhere, at small cost, and
 the controls show that it is the downstream credit, not its backfire
 sign, that matters for control. The corrected controller is
-ahead of RG$_{16}$ on four of the ten benchmark-style and real graphs and within $2.7\%$ on the others except ca-GrQc, and it is
+ahead of RG$_{16}$ on three of the ten benchmark-style and real graphs, level on a fourth, and within $2.7\%$ on the others except ca-GrQc, and it is
 ahead of budget-matched IMM re-seed+maintain on every controlled
 family. It is still not the strongest controller: the planner with true
-parameters is $8\%$ ahead on the most clustered Watts--Strogatz graph and
+parameters is $8.0\%$ ahead on the most clustered Watts--Strogatz graph and
 $6\%$ ahead on ca-GrQc, and on the dense real graphs IMM re-seeding with
 maintenance and the true parameters is $1.5$--$1.7\%$ ahead. A
 multi-step correction, or a short rollout on top of the index, are the
@@ -1724,6 +1746,10 @@ obvious next steps.
   this decoupled model, not for the coupled process, and we have no bound
   on the loss. The spillover correction is a first-order repair, not a
   bound.
+\item \emph{Fairness} enters as a reweighting of rewards, not as a
+  constraint or a guarantee. At the default $\alpha_{\mathrm{fair}}=0$
+  the controller's min-group reach on the main benchmark is $1.9$ points
+  below RG$_{16}$'s and $3.3$ below RG$_{64}$'s.
 \item \emph{Indexability} of the two-state, three-action arm is verified
   numerically on 20{,}000 random instances, not proven.
 \item \emph{Guarantees.} The sandwich ratio $\chi$ is loose; its a-priori
@@ -1749,7 +1775,7 @@ non-monotone with a closed-form peak and crossing point; its mean-field
 invasion threshold does not depend on backfire, although the simulated
 one does; and among structural properties at fixed mean degree,
 clustering on degree-homogeneous graphs is the one that changes how much
-backfire costs. For budgeted control with unknown parameters and
+backfire costs, at least at moderate distance from the threshold. For budgeted control with unknown parameters and
 group fairness, a closed-form index policy is fast and close to a
 repeated-greedy planner on most graphs but loses on sparse, highly
 clustered ones, with or without backfire, and a one-round spillover
@@ -1846,8 +1872,9 @@ policies. $\blacksquare$
 
 \begin{definition}[Index]
 \label{prop:indexability}
-Node $v$'s index $\lambda^\star_v$ is the largest $\lambda\ge0$ at
-which the optimal policy still takes the paid action at $v$'s current state.
+Node $v$'s index $\lambda^\star_v$ is the supremum of the prices
+$\lambda\ge0$ at which the optimal policy takes the paid action at $v$'s
+current state.
 \end{definition}
 \textbf{Indexability -- that the paid set is a down-set
 $[0,\lambda^\star_v)$ -- is verified numerically, not proven.} A natural

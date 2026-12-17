@@ -1,7 +1,9 @@
 """Summary of the simulated invasion thresholds.
 
-Reads results_structural/threshold_shift.csv and threshold_round2.csv and writes
-results_structural/threshold_summary.csv with, per (family, n, q, beta):
+Reads results_structural/threshold_shift.csv, threshold_round2.csv and part D of
+threshold_round3.csv (q = 0.5 on a finer p grid, grid = 'fine'; all other data
+have grid = 'coarse') and writes results_structural/threshold_summary.csv with,
+per (family, n, q, grid, beta):
   p_star_over_pc  linear-extrapolation estimate (fit over points with stationary
                   fraction in [0.02, 0.25]) from the replicate-averaged curve
   boot_se         bootstrap standard error over replicates (500 resamples)
@@ -60,14 +62,19 @@ def main():
     old["q"] = 0.1
     old["n"] = 100000  # nominal size (threshold_shift.csv stores the non-isolated count)
     r2 = pd.read_csv(os.path.join(RES, "threshold_round2.csv"))
+    r3 = pd.read_csv(os.path.join(RES, "threshold_round3.csv"))
+    r3 = r3[r3.part == "D"].rename(columns={"frac_401_800": "stationary_frac"})
+    r3["n"] = 100000
+    r3["kappa"] = 6.0
     cols = ["family", "n", "q", "beta", "p_over_pc", "rep", "stationary_frac", "kappa"]
-    data = pd.concat([old[cols], r2[cols]], ignore_index=True)
+    data = pd.concat([old[cols].assign(grid="coarse"), r2[cols].assign(grid="coarse"),
+                      r3[cols].assign(grid="fine")], ignore_index=True)
     indeg = {}
     for fam in ("regular", "er"):
         src, dst, n = TS.graph(fam)
         indeg[fam] = np.bincount(dst, minlength=n)
     rows = []
-    for (fam, n, q, b), d in data.groupby(["family", "n", "q", "beta"]):
+    for (fam, n, q, grid, b), d in data.groupby(["family", "n", "q", "grid", "beta"]):
         kappa = float(d.kappa.iloc[0])
         xs = np.sort(d.p_over_pc.unique())
         est = curve_est(d)
@@ -80,14 +87,14 @@ def main():
             mf_est = float("nan")
         pair = brentq(lambda p: p * (kappa - 1) - (1 - p) * (1 - (1 - q) * (1 - b * p)),
                       1e-8, 0.99) / (q / kappa)
-        rows.append([fam, n, q, b, d.rep.nunique(), est, se, mf_est, est - mf_est, pair])
+        rows.append([fam, n, q, grid, b, d.rep.nunique(), est, se, mf_est, est - mf_est, pair])
         print(rows[-1], flush=True)
     with open(os.path.join(RES, "threshold_summary.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["family", "n", "q", "beta", "n_reps", "p_star_over_pc", "boot_se",
+        w.writerow(["family", "n", "q", "grid", "beta", "n_reps", "p_star_over_pc", "boot_se",
                     "mf_estimator", "offset", "pair_heuristic"])
         for r in rows:
-            w.writerow(r[:5] + [repr(float(x)) for x in r[5:]])
+            w.writerow(r[:6] + [repr(float(x)) for x in r[6:]])
 
 
 if __name__ == "__main__":

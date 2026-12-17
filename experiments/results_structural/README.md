@@ -121,8 +121,17 @@ the graph of run_threshold_shift.py)}, q = 0.1, beta in {0, 0.9}. Part B: 6-regu
 n = 1e5, q = 0.5, beta in {0, 0.3, 0.6, 0.9}, 2 replicates. p/p_c in {1.0, ..., 2.0},
 T = 800, averages over rounds 401..800.
 
+**threshold_round3.csv** (`experiments/run_threshold_round3.py`). Part C
+(stationarity): graphs of run_threshold_shift.py, q = 0.1, beta in {0, 0.9}, p/p_c in
+{1.1, 1.2, 1.3} (plus 1.4, 1.5 at beta = 0.9), one run of T = 1600 rounds;
+`frac_401_800` is the mean over rounds 401..800 (the window used elsewhere) and
+`frac_second_half` the mean over rounds 801..1600. Part D: 6-regular, n = 1e5,
+q = 0.5, beta in {0, 0.3, 0.6, 0.9}, p/p_c in {1.00, 1.05, ..., 1.40}, 4 replicates,
+T = 800 (both columns equal the mean over rounds 401..800).
+
 **threshold_summary.csv** (`experiments/analyze_thresholds.py`). Threshold estimates
-per (family, n, q, beta) with bootstrap standard errors (3+ replicates), the same
+per (family, n, q, grid, beta), where grid = 'fine' marks part D of threshold_round3.csv
+and 'coarse' all other data, with bootstrap standard errors (3+ replicates), the same
 estimator applied to the annealed mean-field curve (calibration), the offset between
 the two, and the pair heuristic p(kappa-1) = f(1).
 
