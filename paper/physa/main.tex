@@ -1127,7 +1127,8 @@ the latter with a standard error of $0.009$), the Holme--Kim graph
 without triad formation is $0.03$ higher, and at $R=6$ the heterogeneous
 graphs lose clearly more than the homogeneous ones ($0.426$--$0.428$
 against $0.384$--$0.394$), a difference that the quenched mean field
-partly reproduces ($0.399$--$0.406$ against $0.371$--$0.380$). At $R=3$
+largely reproduces ($0.399$--$0.406$ against $0.371$--$0.380$); beyond the
+mean field, heterogeneity adds about $0.01$. At $R=3$
 the quenched mean field predicts $0.425$--$0.430$ for every graph: it
 underestimates the loss everywhere, by $0.044$ already on the regular
 graph, and misses the additional rise with clustering. At $R=6$ the
@@ -1135,8 +1136,8 @@ clustering effect is small. The loss is $0.384$ on the regular graph and
 $0.394$ on Watts--Strogatz with $r=0.01$, but the unclustered
 Erd\H{o}s--R\'enyi graph also has $0.394$, partly because of its larger
 $\kappa$; measured as the excess over the quenched mean field, the
-homogeneous graphs go from $0.013$ (regular) to $0.016$--$0.017$ (clique
-graphs) and $0.023$ ($r=0.01$), and the Holme--Kim graphs from $0.025$
+homogeneous graphs go from $0.014$ (regular) to $0.016$--$0.018$ (clique
+graphs) and $0.023$ ($r=0.01$), and the Holme--Kim graphs from $0.024$
 to $0.034$ ($0.428$ to $0.440$ in the simulation, with an unchanged mean
 field). Under
 weighted cascade with $q=0.05$, where all graphs are far above
@@ -1774,8 +1775,9 @@ acts at first order. Compared at the same distance from the threshold,
 clustering increases the loss from backfire on homogeneous and
 heterogeneous graphs by amounts of the same order, and the mean field
 misses it; the effect is smaller at six than at three times the
-threshold, and at six times degree heterogeneity raises the loss more
-($0.04$) than clustering does ($0.01$). A comparison at fixed $p$, where
+threshold. At six times, degree heterogeneity raises the loss by about
+$0.04$, but mostly as the mean field predicts; beyond the mean field,
+heterogeneity and clustering each add about $0.01$. A comparison at fixed $p$, where
 heterogeneous graphs are further from the threshold, would wrongly
 suggest that heterogeneity protects against it. We expected clustered neighbourhoods to help in the protective
 regime and did not find that at mean degree 6. Pair or
@@ -1847,8 +1849,10 @@ non-monotone with a closed-form peak and crossing point; its mean-field
 invasion threshold does not depend on backfire, although the simulated
 one does; and among the structural properties we tested at fixed mean
 degree and matched distance from the threshold, clustering is the only
-one that raises how much backfire costs at three times the threshold,
-while further above it degree heterogeneity matters more. For budgeted control with unknown parameters and
+one that raises how much backfire costs at three times the threshold
+beyond what the mean field predicts; further above it, degree
+heterogeneity raises the loss as much or more, largely as the mean field
+predicts. For budgeted control with unknown parameters and
 group fairness, a closed-form index policy is fast and close to a
 repeated-greedy planner on most graphs but loses on sparse, highly
 clustered ones, with or without backfire, and a one-round spillover
