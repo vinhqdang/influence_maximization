@@ -9,7 +9,7 @@
 - **Manuscript:** `paper/jcn/main.pdf` (29 pages, official `comnet.cls`), source `paper/jcn/main.tex`, `paper/jcn/references.bib`, `paper/jcn/figures/`
 - **Cover letter:** `paper/submission/jcn/cover_letter_jcn.pdf`
 - **Journal-specific items done:** abstract under 300 words; 6 keywords; no footnotes; alt text under every figure caption; Funding section; SNAP datasets cited with a [dataset] tag (SNAP gives no DOI, so the URL is the identifier).
-- **Still to decide at submission:** the journal asks authors to disclose any use of AI tools in the cover letter and in the Methods or Acknowledgements. The author decides this; nothing has been added.
+- **AI-use disclosure (journal requirement):** stated in the cover letter and in the Acknowledgements section, as the author decided: AI tools supported coding and writing; all ideas are the author's; the author reviewed the output and takes full responsibility.
 - **Form fields:** country (Vietnam), ORCID (required), funding (none), conflicts (none), optional suggested reviewers.
 
 ## 3. Theoretical Computer Science (Elsevier): desk-rejected 2026-12-17
