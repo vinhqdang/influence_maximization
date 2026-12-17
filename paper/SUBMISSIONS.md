@@ -1,8 +1,13 @@
 # Submission history
 
-## 4. Journal of Complex Networks (OUP): prepared 2026-12-17
+## 4. Journal of Complex Networks (OUP): submitted 2026-12-17
 
-- **Status:** prepared, not yet submitted. Add the manuscript ID here after submission.
+- **Status:** submitted 2026-12-17 via ScholarOne, awaiting editor assignment.
+- **Manuscript ID:** not recorded yet (add from the confirmation email).
+- **Submitted version:** commit `a1cedf2` on `main` (manuscript 30 pages).
+- **Recommended editor:** James Gleeson (University of Limerick). Reason given: "Expert in binary-state dynamics and mean-field methods for spreading processes on networks". Possible backup named in discussion: Istvan Kiss.
+- **Recommended reviewers:** Wei Chen (Microsoft Research Asia), Laks V.S. Lakshmanan (University of British Columbia), Xiaokui Xiao (National University of Singapore).
+- **Manuscript information entered:** 7 figures, 4 colour figures (Figs 4–7), 8 tables.
 - **Submission site:** ScholarOne, mc.manuscriptcentral.com/comnet. Upload the PDF first; LaTeX sources are requested only after acceptance.
 - **Review model:** single-anonymized, usually two reviewers.
 - **Charges:** none on the standard licence; open access optional with APC. Colour figures are free online.
