@@ -145,3 +145,18 @@ node-rounds at beta=0.3 on CM nu=2.5 and HK), homogeneous graphs essentially nev
   q = 0.1. (The coarse 0.1 grid gave the non-monotone 1.07, 1.07, 1.09, 1.10.)
 - Stationarity (threshold_round3.csv part C): T = 1600 changes the fitted points
   little; see the manuscript, Section "The invasion threshold in simulation".
+
+## 7. Clustering at matched distance from threshold (matched_distance.csv)
+
+At fixed p the heterogeneous families sit further above the annealed threshold
+(p = 0.05: homogeneous graphs at p/p_c = 3-3.5, CM and HK at 4.4-7.6), and the
+clustering effect shrinks with distance, so the fixed-p comparison confounds
+heterogeneity with distance. At matched p = R q / kappa (3 instances each):
+
+- R = 3, beta = 0.9: regular 0.469, tri3 0.478, ws_r0.2 0.490, clique4 0.492,
+  ws_r0.01 0.589; HK 0.498 (C = 0.03) -> 0.538 (C = 0.52); ER 0.468, CM 2.5 0.468.
+  QMF 0.425-0.430 for all.
+- R = 6: homogeneous 0.384 -> 0.394; HK 0.428 -> 0.440.
+- No active node-round reaches m_c at matched distance (m_c 42-50 homogeneous,
+  90-130 heterogeneous at R = 3), so the hub-protection explanation of section 5
+  is not supported; clustering raises the loss on heterogeneous graphs too.

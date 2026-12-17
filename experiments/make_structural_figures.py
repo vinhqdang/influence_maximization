@@ -351,6 +351,61 @@ def figure_loss_structure():
     save(fig, "loss_structure")
 
 
+def figure_loss_matched():
+    """Relative backfire loss at beta = 0.9 against clustering at matched
+    distance from the annealed threshold, p = R q / kappa with R = 3 and 6
+    (matched_distance.csv). Points: mean over three graph instances of the
+    per-instance loss (each from 5 replicates); bars: +-2 standard errors
+    over instances. Open markers: quenched mean field."""
+    rows = read_csv("matched_distance.csv")
+    acc = defaultdict(list)
+    pred = {}
+    clus = defaultdict(list)
+    for r in rows:
+        key = (r["family"], int(r["instance"]), float(r["R"]), float(r["beta"]))
+        acc[key].append(float(r["stationary_frac"]))
+        pred[key] = float(r["pred_qmf"])
+        clus[r["family"]].append(float(r["avg_clustering"]))
+    fams = {
+        "WS (regular, r = 0.2, 0.01)": (["regular", "ws_r0.2", "ws_r0.01"], OI_ORANGE, "o"),
+        "random cliques (regular, triangles, K4 pairs)": (["regular", "tri3", "clique4"], OI_GREEN, "D"),
+        "HK (p△ = 0, 0.9)": (["hk_t0.0", "hk_t0.9"], OI_BLUE, "s"),
+        "ER, CM ν = 2.5": (["er", "cm_g2.5"], "0.55", "^"),
+    }
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2), sharey=True)
+    for ax, R in zip(axes, (3.0, 6.0)):
+        for lab, (fl, col, mk) in fams.items():
+            xs, ys, es, ms = [], [], [], []
+            for f in fl:
+                ls, lm = [], []
+                for i in (0, 1, 2):
+                    a0 = np.mean(acc[(f, i, R, 0.0)])
+                    a9 = np.mean(acc[(f, i, R, 0.9)])
+                    ls.append(1 - a9 / a0)
+                    lm.append(1 - pred[(f, i, R, 0.9)] / pred[(f, i, R, 0.0)])
+                xs.append(float(np.mean(clus[f])))
+                ys.append(float(np.mean(ls)))
+                es.append(2 * float(np.std(ls, ddof=1)) / math.sqrt(len(ls)))
+                ms.append(float(np.mean(lm)))
+            line = "none" if lab.startswith("ER") else "-"
+            ax.errorbar(xs, ys, yerr=es, color=col, marker=mk, ms=5, ls=line, lw=1, capsize=2)
+            ax.plot(xs, ms, color=col, marker=mk, ms=5, mfc="white",
+                    ls=":" if line == "-" else "none", lw=1)
+        ax.set_title(f"p = {R:g} p$_c$", fontsize=9)
+        ax.set_xlabel("average clustering C")
+        ax.grid(color="0.9", lw=0.6)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("loss 1 − ρ(0.9)/ρ(0)")
+    handles = [Line2D([], [], color=c, marker=m, ls="none" if k.startswith("ER") else "-", label=k)
+               for k, (_, c, m) in fams.items()]
+    handles += [Line2D([], [], color="0.3", marker="o", ls="none", label="simulation"),
+                Line2D([], [], color="0.3", marker="o", mfc="white", ls="none", label="quenched mean field")]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False,
+               bbox_to_anchor=(0.5, -0.17), fontsize=7.5)
+    fig.tight_layout()
+    save(fig, "loss_matched")
+
+
 def figure_gap_structure():
     """Spread gap to RG16 against clustering, before and after the spillover
     correction. Gaps pool the beta and q sweeps (structural graphs: beta only),
@@ -523,6 +578,7 @@ if __name__ == "__main__":
     figure_stationary_vs_beta()
     figure_clustering_loss()
     figure_loss_structure()
+    figure_loss_matched()
     figure_gap_structure()
     figure_threshold()
     figure_threshold_shift()

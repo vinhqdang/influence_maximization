@@ -140,3 +140,13 @@ Random clique graphs with homogeneous degree 6 (`clique4`: every node in two ran
 4-cliques, C = 0.40; `tri3`: Newman clustered random graph with three triangles per
 node, C = 0.20), same protocol and columns as dynamics.csv plus graph statistics;
 mean shortest path lengths of the WS, HK, ER, regular and clique graphs.
+
+**matched_distance.csv** (`experiments/run_matched_distance.py`). Backfire loss at matched
+distance from the annealed threshold: p = R q / kappa per graph instance, R in {3, 6},
+q = 0.1, beta in {0, 0.9}; families regular, er, tri3, clique4, ws_r0.2, ws_r0.01,
+hk_t0.0, hk_t0.9, cm_g2.5, three instances each (instance 0 is the graph of the
+fixed-p runs), 5 replicates, T = 300, mean over rounds 151..300. Columns also give the
+crossing point m_c(p, beta), the fraction of active node-rounds with m > m_c, and the
+quenched mean-field prediction. Figure: `figures/loss_matched.{pdf,png}`
+(`make_structural_figures.py`, `figure_loss_matched`); losses are means of per-instance
+losses with standard errors over instances.
