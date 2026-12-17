@@ -1,9 +1,14 @@
 # Submission history
 
-## 4. Journal of Complex Networks (OUP): submitted 2026-12-17
+## 4. Journal of Complex Networks (OUP): desk-rejected
 
-- **Status:** submitted 2026-12-17 via ScholarOne, awaiting editor assignment.
-- **Manuscript ID:** not recorded yet (add from the confirmation email).
+- **Status:** submitted 2026-12-17; desk-rejected without external review by Editor-in-Chief Yamir Moreno.
+- **Manuscript ID:** CONNET-2026-1090
+- **Reasons given by the editor (summary):**
+  - Novelty: the theory instantiates known frameworks (Kempe et al.'s time-layered reduction, Lu et al.'s sandwich approximation, Lagrangian index policies for restless bandits, standard hardness reductions), and the a-priori guarantee is close to zero in practice.
+  - Results: by the paper's own numbers the controller does not beat repeated greedy or budget-matched IMM in spread or in group fairness.
+  - Network science: the role of network structure is not analysed, so there is no new insight into spreading on networks.
+- **Lesson:** two editors (TCS, JCN) and TKDE reviewer R3 now point at the same gap: the contribution is a combination of known tools plus a controller that is fast but not better. Before another submission, either (a) add a result that is new on its own (e.g. a structural analysis of when backfire breaks greedy, or a controller that wins), or (b) target a venue that values a fast, honest cost-quality trade-off.
 - **Submitted version:** commit `a1cedf2` on `main` (manuscript 30 pages).
 - **Recommended editor:** James Gleeson (University of Limerick). Reason given: "Expert in binary-state dynamics and mean-field methods for spreading processes on networks". Possible backup named in discussion: Istvan Kiss.
 - **Recommended reviewers:** Wei Chen (Microsoft Research Asia), Laks V.S. Lakshmanan (University of British Columbia), Xiaokui Xiao (National University of Singapore).
