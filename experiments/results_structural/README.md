@@ -82,3 +82,35 @@ All predictions converged within their iteration limits.
 - `deactivations`: number of those pairs in which the node is inactive after the round.
 - The deactivation frequency at bin m is `deactivations / active_node_rounds`. Under
   the model it is q at m = 0.
+
+## Additional analyses
+
+**gap_vs_structure.csv** (`experiments/structural_gap_analysis.py`). One row per
+control graph with its structural statistics and a gap to RG16 pooled over the
+stored result files. Its gap column pools only the beta sweep, restricted to
+beta <= 0.5, from the stored MF-BWI-Fair results, and is kept for reference only. The paper's
+figure `gap_structure` and the gaps and correlations quoted in the text take only
+the structural columns from this file and pool the gaps from
+`experiments/results_spillover/summary.csv` over the beta and q sweeps, weighted by
+`n_pairs`.
+
+**threshold_check.csv** (`experiments/run_threshold_check.py`). Erdos-Renyi and
+configuration-model (nu = 2.5) graphs, n = 1000, q = 0.1, beta in {0, 0.5, 0.9},
+p/p_c in {0.25, ..., 3} with p_c = q<k>/<k^2>, 4 replicates, T = 500. Columns:
+stationary fraction, annealed and quenched predictions, and both thresholds
+(`pc_hmf`, `pc_qmf` = q / lambda_max).
+
+**threshold_scaling.csv** (`experiments/run_threshold_scaling.py`). Erdos-Renyi
+graphs with n in {1e3, 1e4, 1e5}, beta in {0, 0.9}, p/p_c in {1.05, 1.1, 1.25, 1.5,
+2}, 3 replicates, T = 600, averages over rounds 301..600.
+
+**threshold_shift.csv, threshold_shift_estimates.csv**
+(`experiments/run_threshold_shift.py`). Random 6-regular and Erdos-Renyi graphs with
+n = 1e5, beta in {0, 0.3, 0.6, 0.9}, p/p_c in {1.0, 1.1, ..., 2.0}, 2 replicates,
+T = 800, averages over rounds 401..800. The simulated threshold p* is the zero of a
+linear fit of the stationary fraction against p over the points with fraction in
+[0.02, 0.25].
+
+**loss_structure figure** (`experiments/make_structural_figures.py`). Relative loss
+1 - rho(0.9)/rho(0) from `dynamics.csv` against `avg_clustering` from
+`graph_stats.csv`, with 95% delta-method intervals over the 5 replicates.

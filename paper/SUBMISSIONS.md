@@ -1,5 +1,19 @@
 # Submission history
 
+## 5. Physica A (Elsevier): prepared, not submitted
+
+- **Status:** manuscript prepared after the JCN desk rejection (plan (a): add network-structure analysis); not submitted.
+- **Manuscript:** `paper/physa/main.tex` (elsarticle, `\journal{Physica A}`), `paper/physa/references.bib`, `paper/physa/figures/`.
+- **Submission files:** `paper/submission/physa/highlights.txt`, `paper/submission/physa/cover_letter_physa.tex` (and `.pdf`).
+- **What is new relative to the JCN version:**
+  - Local-response theory (non-monotone deactivation probability, weighted-cascade corollary).
+  - Annealed and quenched mean field; backfire-independent mean-field threshold and the near-threshold amplitude.
+  - Simulated threshold shift with backfire (n up to 1e5) and a pair heuristic.
+  - Structural sweeps on 15 graph families: clustering as such does not change the backfire loss; lattice-like structure does.
+  - Spillover-corrected controller (MF-BWI-Fair+S) and the structure-versus-control analysis.
+  - Corrected hardness statement (the earlier beta-dependent argument was wrong; see `docs/theory.md`, Section 5).
+- **Known weaknesses:** the threshold shift and the lattice effect are measured, not predicted; structure-versus-control conclusions rest on 19 graphs and are correlational; RG and IMM use true parameters.
+
 ## 4. Journal of Complex Networks (OUP): desk-rejected
 
 - **Status:** submitted 2026-12-17; desk-rejected without external review by Editor-in-Chief Yamir Moreno.

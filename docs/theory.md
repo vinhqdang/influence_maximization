@@ -304,6 +304,19 @@ the sandwich exploits.
 
 ## 5. Lower bound for $\beta>0$
 
+> **Correction (December 2026).** The arguments in this section are wrong.
+> On the reduction instances every edge has $p=1$, so every active
+> in-neighbour's positive trial succeeds and rescue overrides any backfire
+> or recovery ($f(m)=0$ for $m\ge1$ in the notation of
+> `docs/structural_theory.md`). Backfire is therefore never realized on
+> these instances, $f_\beta=f_0$ there, and Theorem 5.1 holds for the
+> trivial reason that the instances do not depend on $\beta$. Lemma 5.2 and
+> the $\beta$-dependent worsening $c(\beta)$ derived from it do not follow;
+> whether backfire makes the problem harder to approximate is open. The
+> Physica A manuscript (`paper/physa/main.tex`) states the corrected
+> version. The TCS and JCN versions of the paper contained the incorrect
+> argument.
+
 **Setup for this section.** Rounds update synchronously from the *start-of-round*
 state (an inactive $v$'s activation and an active $v$'s survival are both
 evaluated against $A_t$, not against a partially-updated $A_{t+1}$); this

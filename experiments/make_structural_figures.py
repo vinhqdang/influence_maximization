@@ -3,7 +3,8 @@ fraction vs beta, clustering vs backfire loss).
 
 Run from anywhere:  python3 experiments/make_structural_figures.py
 
-Inputs : experiments/results_structural/{fm,dynamics,clustering_backfire_loss}.csv
+Inputs : experiments/results_structural/{fm,dynamics,graph_stats,clustering_backfire_loss,gap_vs_structure,threshold_check,threshold_shift,threshold_shift_estimates}.csv
+         experiments/results_spillover/summary.csv
 Outputs: experiments/results_structural/figures/<name>.{pdf,png}
          paper/figures_structural/<name>.{pdf,png}         (copies)
 """
@@ -177,11 +178,11 @@ def figure_stationary_vs_beta():
     SETTINGS = [("p0.05", "p = 0.05"), ("p0.1", "p = 0.1")]
     FAMILIES = [
         ("er", "ER", OI_BLUE, "o"),
-        ("cm_g2.5", "CM γ = 2.5", OI_ORANGE, "s"),
+        ("cm_g2.5", "CM ν = 2.5", OI_ORANGE, "s"),
         ("ws_r0.01", "WS r = 0.01", OI_GREEN, "^"),
         ("ws_r1.0", "WS r = 1.0", OI_VERM, "v"),
         ("sbm_mu0.05", "SBM μ = 0.05", OI_PURPLE, "D"),
-        ("hk_t0.9", "HK t = 0.9", OI_SKY, "P"),
+        ("hk_t0.9", "HK p△ = 0.9", OI_SKY, "P"),
     ]
 
     stat = defaultdict(list)   # (family, setting, beta) -> [stationary_frac per rep]
@@ -294,7 +295,223 @@ def figure_clustering_loss():
     save(fig, "clustering_loss")
 
 
+def figure_loss_structure():
+    """Relative backfire loss at beta=0.9 against clustering for the
+    Watts-Strogatz (lattice-like) and Holme-Kim (clustered scale-free)
+    families, simulation vs quenched mean field, settings p0.05 and p0.1."""
+    rows = read_csv("dynamics.csv")
+    stats = {r["family"]: r for r in read_csv("graph_stats.csv")}
+    acc = defaultdict(list)
+    pred = {}
+    for r in rows:
+        key = (r["family"], r["setting"], float(r["beta"]))
+        acc[key].append(float(r["stationary_frac"]))
+        pred[key] = float(r["pred_qmf"])
+    fams = {
+        "WS (rewiring r = 1, 0.2, 0.05, 0.01)": (["ws_r1.0", "ws_r0.2", "ws_r0.05", "ws_r0.01"], OI_ORANGE, "o"),
+        "HK (p△ = 0, 0.5, 0.9)": (["hk_t0.0", "hk_t0.5", "hk_t0.9"], OI_BLUE, "s"),
+        "other families": (["regular", "er", "cm_g2.5", "cm_g3.0", "sbm_mu0.05", "sbm_mu0.2", "sbm_mu0.5", "sbm_mu0.75"], "0.55", "^"),
+    }
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2), sharey=False)
+    for ax, st, title in zip(axes, ["p0.05", "p0.1"], ["p = 0.05", "p = 0.1"]):
+        for lab, (fl, col, mk) in fams.items():
+            xs, ys, es, ms = [], [], [], []
+            for f in fl:
+                a0 = np.array(acc[(f, st, 0.0)])
+                a9 = np.array(acc[(f, st, 0.9)])
+                loss = 1 - a9.mean() / a0.mean()
+                # delta-method standard error of the ratio
+                se = (a9.mean() / a0.mean()) * math.sqrt(
+                    (a9.std(ddof=1) / math.sqrt(len(a9)) / a9.mean()) ** 2
+                    + (a0.std(ddof=1) / math.sqrt(len(a0)) / a0.mean()) ** 2)
+                xs.append(float(stats[f]["avg_clustering"]))
+                ys.append(loss)
+                es.append(1.96 * se)
+                ms.append(1 - pred[(f, st, 0.9)] / pred[(f, st, 0.0)])
+            line = "-" if lab.startswith(("WS", "HK")) else "none"
+            ax.errorbar(xs, ys, yerr=es, color=col, marker=mk, ms=5, ls=line,
+                        lw=1, capsize=2, label=lab + " (simulation)")
+            ax.plot(xs, ms, color=col, marker=mk, ms=5, mfc="white",
+                    ls=":" if line == "-" else "none", lw=1)
+        ax.set_title(title, fontsize=9)
+        ax.set_xlabel("average clustering C")
+        ax.grid(color="0.9", lw=0.6)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("loss 1 − ρ(0.9)/ρ(0)")
+    handles = [Line2D([], [], color=c, marker=m, ls="-" if k != "other families" else "none", label=k)
+               for k, (_, c, m) in fams.items()]
+    handles += [Line2D([], [], color="0.3", marker="o", ls="none", label="simulation"),
+                Line2D([], [], color="0.3", marker="o", mfc="white", ls="none", label="quenched mean field")]
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False,
+               bbox_to_anchor=(0.5, -0.12), fontsize=7.5)
+    fig.tight_layout()
+    save(fig, "loss_structure")
+
+
+def figure_gap_structure():
+    """Spread gap to RG16 against clustering, before and after the spillover
+    correction. Gaps pool the beta and q sweeps (structural graphs: beta only),
+    weighted by the number of (parameter, trial) pairs in each sweep."""
+    stats = {r["graph"]: r for r in read_csv("gap_vs_structure.csv")}
+    summ = os.path.join(REPO, "experiments", "results_spillover", "summary.csv")
+    with open(summ, newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    alias = {"main_study_fullbudget": "main_benchmark",
+             "real_facebook_686_fullbudget": "real_facebook_686",
+             "real_facebook_348_fullbudget": "real_facebook_348",
+             "real_facebook_3437_fullbudget": "real_facebook_3437"}
+    acc = defaultdict(lambda: [0.0, 0.0, 0])
+    for r in rows:
+        if r["sweep"] not in ("beta", "q"):
+            continue
+        g = alias.get(r["config"], r["config"])
+        n = int(r["n_pairs"])
+        a = acc[g]
+        a[0] += n * float(r["gap_pct_mf_bwi_fair"])
+        a[1] += n * float(r["gap_pct_mf_bwi_fair_spill"])
+        a[2] += n
+    assert set(acc) == set(stats), sorted(set(acc) ^ set(stats))
+
+    LABELS = {"ws_r0.2": ("WS r = 0.2", 0.012, "left"),
+              "email_eu_core": ("email-Eu-core", 0.012, "left"),
+              "ca_grqc": ("ca-GrQc", -0.012, "right"),
+              "ws_r0.01": ("WS r = 0.01", 0.012, "left")}
+    fig, ax = plt.subplots(figsize=(6.5, 3.9))
+    ax.axhline(0, color="0.5", lw=0.8, zorder=1)
+    for g, (s0, s1, n) in sorted(acc.items()):
+        c = float(stats[g]["avg_clustering"])
+        y0, y1 = s0 / n, s1 / n
+        col = OI_BLUE if stats[g]["set"] == "structural" else OI_VERM
+        ax.annotate("", xy=(c, y1), xytext=(c, y0),
+                    arrowprops=dict(arrowstyle="-|>", color=col, lw=0.8,
+                                    shrinkA=3, shrinkB=3), zorder=2)
+        ax.plot(c, y0, "o", ms=5, mfc="white", mec=col, mew=1.0, zorder=3)
+        ax.plot(c, y1, "o", ms=5, color=col, zorder=3)
+        if g in LABELS:
+            txt, dx, ha = LABELS[g]
+            ax.text(c + dx, y0, txt, fontsize=7, va="center", ha=ha)
+    ax.set_xlim(-0.02, 0.68)
+    ax.set_xlabel("average clustering coefficient C")
+    ax.set_ylabel("spread gap to RG$_{16}$ (%)")
+    ax.grid(color="0.92", lw=0.6)
+    ax.set_axisbelow(True)
+    handles = [
+        Line2D([0], [0], marker="o", ls="none", mfc="white", mec="0.2", label="MF-BWI-Fair"),
+        Line2D([0], [0], marker="o", ls="none", color="0.2", label="with spillover correction"),
+        mpatches.Patch(color=OI_BLUE, label="controlled families (n = 500, <k> = 6)"),
+        mpatches.Patch(color=OI_VERM, label="benchmark and real graphs"),
+    ]
+    ax.legend(handles=handles, loc="lower left", frameon=False, fontsize=7.5)
+    fig.tight_layout()
+    save(fig, "gap_structure")
+
+
+def figure_threshold():
+    """Stationary fraction against p / p_c (annealed threshold) for three beta,
+    simulation (points, mean of replicates) and annealed mean field (lines)."""
+    rows = read_csv("threshold_check.csv")
+    fams = [("er", "Erdős–Rényi"), ("cm_g2.5", "CM ν = 2.5")]
+    cols = {"0.0": OI_BLUE, "0.5": OI_ORANGE, "0.9": OI_VERM}
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 3.0), sharey=True)
+    for ax, (fam, title) in zip(axes, fams):
+        sim = defaultdict(list)
+        pred = {}
+        pcq = None
+        for r in rows:
+            if r["family"] != fam:
+                continue
+            key = (r["beta"], float(r["p_over_pc"]))
+            sim[key].append(float(r["stationary_frac"]))
+            pred[key] = float(r["pred_hmf"])
+            pcq = float(r["pc_qmf"]) / float(r["pc_hmf"])
+        for b, col in cols.items():
+            xs = sorted(m for (bb, m) in sim if bb == b)
+            ax.plot(xs, [pred[(b, m)] for m in xs], color=col, lw=1.2)
+            ax.plot(xs, [np.mean(sim[(b, m)]) for m in xs], "o", ms=3.5, color=col,
+                    mfc="white", mew=1.0)
+        ax.axvline(1.0, color="0.4", ls="--", lw=0.8)
+        ax.axvline(pcq, color="0.4", ls=":", lw=0.8)
+        ax.set_title(title, pad=4)
+        ax.set_xlabel("p / p$_c$,  p$_c$ = q⟨k⟩/⟨k²⟩")
+        ax.grid(color="0.92", lw=0.6)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("stationary active fraction")
+    handles = [Line2D([0], [0], color=c, lw=1.2, label=f"β = {fmt_beta(b)}") for b, c in cols.items()]
+    handles += [Line2D([0], [0], color="0.2", marker="o", ls="none", mfc="white", ms=3.5,
+                       label="simulation"),
+                Line2D([0], [0], color="0.2", lw=1.2, label="annealed mean field"),
+                Line2D([0], [0], color="0.4", ls=":", lw=0.8, label="q / λ$_{max}$")]
+    axes[0].legend(handles=handles, loc="upper left", frameon=False, fontsize=7)
+    fig.tight_layout()
+    save(fig, "threshold")
+
+
+def _hmf_regular(k, p, q, beta):
+    """Annealed mean field on a random k-regular graph (Theta = rho)."""
+    eta = (1 - p) * (1 - beta * p)
+    T = 1.0
+    for _ in range(20000):
+        a = 1 - (1 - p * T) ** k
+        f = (1 - p * T) ** k - (1 - q) * (1 - T * (1 - eta)) ** k
+        Tn = a / (a + f) if a + f > 0 else 0.0
+        if abs(Tn - T) < 1e-12:
+            break
+        T = 0.5 * T + 0.5 * Tn
+    return T
+
+
+def figure_threshold_shift():
+    """(a) Stationary fraction near threshold on a random 6-regular graph,
+    n = 1e5, simulation vs annealed mean field; (b) estimated simulated
+    threshold p*/p_c against beta with the pair heuristic."""
+    from scipy.optimize import brentq
+    rows = read_csv("threshold_shift.csv")
+    est = read_csv("threshold_shift_estimates.csv")
+    acc = defaultdict(list)
+    for r in rows:
+        acc[(r["family"], float(r["beta"]), float(r["p_over_pc"]))].append(float(r["stationary_frac"]))
+    cols = {0.0: OI_BLUE, 0.3: OI_GREEN, 0.6: OI_ORANGE, 0.9: OI_VERM}
+    q, k = 0.1, 6.0
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.1))
+    xs_line = np.linspace(1.0, 2.0, 101)
+    for b, c in cols.items():
+        xs = sorted(x for (f, bb, x) in acc if f == "regular" and bb == b)
+        ys = [np.mean(acc[("regular", b, x)]) for x in xs]
+        ax1.plot(xs, ys, "o", ms=3.5, color=c, label=f"β = {b:g}")
+        ax1.plot(xs_line, [_hmf_regular(k, x * q / k, q, b) for x in xs_line], "-", color=c, lw=1)
+    ax1.set_xlabel("p / p$_c$")
+    ax1.set_ylabel("stationary active fraction")
+    ax1.set_title("(a) 6-regular, n = 10$^5$", fontsize=9)
+    ax1.legend(frameon=False, fontsize=7.5, loc="upper left")
+    ax1.grid(color="0.92", lw=0.6)
+    for fam, mk, lab in [("regular", "o", "6-regular"), ("er", "s", "Erdős–Rényi")]:
+        e = [r for r in est if r["family"] == fam]
+        bs = [float(r["beta"]) for r in e]
+        ps = [float(r["p_star_over_pc"]) for r in e]
+        kap = float(e[0]["kappa"])
+        col = OI_ORANGE if fam == "regular" else OI_BLUE
+        ax2.plot(bs, ps, mk + "-", color=col, ms=5, lw=1, label=lab + " (simulation)")
+        bl = np.linspace(0, 0.9, 31)
+        pc = q / kap
+        pair = [brentq(lambda p: p * (kap - 1) - (1 - p) * (1 - (1 - q) * (1 - b * p)), 1e-7, 0.5) / pc for b in bl]
+        ax2.plot(bl, pair, "--", color=col, lw=1, label=lab + " (pair heuristic)")
+    ax2.axhline(1, color="0.4", lw=0.8, ls=":")
+    ax2.text(0.02, 1.01, "mean field", fontsize=7, color="0.3", va="bottom")
+    ax2.set_xlabel("β")
+    ax2.set_ylabel("threshold p* / p$_c$")
+    ax2.set_title("(b) simulated threshold", fontsize=9)
+    ax2.set_ylim(0.95, 1.45)
+    ax2.legend(frameon=False, fontsize=7, loc="upper left")
+    ax2.grid(color="0.92", lw=0.6)
+    fig.tight_layout()
+    save(fig, "threshold_shift")
+
+
 if __name__ == "__main__":
     figure_local_response()
     figure_stationary_vs_beta()
     figure_clustering_loss()
+    figure_loss_structure()
+    figure_gap_structure()
+    figure_threshold()
+    figure_threshold_shift()

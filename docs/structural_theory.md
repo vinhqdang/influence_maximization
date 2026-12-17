@@ -36,8 +36,8 @@ Proof sketch. f'(m) = 0 iff (1-p)^m L1 = (1-q)(L1+Lb) r^m, i.e.
 is at most one root. Since f(0) = q, f(m) -> 0 and f is increasing at 0 under
 item 1, the root is a maximum and f crosses q once more on the way down.
 
-Numbers: p=0.1, beta=0.3, q=0.05 gives a peak f = 0.111 at m about 7, and
-m_c about 23.
+Numbers: p=0.1, beta=0.3, q=0.05 gives a peak f = 0.111 at m = 6.65, and
+m_c = 22.16.
 
 **Corollary S2 (weighted cascade).** With p = 1/d for an in-degree-d node, the
 deactivation probability when all d in-neighbours are active is
@@ -46,7 +46,8 @@ deactivation probability when all d in-neighbours are active is
 
 as d grows. If e^{-1}[1-(1-q)e^{-beta}] > q (for example q=0.05, beta=0.3
 gives 0.109 > 0.05), then even a fully active neighbourhood is net harmful:
-under weighted-cascade weights neighbours never protect.
+under weighted-cascade weights large fully active neighbourhoods do not protect.
+The limit exceeds q for q < 0.131 (beta = 0.3) and q < 0.257 (beta = 0.9).
 
 ## 2. Degree-based (annealed) mean field
 
@@ -90,3 +91,39 @@ Node-level independence with per-edge p_uv and per-node q_v:
     rho_v = A_v / (A_v + F_v),   r_uv = (1-p_uv)(1-beta p_uv).
 
 Solved by damped fixed-point iteration from rho = 1.
+
+
+## 4. Near-threshold amplitude and the simulated threshold shift
+
+**Amplitude (annealed, random k-regular).** Expanding the self-consistency
+equation to second order in Theta gives, as kp decreases to q,
+
+    Theta ~ (kp - q) / [ kp(1-q)(1 + beta(1-p)) + k(k-1)p^2/2 ].
+
+The transition is continuous; for small kp backfire divides the initial slope
+by about 1+beta. Checked against the numerical fixed point to within 0.5% at
+p = 1.01 p_c and 1.03 p_c (scratch check, (k,q,beta) = (6,0.1,0), (6,0.1,0.9),
+(12,0.05,0.5)). A scan over k in {3,...,48}, p in {0.01,...,0.5},
+q in {0.05,...,0.5}, beta in {0,0.3,0.6,0.9} found no bistability.
+
+**Simulated threshold.** `experiments/run_threshold_shift.py` (n = 1e5, q = 0.1)
+gives p*/p_c = 1.16, 1.20, 1.23, 1.28 (6-regular) and 1.10, 1.13, 1.15, 1.20
+(Erdos-Renyi) at beta = 0, 0.3, 0.6, 0.9. The shift does not shrink between
+n = 1e3 and 1e5 (`run_threshold_scaling.py`).
+
+**Pair heuristic.** A newly activated node has its activator as an active
+neighbour, so it deactivates with probability f(1) = (1-p)[1-(1-q)(1-beta p)]
+rather than q, and only kappa-1 of its edges (kappa = <k^2>/<k>) lead to inactive
+nodes. Balancing, p(kappa-1) = f(1). This gives p*/p_c = 1.18 -> 1.39
+(6-regular) and 1.15 -> 1.32 (ER) for beta = 0 -> 0.9: right at beta = 0 and
+right in sign, but it overestimates the beta-dependence by about 1.8x.
+
+## 5. Clustering versus lattice-like structure
+
+In `results_structural/dynamics.csv` the loss 1 - rho(0.9)/rho(0) at p = 0.05 is
+0.409 / 0.414 / 0.418 on Holme-Kim graphs with C = 0.03 / 0.29 / 0.51, but
+0.467 / 0.488 / 0.524 / 0.567 on Watts-Strogatz graphs with r = 1 / 0.2 / 0.05 /
+0.01, while the quenched mean field predicts 0.42-0.43 for all WS graphs.
+Clustering as such does not raise the loss; lattice-like structure does,
+mostly near threshold. Mean active-neighbour counts are not higher on the
+lattice-like graphs, so the effect is not explained by the local response f(m).

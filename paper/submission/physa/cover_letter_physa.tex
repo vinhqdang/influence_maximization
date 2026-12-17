@@ -1,0 +1,87 @@
+\documentclass[11pt]{letter}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+
+\signature{Quang-Vinh Dang}
+\address{Quang-Vinh Dang \\ British University Vietnam \\ Hung Yen, Vietnam \\
+vinh.dq4@buv.edu.vn \\ ORCID 0000-0002-3877-8024}
+
+\begin{document}
+
+\begin{letter}{Editors\\Physica A: Statistical Mechanics and its Applications}
+
+\opening{Dear Editors,}
+
+I submit the manuscript ``Backfire in non-progressive spreading on
+networks: local response, network structure and sequential control'' for
+consideration as a research article in Physica A.
+
+The paper studies a binary-state spreading process on networks in which
+an active node recovers spontaneously, can be switched off by an active
+neighbour (backfire), and can be re-activated by any active neighbour.
+The main results are:
+
+\begin{itemize}
+\item the one-round deactivation probability of an active node is
+  non-monotone in its number of active neighbours: below a recovery rate
+  of about $\beta/(1+\beta)$, a few active neighbours raise it above the
+  isolated value and only large neighbourhoods protect, with a closed-form
+  peak and crossing point; under weighted-cascade weights and low
+  recovery even a fully active large neighbourhood is harmful;
+\item in the degree-based mean field the invasion threshold
+  $p\langle k^2\rangle/\langle k\rangle>q$ does not depend on backfire,
+  which only divides the initial growth of activity by about $1+\beta$;
+  in simulations with up to $10^5$ nodes, however, the onset of activity
+  shifts upward with $\beta$, a signature of dynamical correlations;
+\item on 15 graph families with mean degree 6 the quenched mean field is
+  accurate away from threshold; clustering as such does not change the
+  loss caused by backfire, whereas lattice-like local structure increases
+  it near threshold;
+\item for budgeted sequential control with unknown parameters and group
+  fairness, a closed-form index policy falls furthest behind a
+  repeated-greedy planner on sparse, highly clustered or lattice-like
+  networks, and a one-round spillover correction narrows that gap in 34
+  of 36 sweeps.
+\end{itemize}
+
+I believe the work fits Physica A because its subject is a stochastic
+dynamical process on complex networks, analysed with mean-field methods
+and simulation, and because it relates the outcome of both the
+uncontrolled dynamics and its control to measurable network structure
+(degree heterogeneity, clustering, lattice-like structure, community
+structure). The model is a
+discrete-time instance of the binary-state dynamics studied by Gleeson,
+and the manuscript says so explicitly.
+
+The paper states its limits. The planner that knows the true parameters
+remains ahead on the most clustered graphs (by 8\% on a Watts--Strogatz
+graph and 6\% on the ca-GrQc network), the per-node index is exact only
+for a decoupled model, its indexability is verified numerically rather
+than proven, the structural conclusions about control rest on 19 graphs
+and are correlational, and the threshold shift and lattice effect are
+measured rather than predicted.
+
+An earlier version of this work, centred on the optimization and control
+aspects, was submitted to the Journal of Complex Networks and was not sent
+for review; the editor asked for an analysis of the role of network
+structure. This version adds that analysis (local-response theory,
+mean-field theory, simulations on controlled graph families, and the
+structure-dependent spillover correction) and condenses the
+optimization results, which are instantiations of known techniques.
+
+This manuscript is original, has not been published, and is not under
+consideration elsewhere. I have no competing interests to declare, and
+the work received no specific funding. Code and data to reproduce every
+result are publicly available at
+\url{https://github.com/vinhqdang/influence_maximization}.
+
+AI tools were used to support coding and writing. All ideas in this work
+are the author's own. The author reviewed all AI-assisted output and
+takes full responsibility for the content of the manuscript. The same
+statement appears in the Acknowledgements section of the manuscript.
+
+\closing{Sincerely,}
+
+\end{letter}
+\end{document}
