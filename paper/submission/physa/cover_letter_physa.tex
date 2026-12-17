@@ -34,14 +34,15 @@ The main results are:
   which only divides the initial growth of activity by about $1+\beta$;
   in simulations with up to $10^5$ nodes, however, the onset of activity
   shifts upward with $\beta$, a signature of dynamical correlations;
-\item on 15 graph families with mean degree 6 the quenched mean field is
-  accurate away from threshold; clustering as such does not change the
-  loss caused by backfire, whereas lattice-like local structure increases
-  it near threshold;
+\item on 15 graph families with mean degree 6, plus two random clique graphs, the quenched mean field is
+  accurate well above threshold; on degree-homogeneous graphs clustering
+  increases the loss caused by backfire by the same amount whether the
+  triangles come from a lattice or from random cliques, while on
+  heterogeneous Holme--Kim graphs it has almost no effect;
 \item for budgeted sequential control with unknown parameters and group
   fairness, a closed-form index policy falls furthest behind a
-  repeated-greedy planner on sparse, highly clustered or lattice-like
-  networks, and a one-round spillover correction narrows that gap in 34
+  repeated-greedy planner on sparse, highly clustered networks (with or
+  without backfire), and a one-round spillover correction narrows that gap in 34
   of 36 sweeps.
 \end{itemize}
 
@@ -49,8 +50,7 @@ I believe the work fits Physica A because its subject is a stochastic
 dynamical process on complex networks, analysed with mean-field methods
 and simulation, and because it relates the outcome of both the
 uncontrolled dynamics and its control to measurable network structure
-(degree heterogeneity, clustering, lattice-like structure, community
-structure). The model is a
+(degree heterogeneity, clustering, community structure). The model is a
 discrete-time instance of the binary-state dynamics studied by Gleeson,
 and the manuscript says so explicitly.
 
@@ -59,8 +59,8 @@ remains ahead on the most clustered graphs (by 8\% on a Watts--Strogatz
 graph and 6\% on the ca-GrQc network), the per-node index is exact only
 for a decoupled model, its indexability is verified numerically rather
 than proven, the structural conclusions about control rest on 19 graphs
-and are correlational, and the threshold shift and lattice effect are
-measured rather than predicted.
+and are correlational, and the threshold shift and clustering effect
+are measured rather than predicted.
 
 An earlier version of this work, centred on the optimization and control
 aspects, was submitted to the Journal of Complex Networks and was not sent

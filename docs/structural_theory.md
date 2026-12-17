@@ -118,12 +118,26 @@ nodes. Balancing, p(kappa-1) = f(1). This gives p*/p_c = 1.18 -> 1.39
 (6-regular) and 1.15 -> 1.32 (ER) for beta = 0 -> 0.9: right at beta = 0 and
 right in sign, but it overestimates the beta-dependence by about 1.8x.
 
-## 5. Clustering versus lattice-like structure
+## 5. Clustering on homogeneous and heterogeneous graphs
 
-In `results_structural/dynamics.csv` the loss 1 - rho(0.9)/rho(0) at p = 0.05 is
-0.409 / 0.414 / 0.418 on Holme-Kim graphs with C = 0.03 / 0.29 / 0.51, but
-0.467 / 0.488 / 0.524 / 0.567 on Watts-Strogatz graphs with r = 1 / 0.2 / 0.05 /
-0.01, while the quenched mean field predicts 0.42-0.43 for all WS graphs.
-Clustering as such does not raise the loss; lattice-like structure does,
-mostly near threshold. Mean active-neighbour counts are not higher on the
-lattice-like graphs, so the effect is not explained by the local response f(m).
+Loss 1 - rho(0.9)/rho(0) at p = 0.05 (`dynamics.csv`, `clique_dynamics.csv`):
+regular 0.467, WS r=1 0.467, random triangles (C=0.20) 0.475, WS r=0.2 (C=0.31)
+0.488, random 4-cliques (C=0.40) 0.498, WS r=0.05 (C=0.52) 0.524, WS r=0.01
+(C=0.58) 0.567; Holme-Kim 0.409 / 0.414 / 0.418 at C = 0.03 / 0.29 / 0.51. The
+quenched mean field predicts 0.42-0.43 for all homogeneous graphs. On degree-
+homogeneous graphs clustering raises the loss, and lattice (WS) and random-clique
+constructions fall on one curve, so lattice geometry is not needed (it adds to
+the effect only at r=0.01, mean path 17). An earlier draft attributed the effect
+to lattice-like structure; the clique graphs (run_clique_dynamics.py) refuted that.
+Hubs of heterogeneous graphs reach the protective range m > m_c (4-7% of active
+node-rounds at beta=0.3 on CM nu=2.5 and HK), homogeneous graphs essentially never.
+
+## 6. Threshold follow-ups (analyze_thresholds.py)
+
+- Finite size (ER, q=0.1): p*/p_c = 1.126 / 1.104 / 1.105 (beta=0) and
+  1.19 / 1.205 / 1.198 (beta=0.9) at n = 1e3 / 1e4 / 1e5.
+- Estimator calibration: applied to the annealed curve the estimator gives
+  0.97 (beta=0) and 0.89 (beta=0.9) on the regular graph; calibrated shift 0.19.
+- q = 0.5 (6-regular): p*/p_c = 1.07, 1.07, 1.09, 1.10 for beta = 0..0.9; the pair
+  heuristic predicts 1.09 -> 1.18. The beta-dependence weakens at high q, as the
+  heuristic predicts, but the heuristic overestimates its size.

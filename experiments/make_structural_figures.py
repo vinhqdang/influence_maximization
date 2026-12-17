@@ -299,8 +299,10 @@ def figure_loss_structure():
     """Relative backfire loss at beta=0.9 against clustering for the
     Watts-Strogatz (lattice-like) and Holme-Kim (clustered scale-free)
     families, simulation vs quenched mean field, settings p0.05 and p0.1."""
-    rows = read_csv("dynamics.csv")
+    rows = read_csv("dynamics.csv") + read_csv("clique_dynamics.csv")
     stats = {r["family"]: r for r in read_csv("graph_stats.csv")}
+    for r in read_csv("clique_dynamics.csv"):
+        stats[r["family"]] = {"avg_clustering": r["avg_clustering"]}
     acc = defaultdict(list)
     pred = {}
     for r in rows:
@@ -309,8 +311,9 @@ def figure_loss_structure():
         pred[key] = float(r["pred_qmf"])
     fams = {
         "WS (rewiring r = 1, 0.2, 0.05, 0.01)": (["ws_r1.0", "ws_r0.2", "ws_r0.05", "ws_r0.01"], OI_ORANGE, "o"),
+        "random cliques (regular, triangles, K4 pairs)": (["regular", "tri3", "clique4"], OI_GREEN, "D"),
         "HK (p△ = 0, 0.5, 0.9)": (["hk_t0.0", "hk_t0.5", "hk_t0.9"], OI_BLUE, "s"),
-        "other families": (["regular", "er", "cm_g2.5", "cm_g3.0", "sbm_mu0.05", "sbm_mu0.2", "sbm_mu0.5", "sbm_mu0.75"], "0.55", "^"),
+        "other families": (["er", "cm_g2.5", "cm_g3.0", "sbm_mu0.05", "sbm_mu0.2", "sbm_mu0.5", "sbm_mu0.75"], "0.55", "^"),
     }
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2), sharey=False)
     for ax, st, title in zip(axes, ["p0.05", "p0.1"], ["p = 0.05", "p = 0.1"]):
@@ -343,7 +346,7 @@ def figure_loss_structure():
     handles += [Line2D([], [], color="0.3", marker="o", ls="none", label="simulation"),
                 Line2D([], [], color="0.3", marker="o", mfc="white", ls="none", label="quenched mean field")]
     fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False,
-               bbox_to_anchor=(0.5, -0.12), fontsize=7.5)
+               bbox_to_anchor=(0.5, -0.17), fontsize=7.5)
     fig.tight_layout()
     save(fig, "loss_structure")
 
@@ -484,17 +487,23 @@ def figure_threshold_shift():
     ax1.set_title("(a) 6-regular, n = 10$^5$", fontsize=9)
     ax1.legend(frameon=False, fontsize=7.5, loc="upper left")
     ax1.grid(color="0.92", lw=0.6)
-    for fam, mk, lab in [("regular", "o", "6-regular"), ("er", "s", "Erdős–Rényi")]:
-        e = [r for r in est if r["family"] == fam]
+    summ = [r for r in read_csv("threshold_summary.csv") if int(r["n"]) == 100000]
+    series = [("regular", 0.1, "o", OI_ORANGE, "6-regular, q = 0.1"),
+              ("er", 0.1, "s", OI_BLUE, "Erdős–Rényi, q = 0.1"),
+              ("regular", 0.5, "^", OI_GREEN, "6-regular, q = 0.5")]
+    for fam, qq, mk, col, lab in series:
+        e = sorted([r for r in summ if r["family"] == fam and float(r["q"]) == qq],
+                   key=lambda r: float(r["beta"]))
         bs = [float(r["beta"]) for r in e]
         ps = [float(r["p_star_over_pc"]) for r in e]
-        kap = float(e[0]["kappa"])
-        col = OI_ORANGE if fam == "regular" else OI_BLUE
-        ax2.plot(bs, ps, mk + "-", color=col, ms=5, lw=1, label=lab + " (simulation)")
+        ax2.plot(bs, ps, mk + "-", color=col, ms=5, lw=1, label=lab)
+        kap = 6.0 if fam == "regular" else float([r for r in est if r["family"] == fam][0]["kappa"])
         bl = np.linspace(0, 0.9, 31)
-        pc = q / kap
-        pair = [brentq(lambda p: p * (kap - 1) - (1 - p) * (1 - (1 - q) * (1 - b * p)), 1e-7, 0.5) / pc for b in bl]
-        ax2.plot(bl, pair, "--", color=col, lw=1, label=lab + " (pair heuristic)")
+        pc = qq / kap
+        pair = [brentq(lambda p: p * (kap - 1) - (1 - p) * (1 - (1 - qq) * (1 - b * p)), 1e-7, 0.9) / pc
+                for b in bl]
+        ax2.plot(bl, pair, "--", color=col, lw=1)
+    ax2.plot([], [], "--", color="0.3", lw=1, label="pair heuristic")
     ax2.axhline(1, color="0.4", lw=0.8, ls=":")
     ax2.text(0.02, 1.01, "mean field", fontsize=7, color="0.3", va="bottom")
     ax2.set_xlabel("β")

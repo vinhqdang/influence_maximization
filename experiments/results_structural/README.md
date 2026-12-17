@@ -114,3 +114,20 @@ linear fit of the stationary fraction against p over the points with fraction in
 **loss_structure figure** (`experiments/make_structural_figures.py`). Relative loss
 1 - rho(0.9)/rho(0) from `dynamics.csv` against `avg_clustering` from
 `graph_stats.csv`, with 95% delta-method intervals over the 5 replicates.
+
+**threshold_round2.csv** (`experiments/run_threshold_round2.py`). Part A: Erdos-Renyi
+graphs with n in {1e3 (24 replicates, new graph each), 1e4 (8), 1e5 (replicates 2-3 on
+the graph of run_threshold_shift.py)}, q = 0.1, beta in {0, 0.9}. Part B: 6-regular,
+n = 1e5, q = 0.5, beta in {0, 0.3, 0.6, 0.9}, 2 replicates. p/p_c in {1.0, ..., 2.0},
+T = 800, averages over rounds 401..800.
+
+**threshold_summary.csv** (`experiments/analyze_thresholds.py`). Threshold estimates
+per (family, n, q, beta) with bootstrap standard errors (3+ replicates), the same
+estimator applied to the annealed mean-field curve (calibration), the offset between
+the two, and the pair heuristic p(kappa-1) = f(1).
+
+**clique_dynamics.csv, path_lengths.csv** (`experiments/run_clique_dynamics.py`).
+Random clique graphs with homogeneous degree 6 (`clique4`: every node in two random
+4-cliques, C = 0.40; `tri3`: Newman clustered random graph with three triangles per
+node, C = 0.20), same protocol and columns as dynamics.csv plus graph statistics;
+mean shortest path lengths of the WS, HK, ER, regular and clique graphs.

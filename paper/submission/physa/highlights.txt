@@ -1,5 +1,5 @@
 Active neighbours both rescue and backfire, so deactivation risk is non-monotone.
 Backfire leaves the mean-field invasion threshold unchanged but slows growth.
 In simulation the onset of activity shifts upward with backfire strength.
-Lattice-like structure, not clustering as such, raises the loss from backfire.
+On homogeneous graphs clustering raises the loss caused by backfire.
 A one-round spillover correction narrows the gap of a per-node index controller.
