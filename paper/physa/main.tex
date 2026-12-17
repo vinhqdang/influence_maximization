@@ -45,8 +45,9 @@ and only large active neighbourhoods protect. In the degree-based mean
 field the invasion threshold does not depend on $\beta$; backfire lowers
 the active level and divides its initial growth by about $1+\beta$. In
 simulations on random graphs with up to $10^5$ nodes, however, the onset
-of activity, estimated by extrapolation, moves above the mean-field
-threshold as $\beta$ grows, a sign of dynamical correlations. On 15
+of activity, estimated by extrapolation, lies above the mean-field
+threshold, and further above as $\beta$ grows, a sign of dynamical
+correlations. On 15
 graph families with mean degree 6 the quenched mean field predicts the
 stationary level to within 0.03 on average. Compared at the same
 multiple of the threshold, clustering increases the loss caused by
@@ -144,8 +145,9 @@ and $0.59$ at $C=0.58$ on homogeneous graphs, with lattice and
 random-clique constructions on a common curve up to $C=0.40$, and from
 $0.50$ to $0.54$ on Holme--Kim graphs; the mean field underestimates the
 loss and predicts no change with clustering. At $p=6p_c$ the rise is
-about $0.01$, and under weighted cascade, far above threshold, there is
-none.
+$0.01$ or less beyond what the mean field attributes to other
+differences between the graphs, and under weighted cascade, far above
+threshold, there is none.
 
 \textbf{Sequential control.} The second part of the paper asks how to
 spend a per-round intervention budget to keep the process active when the
@@ -598,8 +600,8 @@ one-shot seeding at round 0. The sequential problem of
 Section~\ref{sec:algorithm}, in which conversion and maintenance actions
 are paid in every round, has no comparable guarantee; the certificate
 tells us how far a one-shot greedy solution can be from the one-shot
-optimum under backfire, not how good a sequential controller is. The a-priori ratio is weak: charging each of the at most $T$
-self-edges on a witness path gives
+optimum under backfire, not how good a sequential controller is. The a-priori ratio is weak. Charging each of the at most $T$
+self-edges on a witness path gives the following bound.
 \begin{proposition}[Finite-horizon bound]
 \label{prop:rho-bound}
 $\chi\ge(1-\delta_{\max})^T$, where $\delta_{\max}\eqdef\max_v\delta_v$.
@@ -1110,8 +1112,8 @@ $0.492$ with 4-cliques ($C=0.40$) and $0.589$ on Watts--Strogatz with
 $r=0.01$ ($C=0.58$). Standard errors over the three instances are
 $0.001$--$0.005$, and $0.011$ for the last graph; with three instances
 they are themselves rough. Up to $C=0.40$ the random clique graphs and
-the lattice-based graphs lie on a common, slowly rising curve, so
-lattice geometry is not needed for the effect. The largest loss occurs
+the lattice-based graphs lie on a common, slowly rising curve, so for
+$C\le0.40$ lattice geometry is not needed for the effect. The largest loss occurs
 on the graph that is both the most clustered and the most lattice-like
 (mean path $17.2$), and the design cannot say whether the jump there
 comes from the extra clustering or from the geometry. On the Holme--Kim
@@ -1129,8 +1131,14 @@ partly reproduces ($0.399$--$0.406$ against $0.371$--$0.380$). At $R=3$
 the quenched mean field predicts $0.425$--$0.430$ for every graph: it
 underestimates the loss everywhere, by $0.044$ already on the regular
 graph, and misses the additional rise with clustering. At $R=6$ the
-clustering effect is smaller: from $0.384$ to $0.394$ on the homogeneous
-graphs and from $0.428$ to $0.440$ on the Holme--Kim graphs. Under
+clustering effect is small. The loss is $0.384$ on the regular graph and
+$0.394$ on Watts--Strogatz with $r=0.01$, but the unclustered
+Erd\H{o}s--R\'enyi graph also has $0.394$, partly because of its larger
+$\kappa$; measured as the excess over the quenched mean field, the
+homogeneous graphs go from $0.013$ (regular) to $0.016$--$0.017$ (clique
+graphs) and $0.023$ ($r=0.01$), and the Holme--Kim graphs from $0.025$
+to $0.034$ ($0.428$ to $0.440$ in the simulation, with an unchanged mean
+field). Under
 weighted cascade with $q=0.05$, where all graphs are far above
 threshold, the loss is $0.296$ on the regular graph and $0.295$ on
 Watts--Strogatz with $r=0.01$ (single instances). Two caveats apply.
@@ -1138,11 +1146,17 @@ Distance is measured from the annealed threshold at $\beta=0$, while the
 simulated threshold moves with $\beta$
 (Section~\ref{sec:results-threshold}); at $\beta=0$ the regular, clique and
 Watts--Strogatz graphs are indeed at similar levels ($\rho=0.669$--$0.691$
-at $R=3$), but the two Holme--Kim graphs are not ($0.30$ and $0.22$). And near threshold the
+at $R=3$), but the Erd\H{o}s--R\'enyi graph ($0.61$), the configuration
+model ($0.34$) and the two Holme--Kim graphs ($0.30$ and $0.22$) are
+lower, so the equal losses of the unclustered heterogeneous graphs hold
+despite a lower level without backfire. And near threshold the
 smallest active fractions drift slightly: comparing rounds 151--225 with
-226--300, the level changes by less than $1\%$ on average except on the
-Holme--Kim graph with triad formation at $R=3$, $\beta=0.9$ ($-7\%$, level
-about $0.10$) and on Watts--Strogatz with $r=0.01$ there ($-3\%$).
+226--300, the level changes by about $1\%$ or less on average, except on
+the Holme--Kim graph with triad formation at $R=3$, $\beta=0.9$ (about
+$-5\%$, and $-8\%$ on two of the three instances, at a level of about
+$0.10$) and on Watts--Strogatz with $r=0.01$ there ($-3\%$). A continued
+decay would make these two losses, the largest in their groups, slightly
+larger, not smaller.
 
 The local response does not explain the effect directly. At $R=3$ and
 $\beta=0.9$ the mean number of active in-neighbours of an active node
@@ -1151,8 +1165,8 @@ is the same on the clustered and unclustered homogeneous graphs
 distance, because $m_c$ grows as $p$ falls: at $R=3$, $\beta=0.9$ it is
 $42$--$51$ on the homogeneous graphs, beyond their maximum degree, and
 $82$--$156$ on the heterogeneous instances, and no active node-round
-reaches it; at $R=6$ only the Holme--Kim graphs with triad formation have
-any (at most $0.23\%$). Our conjecture is that clustering acts through
+reaches it; at $R=6$ only the two Holme--Kim graphs have any (at most
+$0.23\%$). Our conjecture is that clustering acts through
 the correlation between neighbours: in a triangle, two neighbours of an
 activated node are themselves neighbours, so active nodes come in
 correlated groups in which backfire acts on several members at once,
@@ -1760,7 +1774,8 @@ acts at first order. Compared at the same distance from the threshold,
 clustering increases the loss from backfire on homogeneous and
 heterogeneous graphs by amounts of the same order, and the mean field
 misses it; the effect is smaller at six than at three times the
-threshold. A comparison at fixed $p$, where
+threshold, and at six times degree heterogeneity raises the loss more
+($0.04$) than clustering does ($0.01$). A comparison at fixed $p$, where
 heterogeneous graphs are further from the threshold, would wrongly
 suggest that heterogeneity protects against it. We expected clustered neighbourhoods to help in the protective
 regime and did not find that at mean degree 6. Pair or
@@ -1831,8 +1846,9 @@ which active neighbours both rescue and backfire. Its local response is
 non-monotone with a closed-form peak and crossing point; its mean-field
 invasion threshold does not depend on backfire, although the simulated
 one does; and among the structural properties we tested at fixed mean
-degree and matched distance from the threshold, clustering is the one
-that raises how much backfire costs near the threshold. For budgeted control with unknown parameters and
+degree and matched distance from the threshold, clustering is the only
+one that raises how much backfire costs at three times the threshold,
+while further above it degree heterogeneity matters more. For budgeted control with unknown parameters and
 group fairness, a closed-form index policy is fast and close to a
 repeated-greedy planner on most graphs but loses on sparse, highly
 clustered ones, with or without backfire, and a one-round spillover
