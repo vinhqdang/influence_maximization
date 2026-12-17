@@ -1,9 +1,14 @@
 # Submission history
 
-## 3. Theoretical Computer Science (Elsevier): submitted 2026-12-15
+## 3. Theoretical Computer Science (Elsevier): desk-rejected 2026-12-17
 
-- **Status:** submitted, awaiting editor assignment.
-- **Manuscript ID:** (add when the confirmation email arrives)
+- **Status:** desk-rejected as out of scope (Editor-in-Chief Seth Pettie,
+  2026-12-17). The editor stated the decision "is not motivated by a negative
+  judgment of your work". No reviews were obtained.
+- **Lesson:** TCS wants mathematical/theoretical computer science; a paper
+  with a large empirical part and a controller evaluated on networks reads as
+  out of scope. Prefer a data-mining, AI or network venue next.
+- **Manuscript ID:** not recorded
 - **Section:** A, Algorithms, automata, complexity and games
 - **Review model:** single-anonymized, so the author name is on the manuscript
 - **Charges:** none on the subscription route (hybrid journal; open access optional with APC)
