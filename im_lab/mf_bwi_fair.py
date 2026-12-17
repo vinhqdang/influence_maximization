@@ -60,6 +60,37 @@ bisection solver in im_lab/lagrangian_index.py is available via solver="bisectio
 Group reward weights are the per-node marginals of the isoelastic welfare of
 Rahmattalabi et al. (AAAI 2021); see im_lab/fairness.py for the derivation and the
 welfare="rahmattalabi" / "group_egalitarian" options.
+
+--- Spillover correction (optional, default off) ---
+The per-node reward r_v = w_v * s_v counts only node v's own state. An active node
+also changes the next-round activation probability of its out-neighbours. With
+spillover = c != 0, the reward weight used by the index is replaced by
+
+  w_eff[v] = max(0, w[v] + c * gamma * sum_{j in out(v)} w[j] * Delta[v,j])
+
+where Delta[v,j] is the change in j's probability of being active next round when v
+is active rather than inactive. The other in-neighbours of j are held at their
+observed states s, and the posterior means pp (p_plus_hat), pm (p_minus_hat) and qv
+(q_hat) are used. Let A' = prod over u != v of (1 - pp[u,j] s_u) and
+D' = prod over u != v of (1 - pm[u,j] s_u). Then
+
+  if s_j = 0:  Delta = pp[v,j] A'
+  if s_j = 1:  Delta = stay(v active) - stay(v inactive), where
+               stay(v active)   = 1 - (1 - (1-q_j) D' (1-pm[v,j])) A' (1-pp[v,j])
+               stay(v inactive) = 1 - (1 - (1-q_j) D') A'
+
+Delta can be negative. When s_j = 1 the backfire term can outweigh the rescue term
+(large pm relative to pp), so an active v then lowers j's next-round survival. The
+correction is first-order: it ignores how j's own change feeds back to its
+out-neighbours and it does not change the transition kernels p01/p10. Only the
+reward weights passed to the closed-form solver are modified. Default spillover=0.0
+leaves the code path untouched.
+
+Mechanism controls (spillover_mode, used only when spillover != 0):
+  "exact"    the Delta above (default);
+  "positive" Delta clipped at 0 from below, i.e. the harmful backfire effect is ignored;
+  "degree"   Delta replaced by the state-independent pp[v,j], a generic out-neighbour
+             bonus that ignores the current state.
 """
 
 from __future__ import annotations
@@ -78,6 +109,7 @@ from .simulator import simulate_step, true_params_from_graph
 
 FIELD_MODES = ("transient", "stationary", "current")
 WELFARE_FORMS = ("rahmattalabi", "group_egalitarian")
+SPILLOVER_MODES = ("exact", "positive", "degree")
 
 
 class _GraphArrays:
@@ -153,6 +185,57 @@ def _field_probs(ga, f, pp, pm, qv):
     """(p01, p10) arrays at field f: p01 = 1 - A(f), p10 = (1 - (1-q)D(f)) A(f)."""
     A, D = _products(ga, f, pp, pm)
     return 1.0 - A, (1.0 - (1.0 - qv) * D) * A
+
+
+def _spillover_deltas(ga, s, pp, pm, qv, mode="exact"):
+    """Per-arc Delta[v,j] for the spillover correction (see module docstring), in
+    ga.edges order. s is the observed 0/1 state array; A_j and D_j are the full
+    products over all in-neighbours of j at s, and the source v's own factor is
+    divided out to give A' and D'.
+
+    mode selects the ablation of the correction:
+      "exact"    the Delta defined in the module docstring (may be negative);
+      "positive" Delta clipped at 0 from below (backfire effect ignored);
+      "degree"   Delta replaced by the constant pp[v,j], independent of the state.
+    """
+    if mode == "degree":
+        return np.array(pp, dtype=float, copy=True)
+    if mode not in ("exact", "positive"):
+        raise ValueError(f"mode must be one of {SPILLOVER_MODES}, got {mode!r}")
+    A_full, D_full = _products(ga, s, pp, pm)
+    src, dst = ga.src, ga.dst
+    s_src = s[src]
+    s_dst = s[dst]
+    A_ex = A_full[dst] / np.maximum(1.0 - pp * s_src, 1e-12)
+    D_ex = D_full[dst] / np.maximum(1.0 - pm * s_src, 1e-12)
+    delta_if_inactive = pp * A_ex  # used where s_j = 0
+    X = (1.0 - qv[dst]) * D_ex
+    stay_active = 1.0 - (1.0 - X * (1.0 - pm)) * A_ex * (1.0 - pp)
+    stay_inactive = 1.0 - (1.0 - X) * A_ex
+    delta_if_active = stay_active - stay_inactive  # used where s_j = 1
+    delta = np.where(s_dst > 0.5, delta_if_active, delta_if_inactive)
+    if mode == "positive":
+        delta = np.maximum(delta, 0.0)
+    return delta
+
+
+def _spillover_weights(ga, w_arr, s, pp, pm, qv, gamma, spillover, mode="exact"):
+    """w_eff[v] = max(0, w[v] + spillover * gamma * sum_{j in out(v)} w[j] Delta[v,j])."""
+    delta = _spillover_deltas(ga, s, pp, pm, qv, mode=mode)
+    contrib = np.bincount(ga.src, weights=w_arr[ga.dst] * delta, minlength=ga.n)
+    return np.maximum(0.0, w_arr + spillover * gamma * contrib)
+
+
+def spillover_deltas(
+    G: nx.DiGraph, state: dict, p_plus_hat: dict, p_minus_hat: dict, q_hat: dict, mode: str = "exact"
+) -> dict:
+    """Dict-keyed wrapper around _spillover_deltas: {(v, j): Delta[v,j]} for every arc."""
+    ga = _GraphArrays(G)
+    d = _spillover_deltas(
+        ga, ga.node_vec(state), ga.edge_vec(p_plus_hat), ga.edge_vec(p_minus_hat), ga.node_vec(q_hat),
+        mode=mode,
+    )
+    return {e: float(d[i]) for i, e in enumerate(ga.edges)}
 
 
 def mean_field_beliefs(
@@ -241,6 +324,8 @@ class MFBWIFair:
         welfare: str = "rahmattalabi",
         field_mode: str = "current",
         fill_leftover: bool = True,
+        spillover: float = 0.0,
+        spillover_mode: str = "exact",
     ):
         if solver not in ("closed_form", "bisection"):
             raise ValueError(f"solver must be 'closed_form' or 'bisection', got {solver!r}")
@@ -248,10 +333,16 @@ class MFBWIFair:
             raise ValueError(f"field_mode must be one of {FIELD_MODES}, got {field_mode!r}")
         if welfare not in WELFARE_FORMS:
             raise ValueError(f"welfare must be one of {WELFARE_FORMS}, got {welfare!r}")
+        if not math.isfinite(float(spillover)):
+            raise ValueError(f"spillover must be finite, got {spillover!r}")
+        if spillover_mode not in SPILLOVER_MODES:
+            raise ValueError(f"spillover_mode must be one of {SPILLOVER_MODES}, got {spillover_mode!r}")
+        self.spillover_mode = spillover_mode
         self.solver = solver
         self.field_mode = field_mode
         self.welfare = welfare
         self.fill_leftover = fill_leftover
+        self.spillover = float(spillover)
         self.G = G
         self.budget = budget
         # alpha_fair is the isoelastic (CES) welfare exponent; see
@@ -352,6 +443,10 @@ class MFBWIFair:
 
         s_arr = np.array([1.0 if state[v] else 0.0 for v in self.nodes])
         w_arr = np.array([w[self.group_of[v]] for v in self.nodes])
+        if self.spillover != 0.0:
+            w_arr = _spillover_weights(
+                ga, w_arr, s_arr, pp, pm, qv, self.gamma, self.spillover, mode=self.spillover_mode
+            )
 
         cost_convert = float(ACTION_COST[Action.CONVERT])
         cost_maintain = float(ACTION_COST[Action.MAINTAIN])
@@ -444,8 +539,10 @@ def run_mf_bwi_fair(
 
     Any extra keyword arguments (gamma, u_floor, solver, n_bisect_iters,
     n_vi_sweeps, mf_tol, mf_max_iter, alpha0, beta0, welfare, field_mode,
-    fill_leftover) are forwarded to MFBWIFair's constructor; existing callers that
-    only pass the original positional/keyword arguments are unaffected.
+    fill_leftover, spillover) are forwarded to MFBWIFair's constructor; existing
+    callers that only pass the original positional/keyword arguments are unaffected.
+    spillover (default 0.0 = off) enables the first-order spillover correction
+    described in the module docstring.
     """
     rng = np.random.default_rng(seed)
     p_plus_true, q_true = true_params_from_graph(G)
