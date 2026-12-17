@@ -1,0 +1,84 @@
+# Structural dynamics results
+
+Produced by `experiments/run_structural_dynamics.py` (run from the repository root).
+Model and notation as in `im_lab/simulator.py`; mean-field formulas as in
+`docs/structural_theory.md`, Sections 2 and 3. Dynamics are uncontrolled (every node
+on NONE).
+
+## Protocol
+
+**Graphs.** Each family is one simple undirected graph on n = 1000 nodes with mean
+degree about 6, converted with `graphs._to_digraph_both_directions` (every structural
+edge gives both arcs, each with its own trials). The graph seed is a SHA-256 hash of
+the family name.
+
+- `regular`: `nx.random_regular_graph(6, n)`.
+- `er`: `nx.gnp_random_graph(n, 6/(n-1))`.
+- `cm_g2.5`, `cm_g3.0`: configuration model, degrees drawn from p(k) proportional to
+  k^-gamma on [kmin, 77]. kmin is set by mixing two adjacent kmin values (a, a+1)
+  with weight w so that the exact mean is 6 (a=2, w=0.8653 for gamma 2.5; a=3,
+  w=0.5695 for gamma 3.0). The sampled sequence is adjusted by +-1 steps to sum to 6n.
+  Self-loops and parallel edges are removed (`nx.Graph(nx.configuration_model(...))`),
+  which lowers the mean degree slightly.
+- `ws_r{r}`: `nx.watts_strogatz_graph(n, 6, r)`.
+- `hk_t{t}`: `nx.powerlaw_cluster_graph(n, 3, t)`.
+- `sbm_mu{mu}`: 4 equal blocks of 250 nodes. p_in = 6(1-mu)/249 and
+  p_out = 6 mu/750, so that the expected fraction of a node's edges leaving its block
+  is mu and the expected mean degree is 6.
+
+**Dynamics.** Settings: `p0.05` (p = 0.05, q = 0.1), `p0.1` (p = 0.1, q = 0.1),
+`wc` (p_arc = 1/indeg(v), q = 0.05). beta in {0, 0.15, 0.3, 0.6, 0.9}. Every run starts
+with all nodes active and runs T = 300 rounds. Round t maps state t-1 to state t.
+Stationary fraction = mean of the active fraction over t = 151..300. There are 5
+replicates per (family, setting, beta), all on the same graph. Each replicate has its
+own seed (SHA-256 of family, setting, beta, rep). The vectorized simulator is
+`simulate_uncontrolled` in the script. Runs use 4 worker processes.
+
+**fm counts.** For each round t in 151..300 and each active node, m is the number of
+active in-neighbours at the start of round t (capped at 40; bin "40" means >= 40).
+`active_node_rounds` counts the (node, round) pairs in each bin, and `deactivations`
+counts those in which the node is inactive after the round. Counts are summed over the
+5 replicates.
+
+**Predictions.** Computed once per (family, setting, beta); repeated on each row.
+- `pred_hmf`: annealed degree-based mean field, sum_k P(k) rho_k, with P(k) the
+  empirical degree distribution and homogeneous p. Theta is found by fixed-point
+  iteration from Theta = 1 (tolerance 1e-12, at most 10000 iterations). Empty for
+  `wc`, where p is not homogeneous.
+- `pred_qmf`: quenched individual-based mean field with the actual per-arc p and
+  per-node q. Damped iteration rho <- 0.5 rho + 0.5 A/(A+F) from rho = 1 until the
+  maximum change is below 1e-10 (at most 5000 iterations). The prediction is mean rho
+  over nodes.
+
+All predictions converged within their iteration limits.
+
+## Files
+
+**graph_stats.csv** (one row per family)
+- `family`: family label.
+- `n`: number of nodes.
+- `undirected_edges`: number of undirected edges after self-loop removal.
+- `mean_degree`: 2E/n.
+- `k2_over_k`: <k^2>/<k>.
+- `max_degree`: maximum degree.
+- `avg_clustering`: mean local clustering coefficient.
+- `transitivity`: global clustering coefficient.
+- `degree_assortativity`: Pearson degree correlation over edges (NaN for the regular
+  graph, where the variance is zero).
+- `modularity`: Newman modularity of the partition in `modularity_partition`:
+  `planted_blocks` for the SBM families, or `greedy_modularity` (networkx greedy
+  modularity communities) otherwise.
+- `n_communities`: number of communities in that partition.
+
+**dynamics.csv** (one row per family, setting, beta, rep)
+- `family`, `setting` (p0.05 / p0.1 / wc), `beta`, `rep`.
+- `stationary_frac`: mean active fraction over rounds 151..300.
+- `pred_hmf`: annealed degree-based prediction (NaN for `wc`).
+- `pred_qmf`: quenched individual-based prediction.
+
+**fm.csv** (one row per family, setting, beta, m; sums over the 5 replicates)
+- `family`, `setting`, `beta`, `m` (`>=40` for the capped bin).
+- `active_node_rounds`: number of active (node, round) pairs in bin m, rounds 151..300.
+- `deactivations`: number of those pairs in which the node is inactive after the round.
+- The deactivation frequency at bin m is `deactivations / active_node_rounds`. Under
+  the model it is q at m = 0.
