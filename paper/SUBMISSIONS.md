@@ -1,5 +1,17 @@
 # Submission history
 
+## 4. Journal of Complex Networks (OUP): prepared 2026-12-17
+
+- **Status:** prepared, not yet submitted. Add the manuscript ID here after submission.
+- **Submission site:** ScholarOne, mc.manuscriptcentral.com/comnet. Upload the PDF first; LaTeX sources are requested only after acceptance.
+- **Review model:** single-anonymized, usually two reviewers.
+- **Charges:** none on the standard licence; open access optional with APC. Colour figures are free online.
+- **Manuscript:** `paper/jcn/main.pdf` (29 pages, official `comnet.cls`), source `paper/jcn/main.tex`, `paper/jcn/references.bib`, `paper/jcn/figures/`
+- **Cover letter:** `paper/submission/jcn/cover_letter_jcn.pdf`
+- **Journal-specific items done:** abstract under 300 words; 6 keywords; no footnotes; alt text under every figure caption; Funding section; SNAP datasets cited with a [dataset] tag (SNAP gives no DOI, so the URL is the identifier).
+- **Still to decide at submission:** the journal asks authors to disclose any use of AI tools in the cover letter and in the Methods or Acknowledgements. The author decides this; nothing has been added.
+- **Form fields:** country (Vietnam), ORCID (required), funding (none), conflicts (none), optional suggested reviewers.
+
 ## 3. Theoretical Computer Science (Elsevier): desk-rejected 2026-12-17
 
 - **Status:** desk-rejected as out of scope (Editor-in-Chief Seth Pettie,

@@ -1,0 +1,261 @@
+\begin{thebibliography}{00}
+
+\bibitem{becker2021fairness}
+Becker, R., D'Angelo, G., Ghobadi, S. {\&} Gilbert, H. (2021)  Fairness in
+  Influence Maximization through Randomization. {\em Journal of Artificial
+  Intelligence Research}.
+
+\bibitem{bharathi2007competitive}
+Bharathi, S., Kempe, D. {\&} Salek, M. (2007)  Competitive Influence
+  Maximization in Social Networks. In {\em Proceedings of the 3rd International
+  Workshop on Internet and Network Economics (WINE)}.
+
+\bibitem{bian2017guarantees}
+Bian, A.~A., Buhmann, J.~M., Krause, A. {\&} Tschiatschek, S. (2017)
+  Guarantees for Greedy Maximization of Non-Submodular Functions with
+  Applications. In {\em Proceedings of the 34th International Conference on
+  Machine Learning (ICML)}.
+
+\bibitem{borgs2014maximizing}
+Borgs, C., Brautbar, M., Chayes, J. {\&} Lucier, B. (2014)  Maximizing Social
+  Influence in Nearly Optimal Time. In {\em Proceedings of the 2014 Annual
+  ACM-SIAM Symposium on Discrete Algorithms (SODA)}.
+
+\bibitem{buchbinder2015tight}
+Buchbinder, N., Feldman, M., Naor, J. {\&} Schwartz, R. (2015)  A Tight Linear
+  Time (1/2)-Approximation for Unconstrained Submodular Maximization. {\em SIAM
+  Journal on Computing}, \textbf{44}(5).
+
+\bibitem{chan2015influence}
+Chan, H.-L. {\&} Ning, Y. (2015)  Influence Maximization Under the
+  Non-Progressive Linear Threshold Model. arXiv preprint arXiv:1504.00427.
+
+\bibitem{chen2018issue}
+Chen, W. (2018)  An Issue in the Martingale Analysis of the Influence
+  Maximization Algorithm {IMM}. arXiv preprint arXiv:1808.09363.
+
+\bibitem{chen2011influence}
+Chen, W., Collins, A., Cummings, R., Ke, T., Liu, Z., Rincon, D., Sun, X.,
+  Wang, Y., Wei, W. {\&} Yuan, Y. (2011)  Influence Maximization in Social
+  Networks When Negative Opinions May Emerge and Propagate. In {\em Proceedings
+  of the 2011 SIAM International Conference on Data Mining (SDM)}.
+
+\bibitem{chen2009efficient}
+Chen, W., Wang, Y. {\&} Yang, S. (2009)  Efficient Influence Maximization in
+  Social Networks. In {\em Proceedings of the 15th ACM SIGKDD International
+  Conference on Knowledge Discovery and Data Mining (KDD)}.
+
+\bibitem{chen2013combinatorial}
+Chen, W., Wang, Y. {\&} Yuan, Y. (2013)  Combinatorial Multi-Armed Bandit:
+  General Framework, Results and Applications. In {\em Proceedings of the 30th
+  International Conference on Machine Learning (ICML)}.
+
+\bibitem{chen2020correlation}
+Chen, X., Padmanabhan, A., Lim, G. {\&} Natarajan, K. (2020)  Correlation
+  Robust Influence Maximization. In {\em Advances in Neural Information
+  Processing Systems 33 (NeurIPS)}.
+
+\bibitem{fang2026scalable}
+Fang, Q.-P., Shi, J.-L., Rui, X., Zhang, J. {\&} Wang, Z. (2026)  Scalable Fair
+  Influence Blocking Maximization via Approximately Monotonic Submodular
+  Optimization. arXiv preprint arXiv:2601.22584.
+
+\bibitem{farnadi2020unifying}
+Farnadi, G., Babaki, B. {\&} Gendreau, M. (2020)  A Unifying Framework for
+  Fairness-Aware Influence Maximization. In {\em Companion Proceedings of the
+  Web Conference 2020 (WWW '20 Companion)}.
+
+\bibitem{feige1998threshold}
+Feige, U. (1998)  A Threshold of ln n for Approximating Set Cover. {\em Journal
+  of the ACM}, \textbf{45}(4).
+
+\bibitem{feng2023influence}
+Feng, Z.  et~al. (2023)  Influence Maximization with Fairness at Scale. In {\em
+  Proceedings of the 29th ACM SIGKDD Conference on Knowledge Discovery and Data
+  Mining (KDD)}.
+
+\bibitem{fish2019gaps}
+Fish, B., Bashardoust, A., boyd, d., Friedler, S., Scheidegger, C. {\&}
+  Venkatasubramanian, S. (2019)  Gaps in Information Access in Social Networks.
+  In {\em Proceedings of the 2019 World Wide Web Conference (WWW)}.
+
+\bibitem{robustfair2026pacmmod}
+Gao, T. {\&} Ito, T. (2026)  Robust Fair Influence Maximization under Multiple
+  Community Partitions. {\em Proceedings of the ACM on Management of Data
+  (PACMMOD)}, \textbf{4}(1).
+
+\bibitem{golnari2014revisiting}
+Golnari, G., Asiaee, T., Banerjee, A. {\&} Zhang, Z.-L. (2014)  Revisiting
+  Non-Progressive Influence Models: Scalable Influence Maximization. In {\em
+  Proceedings of the 30th Conference on Uncertainty in Artificial Intelligence
+  (UAI)}.
+
+\bibitem{he2016robust}
+He, X. {\&} Kempe, D. (2016)  Robust Influence Maximization. In {\em
+  Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge
+  Discovery and Data Mining (KDD)}, pages 885--894.
+
+\bibitem{he2012influence}
+He, X., Song, G., Chen, W. {\&} Jiang, Q. (2012)  Influence Blocking
+  Maximization in Social Networks Under the Competitive Linear Threshold Model.
+  In {\em Proceedings of the 2012 SIAM International Conference on Data Mining
+  (SDM)}.
+
+\bibitem{horel2016maximization}
+Horel, T. {\&} Singer, Y. (2016)  Maximization of Approximately Submodular
+  Functions. In {\em Advances in Neural Information Processing Systems 29
+  (NeurIPS)}.
+
+\bibitem{hui2024nonprogressive}
+Hui, B., Wang, D., Chekol, M.~W., Rudinac, S. {\&} Zwetsloot, I. (2024)
+  Non-Progressive Influence Maximization in Dynamic Social Networks. arXiv
+  preprint arXiv:2412.07402.
+
+\bibitem{kempe2003maximizing}
+Kempe, D., Kleinberg, J. {\&} Tardos, {\'E}. (2003)  Maximizing the Spread of
+  Influence through a Social Network. In {\em Proceedings of the Ninth ACM
+  SIGKDD International Conference on Knowledge Discovery and Data Mining
+  (KDD)}.
+
+\bibitem{killian2021beyond}
+Killian, J.~A., Perrault, A. {\&} Tambe, M. (2021)  Beyond ``To Act or Not to
+  Act'': Fast Lagrangian Approaches to General Multi-Action Restless Bandits.
+  In {\em Proceedings of the 20th International Conference on Autonomous Agents
+  and MultiAgent Systems (AAMAS)}.
+
+\bibitem{leskovec2007graph}
+Leskovec, J., Kleinberg, J. {\&} Faloutsos, C. (2007a)  Graph Evolution:
+  Densification and Shrinking Diameters. {\em ACM Transactions on Knowledge
+  Discovery from Data}, \textbf{1}(1), 2.
+
+\bibitem{leskovec2007cost}
+Leskovec, J., Krause, A., Guestrin, C., Faloutsos, C., VanBriesen, J. {\&}
+  Glance, N. (2007b)  Cost-Effective Outbreak Detection in Networks. In {\em
+  Proceedings of the 13th ACM SIGKDD International Conference on Knowledge
+  Discovery and Data Mining (KDD)}.
+
+\bibitem{snap_cagrqc}
+Leskovec, J. {\&} Krevl, A. (2014a)  {[dataset]} {SNAP} Datasets: ca-GrQc.
+  Stanford Large Network Dataset Collection,
+  \url{https://snap.stanford.edu/data/ca-GrQc.html}.
+
+\bibitem{snap_egofacebook}
+Leskovec, J. {\&} Krevl, A. (2014b)  {[dataset]} {SNAP} Datasets: ego-Facebook.
+  Stanford Large Network Dataset Collection,
+  \url{https://snap.stanford.edu/data/ego-Facebook.html}.
+
+\bibitem{snap_emaileucore}
+Leskovec, J. {\&} Krevl, A. (2014c)  {[dataset]} {SNAP} Datasets:
+  email-Eu-core. Stanford Large Network Dataset Collection,
+  \url{https://snap.stanford.edu/data/email-Eu-core.html}.
+
+\bibitem{li2022efficient}
+Li, D. {\&} Varakantham, P. (2022)  Efficient Resource Allocation with Fairness
+  Constraints in Restless Multi-Armed Bandits. arXiv preprint arXiv:2206.03883.
+
+\bibitem{li2014influence}
+Li, Y., Chen, W., Wang, Y. {\&} Zhang, Z.-L. (2014)  Influence Diffusion
+  Dynamics and Influence Maximization in Social Networks with Friend and Foe
+  Relationships. {\em PLOS ONE}.
+
+\bibitem{lin2011class}
+Lin, H. {\&} Bilmes, J. (2011)  A Class of Submodular Functions for Document
+  Summarization. In {\em Proceedings of the 49th Annual Meeting of the
+  Association for Computational Linguistics: Human Language Technologies
+  (ACL-HLT)}.
+
+\bibitem{lou2014modeling}
+Lou, Y., Bhagat, S., Lakshmanan, L. V.~S. {\&} Vaswani, S. (2014)  Modeling
+  Non-Progressive Phenomena for Influence Propagation. arXiv preprint
+  arXiv:1408.6466.
+
+\bibitem{lu2015competition}
+Lu, Z., Chen, W. {\&} Lakshmanan, L. V.~S. (2015)  From Competition to
+  Complementarity: Comparative Influence Diffusion and Maximization. In {\em
+  Proceedings of the VLDB Endowment}, volume~9.
+
+\bibitem{mate2020collapsing}
+Mate, A., Killian, J.~A., Xu, H., Perrault, A. {\&} Tambe, M. (2020)
+  Collapsing Bandits and Their Application to Public Health Interventions. In
+  {\em Advances in Neural Information Processing Systems 33 (NeurIPS)}.
+
+\bibitem{mcauley2012learning}
+McAuley, J. {\&} Leskovec, J. (2012)  Learning to Discover Social Circles in
+  Ego Networks. In {\em Advances in Neural Information Processing Systems
+  (NIPS)}, volume~25.
+
+\bibitem{nemhauser1978analysis}
+Nemhauser, G.~L., Wolsey, L.~A. {\&} Fisher, M.~L. (1978)  An Analysis of
+  Approximations for Maximizing Submodular Set Functions---I. {\em Mathematical
+  Programming}, \textbf{14}(1).
+
+\bibitem{ou2022networked}
+Ou, H.-C., Siebenbrunner, C., Killian, J., Brooks, M., Kempe, D., Vorobeychik,
+  Y. {\&} Tambe, M. (2022)  Networked Restless Multi-Armed Bandits for Mobile
+  Interventions. In {\em Proceedings of the 21st International Conference on
+  Autonomous Agents and MultiAgent Systems (AAMAS)}.
+
+\bibitem{rahmattalabi2021fair}
+Rahmattalabi, A., Vayanos, P., Fulginiti, A., Rice, E., Wilder, B., Yadav, A.
+  {\&} Tambe, M. (2021)  Fair Influence Maximization: A Welfare Optimization
+  Approach. In {\em Proceedings of the 35th AAAI Conference on Artificial
+  Intelligence (AAAI)}.
+
+\bibitem{rui2023scalable}
+Rui, X.  et~al. (2023)  Scalable Fair Influence Maximization. arXiv preprint
+  arXiv:2306.06820.
+
+\bibitem{staib2019distributionally}
+Staib, M., Wilder, B. {\&} Jegelka, S. (2019)  Distributionally Robust
+  Submodular Maximization. In {\em Proceedings of the 22nd International
+  Conference on Artificial Intelligence and Statistics (AISTATS)}.
+
+\bibitem{tang2015influence}
+Tang, Y., Shi, Y. {\&} Xiao, X. (2015)  Influence Maximization in Near-Linear
+  Time: A Martingale Approach. In {\em Proceedings of the 2015 ACM SIGMOD
+  International Conference on Management of Data (SIGMOD)}, pages 1539--1554.
+
+\bibitem{taninmis2019influence}
+Tan{\i}nm{\i}s, K., Aras, N. {\&} Alt{\i}nel, I.~K. (2019)  Influence
+  Maximization with Deactivation in Social Networks. {\em European Journal of
+  Operational Research}, \textbf{278}.
+
+\bibitem{tsang2019group}
+Tsang, A., Wilder, B., Rice, E., Tambe, M. {\&} Zick, Y. (2019)  Group-Fairness
+  in Influence Maximization. In {\em Proceedings of the 28th International
+  Joint Conference on Artificial Intelligence (IJCAI)}.
+
+\bibitem{tukan2024practical}
+Tukan, M., Mualem, L. {\&} Feldman, M. (2024)  Practical 0.385-Approximation
+  for Submodular Maximization Subject to a Cardinality Constraint. arXiv
+  preprint arXiv:2405.13994.
+
+\bibitem{vanmieghem2009virus}
+Van~Mieghem, P., Omic, J. {\&} Kooij, R.~E. (2009)  Virus Spread in Networks.
+  {\em IEEE/ACM Transactions on Networking}, \textbf{17}(1), 1--14.
+
+\bibitem{vaswani2015influence}
+Vaswani, S., Lakshmanan, L. V.~S. {\&} Schmidt, M. (2015)  Influence
+  Maximization with Bandits. arXiv preprint arXiv:1503.00024.
+
+\bibitem{vondrak2013symmetry}
+Vondr{\'a}k, J. (2013)  Symmetry and Approximability of Submodular Maximization
+  Problems. {\em SIAM Journal on Computing}, \textbf{42}(1).
+
+\bibitem{wen2017online}
+Wen, Z., Kveton, B., Valko, M. {\&} Vaswani, S. (2017)  Online Influence
+  Maximization Under Independent Cascade Model with Semi-Bandit Feedback. In
+  {\em Advances in Neural Information Processing Systems 30 (NeurIPS)}.
+
+\bibitem{yin2017local}
+Yin, H., Benson, A.~R., Leskovec, J. {\&} Gleich, D.~F. (2017)  Local
+  Higher-Order Graph Clustering. In {\em Proceedings of the 23rd ACM SIGKDD
+  International Conference on Knowledge Discovery and Data Mining}, pages
+  555--564.
+
+\bibitem{zahoor2024influence}
+Zahoor, A., Gillani, S. {\&} Bashir, A.~K. (2024)  Influence Maximization in
+  Temporal Networks with Persistent and Reactive Behaviors. arXiv preprint
+  arXiv:2412.20936.
+
+\end{thebibliography}

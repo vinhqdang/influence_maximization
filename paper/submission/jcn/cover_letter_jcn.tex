@@ -1,0 +1,71 @@
+\documentclass[11pt]{letter}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+
+\signature{Quang-Vinh Dang}
+\address{Quang-Vinh Dang \\ British University Vietnam \\ Hung Yen, Vietnam \\
+vinh.dq4@buv.edu.vn \\ ORCID 0000-0002-3877-8024}
+
+\begin{document}
+
+\begin{letter}{Editor-in-Chief\\Journal of Complex Networks}
+
+\opening{Dear Editor,}
+
+I am pleased to submit the manuscript ``Fair, Non-Progressive Influence
+Control Under Backfire and Parameter Uncertainty'' for consideration as a
+research article in the Journal of Complex Networks.
+
+The paper studies how to sustain the spread of a behavior or message on a
+network when the assumptions behind classical influence maximization fail
+together. Active nodes can recover or be turned back by their active
+neighbors (backfire), edge probabilities are uncertain, and a
+disadvantaged group of nodes must not be neglected. The main results are:
+
+\begin{itemize}
+\item a layered-graph reduction showing that spontaneous recovery alone
+  keeps cumulative spread monotone submodular on any graph, while
+  neighbor-driven backfire breaks this structure;
+\item a sandwich approximation with a $\rho(1-1/e)$ guarantee for every
+  backfire intensity, with a per-instance certificate, and a proof that
+  $(1-1/e)$-hardness survives backfire;
+\item a closed-form Lagrangian index for the per-node control problem,
+  which makes each round of repeated intervention $O(Km+n\log n)$, and a
+  controller that combines it with a mean-field belief over the diffusion
+  state, Bayesian parameter tracking and group-welfare weights.
+\end{itemize}
+
+I believe the work fits the journal because its subject is a dynamical
+process on networks and how its structure depends on the network and on
+the diffusion mechanism. The evaluation covers stochastic block models, a
+scale-free (Barab\'asi--Albert) graph and five real networks (ego-Facebook
+subgraphs, email-Eu-core and ca-GrQc), with group labels taken from
+community or department structure.
+
+The paper states its limits plainly. Indexability of the per-node problem
+is verified numerically on 20{,}000 instances but not proven, and a
+stronger backfire-dependent hardness bound is given only conditionally.
+The controller is fast and needs no knowledge of the true parameters, but
+a repeated-greedy planner that knows them is ahead on most graphs, at 5 to
+61 times the compute on the eight main graphs, and by 6 to 17\% on the
+two largest networks, where it costs 41 to 345 times as much.
+
+An earlier version of this work was reviewed by IEEE Transactions on
+Knowledge and Data Engineering and was not accepted. The manuscript was
+then substantially revised: the mean-field update and the fairness weights
+were corrected, an incorrect proof sketch was withdrawn, and the
+evaluation was extended with budget-matched baselines, a stronger planner
+and two larger real networks. A change log is available on request.
+
+This manuscript is original, has not been published, and is not under
+consideration elsewhere. There are no related manuscripts, preprints or
+published papers by the author with overlapping content. I have no
+competing interests to declare, and the work received no specific
+funding. Code and data to reproduce every result are publicly available at
+\url{https://github.com/vinhqdang/influence_maximization}.
+
+\closing{Sincerely,}
+
+\end{letter}
+\end{document}
