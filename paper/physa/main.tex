@@ -73,127 +73,128 @@ Non-progressive spreading \sep backfire \sep mean-field theory \sep network stru
 \section{Introduction}
 \label{sec:intro}
 
-Many spreading processes on social networks are not progressive.
-Adopters of a behaviour drop it, informed people forget, and a campaign
-must keep reinforcing its message to hold a population. A second effect
-is less often modelled: contact with an active neighbour can push an
-active node out of the active state. Persuasion attempts can backfire,
-exposure to an over-zealous adopter can cause reactance, and in the
+Public-health programmes, product launches and information campaigns
+share a common problem: they must keep a behaviour or an opinion alive
+in a population over a long period with limited resources. People who
+adopt a behaviour drop it again, so the organiser has to keep
+reinforcing it, and each round there is only a limited budget of
+contacts, reminders or incentives to spend. Two questions follow. How
+much activity can a social network sustain on its own, given how people
+influence one another? And to whom should the limited budget go in each
+round? Both answers depend on the structure of the network through which
+people influence each other.
+
+Most work on these questions rests on three assumptions. The first is
+that adoption is permanent: in the independent-cascade and
+linear-threshold models that underlie influence
+maximization~\cite{kempe2003maximizing,chen2009efficient,tang2015influence},
+an activated node stays active, and the goal is a one-off choice of seed
+nodes. The second, shared by the non-progressive models that relax the
+first assumption~\cite{fazli2011nonprogressive,lou2014modeling,hui2024nonprogressive},
+by SIS-type epidemic models~\cite{pastorsatorras2001epidemic,pastorsatorras2015epidemic}
+and by models of complex
+contagion~\cite{centola2007complex,centola2010spread}, is that
+influence only helps: every additional active contact makes a person
+more likely to adopt or to stay active. The third is that, to first
+order, the network matters through its degree distribution. Degree-based
+mean-field theory predicts the epidemic threshold from
+$\langle k^2\rangle/\langle k\rangle$~\cite{pastorsatorras2015epidemic},
+and controllers that score each node separately, through a per-node
+index or a one-off seed set, treat the effect of acting on one node as
+independent of what happens to its neighbours.
+
+Each assumption fails in a way that matters for the two questions. People
+drop behaviours, so a model with permanent adoption overstates what a
+campaign retains. Influence does not only help: persuasion can backfire,
+exposure to an over-zealous adopter can provoke reactance, and in the
 influence-maximization literature negative opinions are known to emerge
-and propagate~\cite{chen2011influence,li2014influence}. The two effects
-pull in opposite directions. An active neighbour is a source of
-re-activation and, at the same time, a source of deactivation. Which
-effect wins, and how the answer depends on the network, determines both
-how much activity a network sustains and where an intervention should be
-spent.
+and propagate~\cite{chen2011influence,li2014influence}. An active
+contact is then both a source of re-activation and a source of
+deactivation, and whether contact helps depends on how many active
+contacts a person has. Once contact can hurt, which people are active
+together matters, not only how many contacts each has. In a clustered
+network the active contacts of a person tend to be in contact with each
+other, so a degree-based theory can misjudge how much activity survives.
+For the same reason, the value of acting on one person depends on what
+that action does to the people around them, which a controller that
+scores nodes one at a time ignores. How large these errors are on real
+network structures, and whether they change where a budget should go,
+has not been measured.
 
-This paper studies a discrete-time model with exactly these ingredients.
-In each round, every active in-neighbour $u$ of a node $v$ makes a
-positive trial with probability $p_{uv}$ and a backfire trial with
-probability $\beta p_{uv}$; an active node also recovers on its own with
-probability $q_v$. An active node switches off if it recovers or is
-backfired and no positive trial succeeds; any successful positive trial
-activates or rescues the node. In the language of binary-state dynamics
-on networks~\cite{gleeson2011high,gleeson2013binary} the model has an
-activation response that increases with the number $m$ of active
-in-neighbours and a deactivation response $f(m)$ set by the competition
-between backfire and rescue. The general framework allows any response
-function; our first contribution is to work out what this particular
-response looks like and what it implies for network structure.
+This paper addresses the three gaps with one model and two kinds of
+analysis. In the model, each active contact of a person can persuade
+them (with probability $p$) or turn them off (backfire, with probability
+$\beta p$), an active person also lapses on their own (probability $q$),
+and a successful persuasion overrides both lapse and backfire. The model
+is non-progressive, so adoption is not permanent, and influence can hurt.
+Our results are as follows.
 
-\textbf{Local response.} We show that $f(m)$ is non-monotone
-(Proposition~\ref{prop:local}). If the recovery rate is below a threshold
-close to $\beta/(1+\beta)$, $f$ rises from its isolated value $q$ to a
-single peak and falls back below $q$ only beyond a crossing point $m_c$.
-Small active neighbourhoods are harmful and only large ones protect. For
-$p=0.1$, $q=0.05$, $\beta=0.3$ the peak is $0.111$ at $m\approx6.6$, more
-than twice the isolated rate, and $m_c\approx22$. Under the
-weighted-cascade weights $p_{uv}=1/d_v$ common in influence
-maximization~\cite{kempe2003maximizing,chen2009efficient}, a fully active neighbourhood is
-still harmful in the large-degree limit whenever
-$e^{-1}[1-(1-q)e^{-\beta}]>q$ (Corollary~\ref{cor:wc}).
+\textbf{Influence is not monotone.} The probability that an active node
+switches off in one round, as a function of its number $m$ of active
+neighbours, rises from $q$ to a single peak and falls back below $q$
+only beyond a crossing point $m_c$, whenever $q$ is below a threshold
+close to $\beta/(1+\beta)$ (Proposition~\ref{prop:local}). A few active
+contacts are harmful and only many protect. For $p=0.1$, $q=0.05$,
+$\beta=0.3$ the peak is $0.111$ at $m\approx6.6$, more than twice the
+isolated rate, and $m_c\approx22$; under the weighted-cascade weights
+$p_{uv}=1/d_v$ common in influence maximization even a fully active
+large neighbourhood can be harmful (Corollary~\ref{cor:wc}). In the
+language of binary-state dynamics~\cite{gleeson2011high,gleeson2013binary}
+this is a particular non-monotone deactivation response; we work out
+its form and what it implies for network structure.
 
-\textbf{Mean-field theory and its limits.} In the annealed degree-based
-mean field the invasion threshold is $p\langle k^2\rangle/\langle k\rangle
->q$ and does not involve $\beta$ (Proposition~\ref{prop:threshold}):
-backfire needs two active nodes in contact, so it is second order at
-invasion. Backfire does slow the growth of activity above the
-threshold, by a factor of about $1+\beta$ on random regular graphs
-(Eq.~(\ref{eq:amplitude})). Simulation shows where this picture fails.
-On Erd\H{o}s--R\'enyi graphs with up to $10^5$ nodes the onset of
-activity lies above the mean-field threshold, and the shift grows with
-$\beta$ and does not shrink with $n$. Every activation creates a pair of
-active neighbours, so in the real dynamics backfire can act already at
-invasion; a simple pair argument reproduces the direction of the shift
-but not its size.
+\textbf{Degree-based theory misses where backfire acts.} In the annealed
+mean field the invasion threshold $p\langle k^2\rangle/\langle k\rangle>q$
+does not involve $\beta$, and backfire only lowers the active level and
+divides its initial growth by about $1+\beta$
+(Proposition~\ref{prop:threshold}, Eq.~(\ref{eq:amplitude})). In
+simulations on random graphs with up to $10^5$ nodes, however, the onset
+of activity lies above the mean-field threshold, further above as
+$\beta$ grows, and the shift does not shrink with system size. On 15
+graph families with mean degree about 6, plus two random clique graphs
+that have clustering without lattice geometry, the quenched mean field
+predicts the stationary level well far above threshold but
+overestimates it nearer the threshold. Comparing graphs at the same
+multiple of their threshold, on three instances each, clustering raises
+the relative loss caused by backfire at $\beta=0.9$ from $0.47$ to
+$0.49$ at $C=0.40$ and $0.59$ at $C=0.58$ on degree-homogeneous graphs,
+and from $0.50$ to $0.54$ on clustered scale-free (Holme--Kim) graphs,
+while the mean field predicts no change. Degree heterogeneity does not
+protect. The effect is large at three times the threshold, about $0.01$
+at six times, and absent under weighted cascade.
 
-\textbf{Network structure.} We test the annealed and the quenched
-(individual-based) mean field against simulation on 15 graph families
-with $n=1{,}000$ nodes and mean degree about 6, covering random regular,
-Erd\H{o}s--R\'enyi, scale-free configuration models, Watts--Strogatz
-small worlds, clustered scale-free (Holme--Kim) graphs and stochastic
-block models, plus two random clique graphs that have clustering
-without lattice geometry. At $p=0.1$ ($p\approx6p_c$ on the
-homogeneous graphs) the stationary level varies across families by at
-most $0.07$ and the quenched mean field is accurate; at $p=0.05$
-($p\approx3p_c$ on the homogeneous graphs) it overestimates activity on
-every family. Because the families sit at different distances from the
-threshold at a fixed $p$, we compare the backfire loss at matched
-$p/p_c$, on three instances of each graph. At $p=3p_c$ and $\beta=0.9$
-clustering raises the relative loss from $0.47$ to $0.49$ at $C=0.40$
-and $0.59$ at $C=0.58$ on homogeneous graphs, with lattice and
-random-clique constructions on a common curve up to $C=0.40$, and from
-$0.50$ to $0.54$ on Holme--Kim graphs; the mean field underestimates the
-loss and predicts no change with clustering. At $p=6p_c$ the rise is
-$0.01$ or less beyond what the mean field attributes to other
-differences between the graphs, and under weighted cascade, far above
-threshold, there is none.
-
-\textbf{Sequential control.} The second part of the paper asks how to
-spend a per-round intervention budget to keep the process active when the
-parameters are unknown and a disadvantaged group must not be neglected.
-We first record what carries over from influence-maximization theory.
-With recovery but no backfire, the expected cumulative spread is monotone
-submodular, by the time-layered construction of Kempe, Kleinberg and
-Tardos~\cite{kempe2003maximizing}; with backfire it is not, but a
-sandwich bound in the sense of Lu et al.~\cite{lu2015competition} still
-applies, and $(1-1/e)$-hardness carries over trivially. These are instantiations of
-known frameworks, and we state them briefly. The controller we study,
-MF-BWI-Fair, tracks the parameters with a Bayesian posterior, computes a
-closed-form Lagrangian index for each node's two-state control problem,
-and weights rewards by the marginal group welfare of Rahmattalabi et
-al.~\cite{rahmattalabi2021fair}.
-
-\textbf{Where structure enters control.} A per-node index treats nodes as
-independent and so ignores what activating one node does to its
-neighbours. We compare the policy with a repeated-greedy planner that
-knows the true parameters and simulates two rounds ahead. Across 19
-graphs the index policy is within a few per cent of the planner on most
-graphs, but falls $17\%$ behind on a Watts--Strogatz graph with
-clustering $0.58$ and on the ca-GrQc co-authorship network (clustering
-$0.56$), and $7.8\%$ behind on a Watts--Strogatz graph with clustering
-$0.31$. The three ego-Facebook graphs are as clustered but $2.8$--$4.4$
-times denser, and there the gap is $1$--$4\%$. These gaps are the same
-with and without backfire: on the controlled families they barely
-change between $\beta=0$ and $\beta=0.5$, so this part of the paper
-concerns index control of the rescue--recovery dynamics on clustered
-graphs rather than backfire itself. We add to each node's reward the
-expected one-round change its activity causes in its out-neighbours'
-activation probabilities. This spillover correction improves the
-policy relative to the planner in 34 of the 36 sweeps we ran, removes
-most of the gap on the moderately clustered graphs, and halves it on the
-two most clustered ones, at a runtime cost of at most about $50\%$. A
-control experiment shows that the gain comes mainly from counting
-downstream influence at all, not from accounting for the sign of
-backfire. These associations between structure and control rest on 19
-graphs.
+\textbf{Controllers that score nodes independently lose on clustered
+graphs.} For sequential control with a per-round budget, unknown
+parameters and a group-fairness objective, we study MF-BWI-Fair, which
+tracks the parameters with a Bayesian posterior, computes a closed-form
+Lagrangian index for each node, and weights rewards by the marginal
+group welfare of Rahmattalabi et al.~\cite{rahmattalabi2021fair}. Across
+19 graphs it is within a few per cent of a repeated-greedy planner with
+the true parameters on most graphs, but falls $17\%$ behind on a
+Watts--Strogatz graph with clustering $0.58$ and on the ca-GrQc
+co-authorship network, and $7.8\%$ behind on a Watts--Strogatz graph
+with clustering $0.31$; on ego-Facebook graphs that are as clustered but
+$2.8$--$4.4$ times denser the gap is $1$--$4\%$. These gaps are the same
+with and without backfire, so this failure comes from the
+rescue--recovery dynamics on sparse clustered graphs rather than from
+backfire itself. Adding to each node's reward the expected one-round
+change it causes in its neighbours' activation probabilities improves
+the policy relative to the planner in 34 of 36 sweeps, removes most of
+the gap on moderately clustered graphs and halves it on the two most
+clustered ones, at a runtime cost of at most about $50\%$. We also record
+what carries over from influence-maximization theory: without backfire
+the cumulative spread is monotone submodular by the time-layered
+construction of Kempe et al.~\cite{kempe2003maximizing}; with backfire it
+is not, but a sandwich bound~\cite{lu2015competition} and
+$(1-1/e)$-hardness still apply.
 
 \textbf{Scope.} The non-monotone response is a special case of a
 general framework~\cite{gleeson2013binary}, and the optimization
 results are instantiations of known techniques. The threshold shift and
-the clustering effect are measured, not predicted, and the fairness
-mechanism is a reweighting rather than a guarantee. Limits of the
-controller are listed in Section~\ref{sec:limitations}.
+the clustering effect are measured, not predicted; the associations
+between structure and control rest on 19 graphs; and the fairness
+mechanism is a reweighting rather than a guarantee. Limits are listed in
+Section~\ref{sec:limitations}.
 
 The paper is organised as follows. Section~\ref{sec:related} reviews
 related work. Section~\ref{sec:theory} defines the model and gives the
@@ -201,6 +202,7 @@ local-response, mean-field and optimization results.
 Section~\ref{sec:algorithm} describes the controller and the spillover
 correction. Section~\ref{sec:results} reports the experiments, and
 Section~\ref{sec:limitations} discusses limits and concludes.
+
 
 \section{Related Work}
 \label{sec:related}

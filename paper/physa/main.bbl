@@ -5,6 +5,60 @@
 \expandafter\ifx\csname href\endcsname\relax
   \def\href#1#2{#2} \def\path#1{#1}\fi
 
+\bibitem{kempe2003maximizing}
+D.~Kempe, J.~Kleinberg, {\'E}.~Tardos, Maximizing the spread of influence
+  through a social network, in: Proceedings of the Ninth ACM SIGKDD
+  International Conference on Knowledge Discovery and Data Mining (KDD), 2003.
+
+\bibitem{chen2009efficient}
+W.~Chen, Y.~Wang, S.~Yang, Efficient influence maximization in social networks,
+  in: Proceedings of the 15th ACM SIGKDD International Conference on Knowledge
+  Discovery and Data Mining (KDD), 2009.
+
+\bibitem{tang2015influence}
+Y.~Tang, Y.~Shi, X.~Xiao, Influence maximization in near-linear time: A
+  martingale approach, in: Proceedings of the 2015 ACM SIGMOD International
+  Conference on Management of Data (SIGMOD), 2015, pp. 1539--1554.
+
+\bibitem{fazli2011nonprogressive}
+M.~Fazli, M.~Ghodsi, J.~Habibi, P.~Jalaly~Khalilabadi, V.~Mirrokni,
+  S.~Sadeghian~Sadeghabad, On the non-progressive spread of influence through
+  social networks, arXiv preprint arXiv:1106.3826 (2011).
+
+\bibitem{lou2014modeling}
+Y.~Lou, S.~Bhagat, L.~V.~S. Lakshmanan, S.~Vaswani, Modeling non-progressive
+  phenomena for influence propagation, arXiv preprint arXiv:1408.6466 (2014).
+\newblock \href {http://arxiv.org/abs/1408.6466} {\path{arXiv:1408.6466}}.
+
+\bibitem{hui2024nonprogressive}
+B.~Hui, D.~Wang, M.~W. Chekol, S.~Rudinac, I.~Zwetsloot, Non-progressive
+  influence maximization in dynamic social networks, arXiv preprint
+  arXiv:2412.07402 (2024).
+\newblock \href {http://arxiv.org/abs/2412.07402} {\path{arXiv:2412.07402}}.
+
+\bibitem{pastorsatorras2001epidemic}
+R.~Pastor-Satorras, A.~Vespignani, Epidemic spreading in scale-free networks,
+  Physical Review Letters 86 (2001) 3200--3203.
+\newblock \href {https://doi.org/10.1103/PhysRevLett.86.3200}
+  {\path{doi:10.1103/PhysRevLett.86.3200}}.
+
+\bibitem{pastorsatorras2015epidemic}
+R.~Pastor-Satorras, C.~Castellano, P.~Van~Mieghem, A.~Vespignani, Epidemic
+  processes in complex networks, Reviews of Modern Physics 87 (2015) 925--979.
+\newblock \href {https://doi.org/10.1103/RevModPhys.87.925}
+  {\path{doi:10.1103/RevModPhys.87.925}}.
+
+\bibitem{centola2007complex}
+D.~Centola, M.~Macy, Complex contagions and the weakness of long ties, American
+  Journal of Sociology 113~(3) (2007) 702--734.
+\newblock \href {https://doi.org/10.1086/521848} {\path{doi:10.1086/521848}}.
+
+\bibitem{centola2010spread}
+D.~Centola, The spread of behavior in an online social network experiment,
+  Science 329 (2010) 1194--1197.
+\newblock \href {https://doi.org/10.1126/science.1185231}
+  {\path{doi:10.1126/science.1185231}}.
+
 \bibitem{chen2011influence}
 W.~Chen, A.~Collins, R.~Cummings, T.~Ke, Z.~Liu, D.~Rincon, X.~Sun, Y.~Wang,
   W.~Wei, Y.~Yuan, Influence maximization in social networks when negative
@@ -30,21 +84,6 @@ J.~P. Gleeson, Binary-state dynamics on complex networks: Pair approximation
 \newblock \href {https://doi.org/10.1103/PhysRevX.3.021004}
   {\path{doi:10.1103/PhysRevX.3.021004}}.
 
-\bibitem{kempe2003maximizing}
-D.~Kempe, J.~Kleinberg, {\'E}.~Tardos, Maximizing the spread of influence
-  through a social network, in: Proceedings of the Ninth ACM SIGKDD
-  International Conference on Knowledge Discovery and Data Mining (KDD), 2003.
-
-\bibitem{chen2009efficient}
-W.~Chen, Y.~Wang, S.~Yang, Efficient influence maximization in social networks,
-  in: Proceedings of the 15th ACM SIGKDD International Conference on Knowledge
-  Discovery and Data Mining (KDD), 2009.
-
-\bibitem{lu2015competition}
-Z.~Lu, W.~Chen, L.~V.~S. Lakshmanan, From competition to complementarity:
-  Comparative influence diffusion and maximization, in: Proceedings of the VLDB
-  Endowment, Vol.~9, 2015.
-
 \bibitem{rahmattalabi2021fair}
 A.~Rahmattalabi, P.~Vayanos, A.~Fulginiti, E.~Rice, B.~Wilder, A.~Yadav,
   M.~Tambe, Fair influence maximization: A welfare optimization approach, in:
@@ -52,17 +91,10 @@ A.~Rahmattalabi, P.~Vayanos, A.~Fulginiti, E.~Rice, B.~Wilder, A.~Yadav,
   2021.
 \newblock \href {http://arxiv.org/abs/2006.07906} {\path{arXiv:2006.07906}}.
 
-\bibitem{pastorsatorras2015epidemic}
-R.~Pastor-Satorras, C.~Castellano, P.~Van~Mieghem, A.~Vespignani, Epidemic
-  processes in complex networks, Reviews of Modern Physics 87 (2015) 925--979.
-\newblock \href {https://doi.org/10.1103/RevModPhys.87.925}
-  {\path{doi:10.1103/RevModPhys.87.925}}.
-
-\bibitem{pastorsatorras2001epidemic}
-R.~Pastor-Satorras, A.~Vespignani, Epidemic spreading in scale-free networks,
-  Physical Review Letters 86 (2001) 3200--3203.
-\newblock \href {https://doi.org/10.1103/PhysRevLett.86.3200}
-  {\path{doi:10.1103/PhysRevLett.86.3200}}.
+\bibitem{lu2015competition}
+Z.~Lu, W.~Chen, L.~V.~S. Lakshmanan, From competition to complementarity:
+  Comparative influence diffusion and maximization, in: Proceedings of the VLDB
+  Endowment, Vol.~9, 2015.
 
 \bibitem{vanmieghem2009virus}
 P.~Van~Mieghem, J.~Omic, R.~E. Kooij, Virus spread in networks, IEEE/ACM
@@ -122,17 +154,6 @@ A.~L. Hill, D.~G. Rand, M.~A. Nowak, N.~A. Christakis, Infectious disease
 \newblock \href {https://doi.org/10.1371/journal.pcbi.1000968}
   {\path{doi:10.1371/journal.pcbi.1000968}}.
 
-\bibitem{centola2007complex}
-D.~Centola, M.~Macy, Complex contagions and the weakness of long ties, American
-  Journal of Sociology 113~(3) (2007) 702--734.
-\newblock \href {https://doi.org/10.1086/521848} {\path{doi:10.1086/521848}}.
-
-\bibitem{centola2010spread}
-D.~Centola, The spread of behavior in an online social network experiment,
-  Science 329 (2010) 1194--1197.
-\newblock \href {https://doi.org/10.1126/science.1185231}
-  {\path{doi:10.1126/science.1185231}}.
-
 \bibitem{guilbeault2021topological}
 D.~Guilbeault, D.~Centola, Topological measures for identifying and predicting
   the spread of complex contagions, Nature Communications 12 (2021) 4430.
@@ -165,11 +186,6 @@ J.~Leskovec, A.~Krause, C.~Guestrin, C.~Faloutsos, J.~VanBriesen, N.~Glance,
   ACM SIGKDD International Conference on Knowledge Discovery and Data Mining
   (KDD), 2007.
 
-\bibitem{tang2015influence}
-Y.~Tang, Y.~Shi, X.~Xiao, Influence maximization in near-linear time: A
-  martingale approach, in: Proceedings of the 2015 ACM SIGMOD International
-  Conference on Management of Data (SIGMOD), 2015, pp. 1539--1554.
-
 \bibitem{borgs2014maximizing}
 C.~Borgs, M.~Brautbar, J.~Chayes, B.~Lucier, Maximizing social influence in
   nearly optimal time, in: Proceedings of the 2014 Annual ACM-SIAM Symposium on
@@ -180,27 +196,11 @@ H.-L. Chan, Y.~Ning, Influence maximization under the non-progressive linear
   threshold model, arXiv preprint arXiv:1504.00427 (2015).
 \newblock \href {http://arxiv.org/abs/1504.00427} {\path{arXiv:1504.00427}}.
 
-\bibitem{fazli2011nonprogressive}
-M.~Fazli, M.~Ghodsi, J.~Habibi, P.~Jalaly~Khalilabadi, V.~Mirrokni,
-  S.~Sadeghian~Sadeghabad, On the non-progressive spread of influence through
-  social networks, arXiv preprint arXiv:1106.3826 (2011).
-
 \bibitem{golnari2014revisiting}
 G.~Golnari, T.~Asiaee, A.~Banerjee, Z.-L. Zhang, Revisiting non-progressive
   influence models: Scalable influence maximization, in: Proceedings of the
   31st Conference on Uncertainty in Artificial Intelligence (UAI), 2015.
 \newblock \href {http://arxiv.org/abs/1412.5718} {\path{arXiv:1412.5718}}.
-
-\bibitem{lou2014modeling}
-Y.~Lou, S.~Bhagat, L.~V.~S. Lakshmanan, S.~Vaswani, Modeling non-progressive
-  phenomena for influence propagation, arXiv preprint arXiv:1408.6466 (2014).
-\newblock \href {http://arxiv.org/abs/1408.6466} {\path{arXiv:1408.6466}}.
-
-\bibitem{hui2024nonprogressive}
-B.~Hui, D.~Wang, M.~W. Chekol, S.~Rudinac, I.~Zwetsloot, Non-progressive
-  influence maximization in dynamic social networks, arXiv preprint
-  arXiv:2412.07402 (2024).
-\newblock \href {http://arxiv.org/abs/2412.07402} {\path{arXiv:2412.07402}}.
 
 \bibitem{he2016robust}
 X.~He, D.~Kempe, Robust influence maximization, in: Proceedings of the 22nd ACM
