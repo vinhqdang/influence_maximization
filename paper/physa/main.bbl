@@ -10,10 +10,26 @@ D.~Kempe, J.~Kleinberg, {\'E}.~Tardos, Maximizing the spread of influence
   through a social network, in: Proceedings of the Ninth ACM SIGKDD
   International Conference on Knowledge Discovery and Data Mining (KDD), 2003.
 
+\bibitem{nemhauser1978analysis}
+G.~L. Nemhauser, L.~A. Wolsey, M.~L. Fisher, An analysis of approximations for
+  maximizing submodular set functions---i, Mathematical Programming 14~(1)
+  (1978).
+
+\bibitem{leskovec2007cost}
+J.~Leskovec, A.~Krause, C.~Guestrin, C.~Faloutsos, J.~VanBriesen, N.~Glance,
+  Cost-effective outbreak detection in networks, in: Proceedings of the 13th
+  ACM SIGKDD International Conference on Knowledge Discovery and Data Mining
+  (KDD), 2007.
+
 \bibitem{chen2009efficient}
 W.~Chen, Y.~Wang, S.~Yang, Efficient influence maximization in social networks,
   in: Proceedings of the 15th ACM SIGKDD International Conference on Knowledge
   Discovery and Data Mining (KDD), 2009.
+
+\bibitem{borgs2014maximizing}
+C.~Borgs, M.~Brautbar, J.~Chayes, B.~Lucier, Maximizing social influence in
+  nearly optimal time, in: Proceedings of the 2014 Annual ACM-SIAM Symposium on
+  Discrete Algorithms (SODA), 2014.
 
 \bibitem{tang2015influence}
 Y.~Tang, Y.~Shi, X.~Xiao, Influence maximization in near-linear time: A
@@ -171,25 +187,9 @@ X.~He, G.~Song, W.~Chen, Q.~Jiang, Influence blocking maximization in social
   2012 SIAM International Conference on Data Mining (SDM), 2012.
 \newblock \href {http://arxiv.org/abs/1110.4723} {\path{arXiv:1110.4723}}.
 
-\bibitem{nemhauser1978analysis}
-G.~L. Nemhauser, L.~A. Wolsey, M.~L. Fisher, An analysis of approximations for
-  maximizing submodular set functions---i, Mathematical Programming 14~(1)
-  (1978).
-
 \bibitem{feige1998threshold}
 U.~Feige, A threshold of ln n for approximating set cover, Journal of the ACM
   45~(4) (1998).
-
-\bibitem{leskovec2007cost}
-J.~Leskovec, A.~Krause, C.~Guestrin, C.~Faloutsos, J.~VanBriesen, N.~Glance,
-  Cost-effective outbreak detection in networks, in: Proceedings of the 13th
-  ACM SIGKDD International Conference on Knowledge Discovery and Data Mining
-  (KDD), 2007.
-
-\bibitem{borgs2014maximizing}
-C.~Borgs, M.~Brautbar, J.~Chayes, B.~Lucier, Maximizing social influence in
-  nearly optimal time, in: Proceedings of the 2014 Annual ACM-SIAM Symposium on
-  Discrete Algorithms (SODA), 2014.
 
 \bibitem{chan2015influence}
 H.-L. Chan, Y.~Ning, Influence maximization under the non-progressive linear

@@ -34,35 +34,31 @@
   city={Hung Yen},
   country={Vietnam}}
 \begin{abstract}
-We study a non-progressive spreading process on networks in which an
-active node recovers spontaneously, can be turned off by an active
-neighbour (backfire), and can be re-activated by any active neighbour.
-The one-round probability that an active node with $m$ active
-in-neighbours switches off is non-monotone in $m$: when the recovery
-rate is below roughly $\beta/(1+\beta)$, where $\beta$ is the relative
-strength of backfire, a few active neighbours raise this probability
-and only large active neighbourhoods protect. In the degree-based mean
-field the invasion threshold does not depend on $\beta$; backfire lowers
-the active level and divides its initial growth by about $1+\beta$. In
-simulations on random graphs with up to $10^5$ nodes, however, the onset
-of activity, estimated by extrapolation, lies above the mean-field
-threshold, and further above as $\beta$ grows, a sign of dynamical
-correlations. On 15
-graph families with mean degree 6 the quenched mean field predicts the
-stationary level to within 0.03 on average. Compared at the same
-multiple of the threshold, clustering increases the loss caused by
-backfire on homogeneous and heterogeneous graphs, with triangles from a
-lattice, from random cliques or from Holme--Kim triad formation, while
-the mean field predicts no change; the effect is large at three times
-the threshold and smaller at six times, and heterogeneity itself does
-not protect. We then study
-budgeted sequential control with unknown parameters and group fairness.
-An index policy that treats nodes as independent falls up to 17\%
-behind a repeated-greedy planner with the true parameters on sparse,
-highly clustered graphs, with or without backfire. Adding each node's
-expected one-round effect on its out-neighbours improves the policy
-relative to the planner in 34 of 36 sweeps and leaves an $8\%$ gap on
-the hardest of 19 graphs.
+Campaigns that try to sustain a behaviour in a population must decide
+how much activity a social network can hold and where to spend a limited
+budget each round. Most models assume that adoption is permanent, that
+every additional active contact helps, and that the network matters
+mainly through its degree distribution; the classical greedy algorithm
+of Kempe, Kleinberg and Tardos and its successors rest on the first two.
+Real influence can backfire, so an active contact may also turn a person
+off. We study a non-progressive spreading model in which active
+neighbours either persuade or backfire and active nodes also lapse on
+their own. The one-round probability of switching off is non-monotone in
+the number of active neighbours: below a recovery rate of about
+$\beta/(1+\beta)$, where $\beta$ is the relative strength of backfire, a
+few active contacts are harmful and only many protect. The degree-based
+mean-field threshold does not depend on $\beta$, but in simulations with
+up to $10^5$ nodes the onset of activity lies above it and moves further
+above as $\beta$ grows. Compared at the same multiple of the threshold,
+clustering raises the loss caused by backfire on homogeneous and
+heterogeneous graphs, while the mean field predicts no change, and
+degree heterogeneity does not protect. For budgeted sequential control
+with unknown parameters and group fairness, an index policy that scores
+nodes independently falls up to 17\% behind a repeated-greedy planner
+with the true parameters on sparse, highly clustered graphs, with or
+without backfire; crediting each node with its expected one-round effect
+on its neighbours improves the policy in 34 of 36 sweeps and leaves an
+8\% gap on the hardest of 19 graphs.
 \end{abstract}
 
 \begin{keyword}
@@ -85,11 +81,15 @@ round? Both answers depend on the structure of the network through which
 people influence each other.
 
 Most work on these questions rests on three assumptions. The first is
-that adoption is permanent: in the independent-cascade and
-linear-threshold models that underlie influence
-maximization~\cite{kempe2003maximizing,chen2009efficient,tang2015influence},
-an activated node stays active, and the goal is a one-off choice of seed
-nodes. The second, shared by the non-progressive models that relax the
+that adoption is permanent. The classical formulation of influence
+maximization by Kempe, Kleinberg and Tardos (KKT)~\cite{kempe2003maximizing}
+uses the independent-cascade and linear-threshold models, in which an
+activated node stays active, and asks for a one-off choice of seed
+nodes. Because the expected spread is then monotone and submodular, the
+KKT greedy algorithm, which adds the seed with the largest marginal gain
+at each step, is within a factor $1-1/e$ of the optimum~\cite{nemhauser1978analysis},
+and later algorithms make it scale to large
+graphs~\cite{leskovec2007cost,chen2009efficient,borgs2014maximizing,tang2015influence}. The second, shared by the non-progressive models that relax the
 first assumption~\cite{fazli2011nonprogressive,lou2014modeling,hui2024nonprogressive},
 by SIS-type epidemic models~\cite{pastorsatorras2001epidemic,pastorsatorras2015epidemic}
 and by models of complex
@@ -105,13 +105,16 @@ independent of what happens to its neighbours.
 
 Each assumption fails in a way that matters for the two questions. People
 drop behaviours, so a model with permanent adoption overstates what a
-campaign retains. Influence does not only help: persuasion can backfire,
+campaign retains, and a one-off seed set says nothing about how to keep
+reinforcing a behaviour round after round. Influence does not only help: persuasion can backfire,
 exposure to an over-zealous adopter can provoke reactance, and in the
 influence-maximization literature negative opinions are known to emerge
 and propagate~\cite{chen2011influence,li2014influence}. An active
 contact is then both a source of re-activation and a source of
 deactivation, and whether contact helps depends on how many active
-contacts a person has. Once contact can hurt, which people are active
+contacts a person has. Positive influence is also what makes the
+spread submodular, so with backfire the guarantee behind the KKT greedy
+algorithm no longer holds. Once contact can hurt, which people are active
 together matters, not only how many contacts each has. In a clustered
 network the active contacts of a person tend to be in contact with each
 other, so a degree-based theory can misjudge how much activity survives.
@@ -182,11 +185,12 @@ change it causes in its neighbours' activation probabilities improves
 the policy relative to the planner in 34 of 36 sweeps, removes most of
 the gap on moderately clustered graphs and halves it on the two most
 clustered ones, at a runtime cost of at most about $50\%$. We also record
-what carries over from influence-maximization theory: without backfire
-the cumulative spread is monotone submodular by the time-layered
-construction of Kempe et al.~\cite{kempe2003maximizing}; with backfire it
-is not, but a sandwich bound~\cite{lu2015competition} and
-$(1-1/e)$-hardness still apply.
+what carries over from the KKT framework: without backfire the
+cumulative spread of our model is monotone submodular by the
+time-layered construction of Kempe et al.~\cite{kempe2003maximizing}, so
+the greedy guarantee applies to one-shot seeding; with backfire it is
+not, but a sandwich bound~\cite{lu2015competition} and $(1-1/e)$-hardness
+still apply.
 
 \textbf{Scope.} The non-monotone response is a special case of a
 general framework~\cite{gleeson2013binary}, and the optimization
