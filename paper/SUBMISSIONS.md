@@ -1,18 +1,25 @@
 # Submission history
 
-## 5. Physica A (Elsevier): prepared, not submitted
+## 5. Physica A (Elsevier): submitted 2026-12-18
 
-- **Status:** manuscript prepared after the JCN desk rejection (plan (a): add network-structure analysis); not submitted.
-- **Manuscript:** `paper/physa/main.tex` (elsarticle, `\journal{Physica A}`), `paper/physa/references.bib`, `paper/physa/figures/`.
-- **Submission files:** `paper/submission/physa/highlights.txt`, `paper/submission/physa/cover_letter_physa.tex` (and `.pdf`).
+- **Status:** submitted 2026-12-18; awaiting editorial decision.
+- **Manuscript ID:** not recorded
+- **Subject area chosen:** "Statistical mechanics of Recommender systems, Information and Complex networks" (backup considered: "Concepts or methods of statistical mechanics in Complex Systems").
+- **Submitted version:** commit `4900a6f` on `main` (manuscript 52 pages, 10 figures, 9 tables).
+- **Title:** Backfire in non-progressive spreading on networks: local response, network structure and sequential control
+- **Manuscript:** `paper/physa/main.pdf`, source `paper/physa/main.tex` (elsarticle, `\journal{Physica A}`), `paper/physa/references.bib`, `paper/physa/main.bbl`, `paper/physa/figures/`.
+- **Submission files:** `paper/submission/physa/highlights.txt`, `paper/submission/physa/cover_letter_physa.pdf`.
+- **AI-use disclosure:** in the Acknowledgements and the cover letter, as for JCN.
 - **What is new relative to the JCN version:**
+  - Introduction and abstract organised around the problem, the common assumptions (permanent adoption, influence that only helps, structure through degree and independent node scoring), how they fail, and the results; the KKT greedy algorithm is named as the classical baseline.
   - Local-response theory (non-monotone deactivation probability, weighted-cascade corollary).
   - Annealed and quenched mean field; backfire-independent mean-field threshold and the near-threshold amplitude.
-  - Simulated threshold shift with backfire (n up to 1e5) and a pair heuristic.
-  - Structural sweeps on 15 graph families: clustering as such does not change the backfire loss; lattice-like structure does.
+  - Simulated threshold shift with backfire (n up to 1e5), with finite-size, calibration, stationarity and q = 0.5 checks, and a pair heuristic.
+  - Structural sweeps on 15 graph families plus two random clique graphs, and a matched-distance comparison (p = 3 and 6 p_c, three instances each): clustering raises the backfire loss on homogeneous and Holme-Kim graphs beyond the mean field; degree heterogeneity does not protect.
   - Spillover-corrected controller (MF-BWI-Fair+S) and the structure-versus-control analysis.
   - Corrected hardness statement (the earlier beta-dependent argument was wrong; see `docs/theory.md`, Section 5).
-- **Known weaknesses:** the threshold shift and the lattice effect are measured, not predicted; structure-versus-control conclusions rest on 19 graphs and are correlational; RG and IMM use true parameters.
+  - Six internal referee rounds before submission (commits `14085bd` to `df4295d`).
+- **Known weaknesses:** long (52 pages) and two-part (physics plus control); the threshold shift and the clustering effect are measured, not predicted; the clustering mechanism is a conjecture; structure-versus-control conclusions rest on 19 graphs and are correlational; RG and IMM use true parameters.
 
 ## 4. Journal of Complex Networks (OUP): desk-rejected
 
