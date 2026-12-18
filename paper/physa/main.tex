@@ -34,31 +34,29 @@
   city={Hung Yen},
   country={Vietnam}}
 \begin{abstract}
-Campaigns that try to sustain a behaviour in a population must decide
+Campaigns that sustain a behaviour in a population must decide
 how much activity a social network can hold and where to spend a limited
 budget each round. Most models assume that adoption is permanent, that
 every additional active contact helps, and that the network matters
-mainly through its degree distribution; the classical greedy algorithm
-of Kempe, Kleinberg and Tardos and its successors rest on the first two.
-Real influence can backfire, so an active contact may also turn a person
-off. We study a non-progressive spreading model in which active
+through its degree distribution; the classical greedy algorithm
+of Kempe, Kleinberg and Tardos rests on the first two. Real influence
+can backfire. We study a non-progressive spreading model in which active
 neighbours either persuade or backfire and active nodes also lapse on
 their own. The one-round probability of switching off is non-monotone in
 the number of active neighbours: below a recovery rate of about
-$\beta/(1+\beta)$, where $\beta$ is the relative strength of backfire, a
+$\beta/(1+\beta)$, with $\beta$ the relative backfire strength, a
 few active contacts are harmful and only many protect. The degree-based
 mean-field threshold does not depend on $\beta$, but in simulations with
 up to $10^5$ nodes the onset of activity lies above it and moves further
-above as $\beta$ grows. Compared at the same multiple of the threshold,
+above as $\beta$ grows. At the same multiple of the threshold,
 clustering raises the loss caused by backfire on homogeneous and
-heterogeneous graphs, while the mean field predicts no change, and
-degree heterogeneity does not protect. For budgeted sequential control
-with unknown parameters and group fairness, an index policy that scores
-nodes independently falls up to 17\% behind a repeated-greedy planner
-with the true parameters on sparse, highly clustered graphs, with or
-without backfire; crediting each node with its expected one-round effect
-on its neighbours improves the policy in 34 of 36 sweeps and leaves an
-8\% gap on the hardest of 19 graphs.
+heterogeneous graphs, which the mean field misses, and degree
+heterogeneity does not protect. For budgeted sequential control, an
+index policy that scores nodes independently falls up to 17\% behind a
+repeated-greedy planner with the true parameters on sparse, highly
+clustered graphs, with or without backfire; crediting each node with its
+one-round effect on its neighbours improves the policy in 34 of 36
+sweeps and leaves an 8\% gap on the hardest of 19 graphs.
 \end{abstract}
 
 \begin{keyword}
