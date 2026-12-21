@@ -1047,14 +1047,21 @@ runtime scaling & BA & $10^2$--$10^5$ & $\le 6\cdot10^5$ & -- & -- & 5 calls & -
 \textbf{Budget, horizon and metrics.} Per-round budget $B=100$ on the
 main benchmark, the real graphs and the $n=500$ families, scaled with size
 on the other synthetic graphs (\ref{app:experiments}); horizon
-$T=30$, CONVERT costs 5 and MAINTAIN 1. One-shot baselines are given
+$T=30$, CONVERT costs 5 and MAINTAIN 1. MF-BWI-Fair uses discount
+$\gamma=0.9$, $\mathrm{Beta}(1,1)$ priors, welfare floor $u_{\min}=10^{-3}$
+and, for MF-BWI-Fair+S, spillover weight $\omega=1$; these defaults hold
+unless a setting is varied explicitly. One-shot baselines are given
 $k=20$ seeds at round 0, one round's budget; this is the setting they
 were designed for and is not budget-matched, so the gap to them measures
 the value of acting every round. The sequential methods and three
 budget-matched IMM variants may spend $B$ in every round. Metrics are
 the time-averaged number of active nodes (spread), each group's
 time-averaged reach fraction and its minimum over groups (min-group
-reach), and wall-clock time. Sweeps vary $\beta$, $q$ and the fairness
+reach), and wall-clock time, measured on 4 virtual CPUs (Intel Xeon,
+2.3\,GHz), 15\,GB RAM, no GPU, Python 3.13, NumPy 2.5; each method runs
+in one process, and runtime ratios compare methods timed in the same
+batch on the same machine (Section~\ref{sec:results-robust}: one thread,
+at most two workers). Sweeps vary $\beta$, $q$ and the fairness
 exponent $\alpha_{\mathrm{fair}}$; within a trial, the swept values share
 random numbers. Per-graph settings are given in
 \ref{app:experiments}; the controlled families use
@@ -1228,22 +1235,23 @@ raises min-group reach to $4.4$ points above RG$_{16}$.
 with 15 trials, RG$_{16}$ is ahead of MF-BWI-Fair at every one of the 11
 sweep points on every graph ($p<0.05$ at all 33), by $1.2$--$4.1\%$
 pooled, and its min-group reach is higher on all three. The correction
-cuts these gaps to $0.5$--$2.4\%$. Against the best one-shot baseline
-MF-BWI-Fair's lead is significant at every point ($p\le0.003$), from
-$+1.2\%$ to $+30\%$. These dense graphs saturate quickly, which
-compresses every method toward the same ceiling.
+cuts these gaps to $0.5$--$2.4\%$. MF-BWI-Fair leads the best one-shot
+baseline at every point ($p\le0.003$, $+1.2$ to $+30\%$); these dense
+graphs saturate quickly, compressing all methods toward one ceiling.
 
 \textbf{Budget-matched one-shot seeding.} Table~\ref{tab:budget} gives
-IMM the whole budget $TB$. Spending it all up front is far worse than
-acting every round on the main benchmark, where spread decays from a
-fully seeded graph, but on \texttt{real\_facebook\_3437} it is the best
+IMM the whole budget $TB$, that is, $k=\min(n,TB/5)$ seeds at round 0;
+on graphs with fewer than $TB/5=600$ nodes every node is seeded and the
+rest of the budget is unused, since this baseline acts only once.
+Spending the budget up front is far worse than acting every round on the
+main benchmark, where spread decays from a fully seeded graph; the
+differences are smaller on the ego-Facebook graphs, and on \texttt{real\_facebook\_3437} it is the best
 method we tested, ahead of RG$_{64}$ (455.6 against 442.8). Re-seeding
 with maintenance is ahead of MF-BWI-Fair by $2.3$--$3.4\%$ on the three
 real graphs, close to RG$_{16}$, and the correction reduces this
 to $1.5$--$1.7\%$. On the main benchmark both controllers are
-$7.5$--$8.4\%$ ahead of it. On dense graphs a cheap heuristic with the right
-action structure and the true parameters is as strong as the rollout
-planner.
+$7.5$--$8.4\%$ ahead of it: on dense graphs a cheap heuristic with the
+right action structure and true parameters matches the rollout planner.
 
 \begin{table}[!tbp]
 \centering
@@ -1704,7 +1712,10 @@ $k=20$, $T=30$), with $S_U$ chosen by CELF on a 300-sample Monte Carlo
 estimate and $f_\beta$, $U$ evaluated at $S_U$ with 3{,}000 samples
 each. These are Monte Carlo estimates without a finite-sample
 confidence bound on the greedy selection, so they are estimated rather
-than certified ratios. The estimated fraction of $\mathrm{OPT}$ falls from 0.632 at
+than certified ratios. The estimated sandwich lower-bound coefficient
+$\widehat f_\beta(S_U)/\widehat U(S_U)\,(1-1/e)$, which bounds
+$f_\beta(S_{\mathrm{sand}})/\mathrm{OPT}_\beta$ from below rather than
+estimating it, falls from 0.632 at
 $\beta=0$ to 0.591, 0.555, 0.523, 0.469 and 0.425 at $\beta=0.1$, 0.2,
 0.3, 0.5 and 0.7 (trial-to-trial standard deviation below 0.002). The
 a-priori bound of Proposition~\ref{prop:rho-bound} is 0.063 at
@@ -1747,12 +1758,16 @@ intervention budget on a social network; they hold in simulation
 \textbf{Decide every round when adoption lapses.} With lapse, a seed set
 chosen once with one round's budget keeps 12--16 of 120 nodes active at
 $q=0.4$, against more than 89 for every sequential method
-(Table~\ref{tab:main-spread}); seeding the whole budget up front is also
-far worse, except on the densest real graph (Table~\ref{tab:budget}).
+(Table~\ref{tab:main-spread}). Spending the whole campaign budget up
+front is much worse on the main benchmark; the differences are smaller
+on the ego-Facebook graphs, and up-front seeding, which there activates
+every node, gives the highest spread on \texttt{real\_facebook\_3437}
+(Table~\ref{tab:budget}).
 This shows what deciding once loses under lapse, not that seed
 selection is poor at the objective it was built for.
 
-\textbf{Model the network and score by state.} The same exposure raises a
+\textbf{Model the network and score by state.} In the harmful-exposure
+regime of Proposition~\ref{prop:local}, the same exposure raises a
 non-adopter's chance of adopting and an adopter's risk of dropping out.
 Ignoring the network costs most: the network-blind index policy trails
 the planner by $16\%$, MF-BWI-Fair by $7\%$ (Table~\ref{tab:components}).
@@ -1804,8 +1819,9 @@ is a reweighting, not a guarantee.
   Saturate Greedy or the welfare-weighted greedy.
 \item \emph{Approximation.} The index is exact for the decoupled per-node
   model, not for the coupled process; on graphs of six and eight nodes
-  the loss is $3\%$ of the optimum on average and $13\%$ at worst
-  (Table~\ref{tab:exact-dp}), with no general bound. The spillover
+  MF-BWI-Fair loses $2.9\%$ of the optimum on average and $13\%$ at
+  worst, and MF-BWI-Fair+S $4.0\%$ and $24\%$ (Table~\ref{tab:exact-dp});
+  neither has an approximation guarantee for the coupled problem. The spillover
   correction is a first-order repair, the sandwich ratio's a-priori bound
   is close to zero at our horizons, and whether backfire worsens the
   $1-1/e$ hardness is open.
@@ -1822,8 +1838,8 @@ is a reweighting, not a guarantee.
 
 When adopters lapse and active contacts can backfire, an adopter's
 dropout risk can be non-monotone in its number of active contacts, the
-spread is not submodular in general, and a seed set chosen once loses
-most of its value. MF-BWI-Fair answers this setting with a Bayesian,
+spread is not submodular in general, and one-shot seeding with a single
+round's budget can lose much of its effectiveness. MF-BWI-Fair answers this setting with a Bayesian,
 provably indexable, closed-form index policy that decides in about 2\,s
 on $10^5$ nodes; with a one-round, state-dependent spillover correction it
 is within $2.7\%$ of an oracle planner that knows the true parameters on
