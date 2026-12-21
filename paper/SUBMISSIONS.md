@@ -4,7 +4,7 @@
 
 - **Status:** manuscript prepared 2026-12-21; not yet submitted.
 - **Title:** Budgeted sequential influence control when persuasion can backfire: a Bayesian index policy with spillover correction
-- **Manuscript:** `paper/eswa/backfire_influence_control.pdf`, source `paper/eswa/backfire_influence_control.tex` (elsarticle, `\journal{Expert Systems with Applications}`), `paper/eswa/references.bib`, `paper/eswa/backfire_influence_control.bbl`, `paper/eswa/figures/`. Abstract 243 words, 7 keywords. (Files renamed from `main.*` in the revision below.)
+- **Manuscript:** `paper/eswa/backfire_influence_control.pdf`, source `paper/eswa/backfire_influence_control.tex` (elsarticle, `\journal{Expert Systems with Applications}`), `paper/eswa/references.bib`, `paper/eswa/backfire_influence_control.bbl`, `paper/eswa/figures/`. Abstract 247 words, 7 keywords. (Files renamed from `main.*` in the revision below.)
 - **Submission files:** `paper/submission/eswa/highlights.txt`, `paper/submission/eswa/cover_letter_eswa.pdf`.
 - **Changes relative to the Physica A version:**
   - Reframed around the decision problem: one paper, with the controller (MF-BWI-Fair, MF-BWI-Fair+S) as the main contribution. New title, abstract, Introduction (application mapping, contributions led by the policy, novelty relative to Killian et al.), practical-implications subsection and a separate Conclusion section.
@@ -28,7 +28,8 @@
   - Misspecification: self-degradation computed; neither policy is sensitive to a factor-two parameter error; "degrades less" claim removed.
   - New runs (`experiments/run_revision_sensitivity.py`, `run_scaling_spillover.py`): prior and fairness-floor sensitivity (little effect); MF-BWI-Fair+S added to the runtime figure (2.02 s at n = 100,000).
   - Realizations table; unified observation model; "near-myopic"; abstract wording on independent-arm bandits.
-- **Known weaknesses:** 65 pages including appendices; Section 3.2 (mean-field theory) is still in the main text; all evidence is simulated, mostly under the controller's own model; spelling mixes British and American forms.
+- **Third internal review (Minor Revision, 8.4/10), 2026-12-21:** abstract states the comparison is over five benchmark graphs with runtime on the four 500-node ones; Section 3.5 gives the full state (A_t, C_t, B_t) for the welfare and learning problem; conclusion says dropout risk "can be" non-monotone; tie caveats for the first-round index and the common-price prefix; fairness floor can bind for any group below u_min; rollout-planner recommendation limited to the graphs tested; equivalence analysis labelled exploratory. Reviewer's remaining suggestion: shorten the main text by 10-15%.
+- **Known weaknesses:** 66 pages including appendices (main text still long); Section 3.2 (mean-field theory) is still in the main text; all evidence is simulated, mostly under the controller's own model; spelling mixes British and American forms.
 
 ## 5. Physica A (Elsevier): desk-rejected 2026-12-21
 

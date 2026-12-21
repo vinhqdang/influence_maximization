@@ -53,9 +53,10 @@ behind); without the correction the gap reaches 17\% on
 sparse, highly clustered graphs. On 80 graphs small enough for exact
 dynamic programming, the base and corrected policies with known
 parameters and no fairness weighting attain 97.1\% and 96.0\% of the
-optimum. On five 500-node graphs a rollout planner on the same
+optimum. On five benchmark graphs a rollout planner on the same
 estimated parameters is, on average, within 2\% of MF-BWI-Fair+S
-(5.8\% ahead on the most clustered) but about 30 times slower.
+(5.8\% ahead on the most clustered) but about 30 times slower on the
+500-node ones.
 \end{abstract}
 
 \begin{keyword}
@@ -173,7 +174,7 @@ contributions are as follows.
   average, and MF-BWI-Fair+S $96\%$. Component ablations show that the network model is the
   largest single ingredient: a network-blind index policy trails by
   $16\%$. Repeated greedy run on the estimated parameters is, pooled
-  over five graphs, within $\pm2\%$ of MF-BWI-Fair+S (paired equivalence
+  over five graphs, within $\pm2\%$ of MF-BWI-Fair+S (exploratory paired equivalence
   test) at about 30 times the runtime, and is better on
   the most clustered graph. The relative performance holds under two
   departures from the assumed dynamics and under fixed misspecified
@@ -729,9 +730,14 @@ nodes (cost $c_M$ each, preventing deactivation) of total cost at most
 $B$; the remaining nodes evolve by Eq.~(\ref{eq:transition}). The goal is
 to maximize the expected cumulative spread
 $\mathbb{E}[\sum_{t=1}^{T}|A_t|]$ or, with fairness, the welfare
-$W_\alpha(u)$ of the time-averaged group reach. This is a finite-horizon
-Markov decision process on $2^n$ states with a combinatorial action set,
-and its one-shot special case is already hard to approximate beyond
+$W_\alpha(u)$ of the time-averaged group reach. With known parameters
+and the cumulative spread as objective, this is a finite-horizon Markov
+decision process on the $2^n$ network configurations with a
+combinatorial action set; the welfare objective additionally needs the
+cumulative group reach in the state, and unknown parameters an
+information state (the posterior), so the full state is
+$(A_t,C_t,\mathcal B_t)$ with $C_t$ the cumulative group activity and
+$\mathcal B_t$ the tracker's sufficient statistics. Its one-shot special case is already hard to approximate beyond
 $1-1/e$ (Remark~\ref{thm:hardness}).
 
 \textbf{Information.} The parameters $p_{uv}$, $\beta$ and $q_v$ are
@@ -1005,8 +1011,9 @@ $10^{27}$, so a group with zero reach dominates the welfare weights;
 whether its nodes are also ranked first depends on their transition
 probabilities and costs, which enter the index as well. On the main benchmark no node is active at the start, so every
 group starts at the floor with equal weights; once nodes are converted
-the running averages rise above the floor, which then binds only for a
-group that stays unreached.
+the running averages of our groups rise above the floor, which in
+general binds for any group whose running reach stays below $u_{\min}$,
+for example a large group with only one node briefly active.
 
 \subsection{Spillover correction}
 \label{sec:spillover}
@@ -1583,7 +1590,7 @@ we found: repeated greedy given the parameters that MF-BWI-Fair
 estimates, re-estimated every round. Its pooled gap is $-2.1\%$
 against $-2.6\%$ for MF-BWI-Fair+S. The paired difference
 (MF-BWI-Fair+S minus RG$_{16}$-est, relative to the latter, graph--trial
-pairs as units) is $-0.5\%$ (95\% CI $[-1.9,0.8]$); a two one-sided test
+pairs as units; an exploratory analysis) is $-0.5\%$ (95\% CI $[-1.9,0.8]$); a two one-sided test
 establishes equivalence within a margin of $\pm2\%$ ($p=0.016$) but not
 within $\pm1\%$ ($p=0.23$). We report both margins because no margin
 was fixed in advance; $2\%$ is of the order of the trial-to-trial
@@ -1946,7 +1953,9 @@ networks, such as co-authorship networks and lattice-like contact
 structures. There, repeated greedy run on the estimated parameters
 closes most of the remaining gap (Table~\ref{tab:components}) at about
 30 times the runtime, and is worth its cost when decisions are
-infrequent. Elsewhere it brings no gain over MF-BWI-Fair+S.
+infrequent. On the other component-benchmark graphs we tested it did
+not improve mean spread over MF-BWI-Fair+S; we did not run it on the
+remaining graphs, including ca-GrQc.
 
 \textbf{Value prior information, and impose fairness as a constraint
 when it is mandatory.} Pinning the posterior to the true parameters
@@ -2062,8 +2071,9 @@ rather than measure them.
 
 We studied budgeted sequential influence control on networks in which
 adopters lapse and active contacts both persuade and backfire. In this
-setting the deactivation risk of an adopter is non-monotone in its
-number of active contacts, a seed set chosen once with one round's
+setting the deactivation risk of an adopter can be non-monotone in its
+number of active contacts, depending on the transmission, backfire and
+recovery probabilities, a seed set chosen once with one round's
 budget loses most of its spread, and the spread is not submodular in general, so the KKT
 greedy guarantee does not apply. MF-BWI-Fair, a Bayesian, closed-form index
 policy with fairness weights, decides in about 2\,s on $10^5$ nodes.
@@ -2223,7 +2233,9 @@ and $K=44$ for the transient forecast variant at $\gamma=0.9$.
 The $n\log n$ term sorts nodes by $\lambda^\star_v$. MF-BWI-Fair then makes
 a single greedy pass in that order, funding every node whose action still
 fits in the remaining budget. The first stretch of this pass, up to the
-first node that does not fit, is the common-price threshold allocation:
+first node that does not fit, is the common-price threshold allocation
+when no ties occur at the budget boundary (ties at the margin need an
+additional allocation rule, discussed below):
 the smallest price $\lambda$ with aggregate cost $\le B$ (given
 indexability), the target of the bisection-plus-value-iteration procedure
 it replaces. The pass then continues past that node, so it can fund a
@@ -2232,7 +2244,9 @@ fit stays unfunded. The final allocation is therefore an index-ordered
 greedy knapsack, not a common-price policy. The continuation is not
 optional: when more nodes tie at the marginal index than the budget can
 pay for, the strict threshold rule funds none of them. This happens at
-the first round, when every node is inactive and all indices are equal, so
+the first round, when every node is inactive and, for the uncorrected
+policy with identical priors and initial group weights, all indices are
+equal, so
 the continuation makes the entire selection there (ties are broken by a
 fixed node order). The replaced procedure cost
 $O(n\cdot I_{\mathrm{bisect}}\cdot I_{\mathrm{VI}})$
