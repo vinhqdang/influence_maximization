@@ -55,7 +55,7 @@ dynamic programming, the base and corrected policies with known
 parameters and no fairness weighting attain 97.1\% and 96.0\% of the
 optimum. On five benchmark graphs a rollout planner on the same
 estimated parameters is, on average, within 2\% of MF-BWI-Fair+S
-(5.8\% ahead on the most clustered) but about 30 times slower on the
+(5.8\% behind it on the most clustered) but about 30 times slower on the
 500-node ones.
 \end{abstract}
 
@@ -1050,11 +1050,13 @@ on the other synthetic graphs (\ref{app:experiments}); horizon
 $T=30$, CONVERT costs 5 and MAINTAIN 1. MF-BWI-Fair uses discount
 $\gamma=0.9$, $\mathrm{Beta}(1,1)$ priors, welfare floor $u_{\min}=10^{-3}$
 and, for MF-BWI-Fair+S, spillover weight $\omega=1$; these defaults hold
-unless a setting is varied explicitly. One-shot baselines are given
-$k=20$ seeds at round 0, one round's budget; this is the setting they
+unless a setting is varied explicitly. One-shot baselines receive one
+round's budget at round 0, $k=\lfloor B/c_C\rfloor$ seeds ($k=20$ on the
+main benchmark); this is the setting they
 were designed for and is not budget-matched, so the gap to them measures
-the value of acting every round. The sequential methods and three
-budget-matched IMM variants may spend $B$ in every round. Metrics are
+the value of acting every round. The sequential methods and the re-seed
+variants of budget-matched IMM may spend $B$ in every round; up-front IMM
+spends $TB$ at round 0. Metrics are
 the time-averaged number of active nodes (spread), each group's
 time-averaged reach fraction and its minimum over groups (min-group
 reach), and wall-clock time, measured on 4 virtual CPUs (Intel Xeon,
@@ -1510,8 +1512,8 @@ within $\pm1\%$ ($p=0.23$). We report both margins because no margin
 was fixed in advance; $2\%$ is of the order of the trial-to-trial
 variation of the gap on these graphs, and the pooled test hides the
 graph dependence below. The difference depends on the graph: the
-rollout planner is $5.8\%$ ahead on the most clustered graph
-($[3.8,7.7]$), while MF-BWI-Fair+S is ahead by $1.7\%$ on the
+MF-BWI-Fair+S trails the rollout planner by $5.8\%$ on the most
+clustered graph ($d=-5.8\%$, $[-7.7,-3.8]$), while MF-BWI-Fair+S is ahead by $1.7\%$ on the
 configuration-model and $1.1\%$ on the Erd\H{o}s--R\'enyi graph. It takes
 $7.4$\,s per run on $n=500$ against $0.25$\,s, about 30 times longer.
 Rerunning MF-BWI-Fair and RG$_{16}$ in this harness reproduces all 72
@@ -1712,12 +1714,12 @@ $k=20$, $T=30$), with $S_U$ chosen by CELF on a 300-sample Monte Carlo
 estimate and $f_\beta$, $U$ evaluated at $S_U$ with 3{,}000 samples
 each. These are Monte Carlo estimates without a finite-sample
 confidence bound on the greedy selection, so they are estimated rather
-than certified ratios. The estimated sandwich lower-bound coefficient
-$\widehat f_\beta(S_U)/\widehat U(S_U)\,(1-1/e)$, which bounds
-$f_\beta(S_{\mathrm{sand}})/\mathrm{OPT}_\beta$ from below rather than
-estimating it, falls from 0.632 at
+than certified ratios. The Monte Carlo estimate
+$\widehat f_\beta(S_U)/\widehat U(S_U)\,(1-1/e)$ of the theoretical
+sandwich lower-bound coefficient $f_\beta(S_U)/U(S_U)\,(1-1/e)$ falls from 0.632 at
 $\beta=0$ to 0.591, 0.555, 0.523, 0.469 and 0.425 at $\beta=0.1$, 0.2,
-0.3, 0.5 and 0.7 (trial-to-trial standard deviation below 0.002). The
+0.3, 0.5 and 0.7 (trial-to-trial standard deviation below 0.002); these
+estimates are not finite-sample approximation guarantees. The
 a-priori bound of Proposition~\ref{prop:rho-bound} is 0.063 at
 $\beta=0.1$ and below $10^{-3}$ for $\beta\ge0.3$.
 \end{sloppypar}
@@ -2037,7 +2039,7 @@ use the full-budget protocol with 6 trials (email-Eu-core) and 3 trials
 (ca-GrQc).
 
 \textbf{Baseline provenance.} Other than the objective
-forms they target, every baseline in this comparison is an
+forms they target, every baseline in this comparison is a
 reimplementation checked against the published algorithm, not the original authors' code.
 Official code exists for IMM (a SourceForge project by the original
 authors) and no official code was found for He--Kempe's Saturate Greedy or
