@@ -34,9 +34,9 @@ permanent and that every additional active contact helps, and
 restless-bandit formulations treat arms as independent or allow only
 positive externalities. We study budgeted sequential control of a non-progressive
 spreading process in which active contacts either persuade or backfire
-and adopters lapse. An adopter's one-round dropout probability can then
+and adopters lapse. An adopter's one-round dropout probability can
 become non-monotone in its number of active contacts, and the spread is not
-submodular in general, which voids the classical greedy guarantee. Our policy, MF-BWI-Fair, learns
+submodular in general, which voids the greedy guarantee. Our policy, MF-BWI-Fair, learns
 transmission, backfire and lapse rates with a Bayesian posterior, ranks
 nodes by a closed-form Lagrangian index under a per-round budget, and
 weights rewards for group fairness; MF-BWI-Fair+S also credits each
@@ -49,7 +49,7 @@ dynamic programming, the base and corrected policies with known
 parameters and no fairness weighting attain 97.1\% and 96.0\% of the
 optimum. On five benchmark graphs a rollout planner on the same
 estimated parameters is, on average, within 2\% of MF-BWI-Fair+S
-(5.8\% behind it on the most clustered) but about 30 times slower on the
+(MF-BWI-Fair+S trails it by 5.8\% on the most clustered) but about 30 times slower on the
 500-node ones.
 \end{abstract}
 
