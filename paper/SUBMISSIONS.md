@@ -4,7 +4,7 @@
 
 - **Status:** manuscript prepared 2026-12-21; not yet submitted.
 - **Title:** Budgeted sequential influence control when persuasion can backfire: a Bayesian index policy with spillover correction
-- **Manuscript:** `paper/eswa/backfire_influence_control.pdf`, source `paper/eswa/backfire_influence_control.tex` (elsarticle, `\journal{Expert Systems with Applications}`), `paper/eswa/references.bib`, `paper/eswa/backfire_influence_control.bbl`, `paper/eswa/figures/`. Abstract 241 words, 7 keywords. (Files renamed from `main.*` in the revision below.)
+- **Manuscript:** `paper/eswa/backfire_influence_control.pdf`, source `paper/eswa/backfire_influence_control.tex` (elsarticle, `\journal{Expert Systems with Applications}`), `paper/eswa/references.bib`, `paper/eswa/backfire_influence_control.bbl`, `paper/eswa/figures/`. Abstract 243 words, 7 keywords. (Files renamed from `main.*` in the revision below.)
 - **Submission files:** `paper/submission/eswa/highlights.txt`, `paper/submission/eswa/cover_letter_eswa.pdf`.
 - **Changes relative to the Physica A version:**
   - Reframed around the decision problem: one paper, with the controller (MF-BWI-Fair, MF-BWI-Fair+S) as the main contribution. New title, abstract, Introduction (application mapping, contributions led by the policy, novelty relative to Killian et al.), practical-implications subsection and a separate Conclusion section.
@@ -21,7 +21,14 @@
   - Honest finding: repeated greedy on the estimated parameters matches MF-BWI-Fair+S in spread (-2.1% vs -2.6%) at about 30x the runtime; the claim is now speed at comparable quality (RG-est is 5.6 points better on the most clustered graph). Second Sonnet review fixed: trial-level CIs, "state-dependent" instead of "signed" credit, known-parameter qualifier on the DP result, Beta prior limitation.
   - Claims toned down: one-shot comparison framed as what deciding once loses; "Classical" instead of "Most" IM methods.
   - Highlights and cover letter updated.
-- **Known weaknesses:** 63 pages including appendices; Section 3.2 (mean-field theory) is still in the main text; all evidence is simulated, mostly under the controller's own model; spelling mixes British and American forms.
+- **Second internal review (Major Revision leaning Accept, 7.9/10), 2026-12-21:**
+  - Theorem (indexability, closed-form index) moved to Section 3.5 and positioned against Akbarzadeh and Mahajan (2022); proof of the finite-horizon sandwich bound added; chi defined over U(S)>0; Eq. (6) expansion corrected (difference of order p); "certified" replaced by Monte Carlo estimates.
+  - DP benchmark clarified: one group, alpha_fair = 1, so the policies are Markov in the state; abstract reports 97.1% (base) and 96.0% (+S).
+  - Paired test MF-BWI-Fair+S vs RG16 with estimated parameters: -0.5% [-1.9, 0.8]; TOST equivalent within ±2% (p = 0.016), not ±1%.
+  - Misspecification: self-degradation computed; neither policy is sensitive to a factor-two parameter error; "degrades less" claim removed.
+  - New runs (`experiments/run_revision_sensitivity.py`, `run_scaling_spillover.py`): prior and fairness-floor sensitivity (little effect); MF-BWI-Fair+S added to the runtime figure (2.02 s at n = 100,000).
+  - Realizations table; unified observation model; "near-myopic"; abstract wording on independent-arm bandits.
+- **Known weaknesses:** 65 pages including appendices; Section 3.2 (mean-field theory) is still in the main text; all evidence is simulated, mostly under the controller's own model; spelling mixes British and American forms.
 
 ## 5. Physica A (Elsevier): desk-rejected 2026-12-21
 

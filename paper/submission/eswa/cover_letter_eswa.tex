@@ -47,11 +47,12 @@ The main contributions are:
   correction the policy is within 2.7\% of the planner on all but two
   sparse, highly clustered graphs, where it trails by 6\% and 8\%
   (17\% without the correction); on small graphs solved exactly by
-  dynamic programming the policy with known parameters attains 97\% of
-  the optimum; component
-  ablations, repeated greedy run on the estimated parameters (comparable
-  quality at about 30 times the runtime), misspecified dynamics and
-  fresh graph realizations complete the evaluation, together with
+  dynamic programming the base and corrected policies with known
+  parameters attain 97.1\% and 96.0\% of the optimum; component
+  ablations, repeated greedy run on the estimated parameters (equivalent
+  within $\pm2\%$ in a paired test, at about 30 times the runtime),
+  misspecified dynamics, prior and fairness-floor sensitivity and fresh
+  graph realizations complete the evaluation, together with
   practical guidance on which controller to deploy.
 \end{itemize}
 

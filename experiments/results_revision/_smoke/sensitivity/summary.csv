@@ -1,0 +1,3 @@
+experiment,setting,alpha_fair,u_floor,alpha0,beta0,policy,n_units,n_jobs,mean_gap_pct_vs_rg16,gap_ci95_lo,gap_ci95_hi,mean_min_group_reach,mean_time_avg_spread,gap_er,gap_ws_r0.2,gap_ws_r0.01,gap_cm_g2.5,gap_main
+floor,alpha0_floor0.001,0.0,0.001,1.0,1.0,mf,1,1,-2.9329118370214387,nan,nan,0.7324324324324322,368.46666666666664,-2.9329118370214387,nan,nan,nan,nan
+floor,alpha0_floor0.001,0.0,0.001,1.0,1.0,mf_s,1,1,-1.4840182648401956,nan,nan,0.7400900900900899,373.96666666666664,-1.4840182648401956,nan,nan,nan,nan

@@ -292,6 +292,13 @@ A.~L. Hill, D.~G. Rand, M.~A. Nowak, N.~A. Christakis, Infectious disease
 \newblock \href {https://doi.org/10.1371/journal.pcbi.1000968}
   {\path{doi:10.1371/journal.pcbi.1000968}}.
 
+\bibitem{akbarzadeh2022conditions}
+N.~Akbarzadeh, A.~Mahajan, Conditions for indexability of restless bandits and
+  an {$O(K^3)$} algorithm to compute {W}hittle index, Advances in Applied
+  Probability 54~(4) (2022) 1164--1192.
+\newblock \href {https://doi.org/10.1017/apr.2021.61}
+  {\path{doi:10.1017/apr.2021.61}}.
+
 \bibitem{mcauley2012learning}
 J.~McAuley, J.~Leskovec, Learning to discover social circles in ego networks,
   in: Advances in Neural Information Processing Systems (NIPS), Vol.~25, 2012.

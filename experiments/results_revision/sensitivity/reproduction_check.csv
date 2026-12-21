@@ -1,0 +1,201 @@
+source,setting,graph,beta,trial,algorithm,time_avg_spread,stored_time_avg_spread,max_abs_diff,match_1e9
+E1 jobs.csv,alpha0_floor0.001,er,0.0,0,mf,411.53333333333336,411.53333333333336,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.0,0,mf_s,420.9,420.9,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.0,1,mf,415.76666666666665,415.76666666666665,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.0,1,mf_s,424.46666666666664,424.46666666666664,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.0,2,mf,414.8333333333333,414.8333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.0,2,mf_s,424.3,424.3,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.0,3,mf,411.8333333333333,411.8333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.0,3,mf_s,424.6,424.6,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.3,0,mf,368.46666666666664,368.46666666666664,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.3,0,mf_s,373.96666666666664,373.96666666666664,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.3,1,mf,366.23333333333335,366.23333333333335,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.3,1,mf_s,372.76666666666665,372.76666666666665,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.3,2,mf,364.4,364.4,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.3,2,mf_s,371.76666666666665,371.76666666666665,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.3,3,mf,365.0,365.0,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.3,3,mf_s,369.93333333333334,369.93333333333334,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.0,0,mf,387.6666666666667,387.6666666666667,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.0,0,mf_s,416.8333333333333,416.8333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.0,1,mf,390.6,390.6,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.0,1,mf_s,417.7,417.7,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.0,2,mf,385.43333333333334,385.43333333333334,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.0,2,mf_s,416.03333333333336,416.03333333333336,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.0,3,mf,394.1,394.1,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.0,3,mf_s,416.93333333333334,416.93333333333334,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.3,0,mf,335.6333333333333,335.6333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.3,0,mf_s,366.23333333333335,366.23333333333335,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.3,1,mf,347.26666666666665,347.26666666666665,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.3,1,mf_s,365.96666666666664,365.96666666666664,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.3,2,mf,343.76666666666665,343.76666666666665,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.3,2,mf_s,366.1666666666667,366.1666666666667,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.3,3,mf,341.23333333333335,341.23333333333335,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.2,0.3,3,mf_s,364.6666666666667,364.6666666666667,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.0,0,mf,348.9,348.9,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.0,0,mf_s,384.46666666666664,384.46666666666664,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.0,1,mf,353.06666666666666,353.06666666666666,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.0,1,mf_s,386.43333333333334,386.43333333333334,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.0,2,mf,343.6,343.6,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.0,2,mf_s,389.8666666666667,389.8666666666667,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.0,3,mf,353.3333333333333,353.3333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.0,3,mf_s,382.3,382.3,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.3,0,mf,300.06666666666666,300.06666666666666,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.3,0,mf_s,341.1666666666667,341.1666666666667,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.3,1,mf,308.1666666666667,308.1666666666667,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.3,1,mf_s,343.26666666666665,343.26666666666665,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.3,2,mf,303.2,303.2,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.3,2,mf_s,342.6,342.6,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.3,3,mf,300.56666666666666,300.56666666666666,0.0,True
+E1 jobs.csv,alpha0_floor0.001,ws_r0.01,0.3,3,mf_s,334.96666666666664,334.96666666666664,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.0,0,mf,404.4,404.4,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.0,0,mf_s,418.6666666666667,418.6666666666667,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.0,1,mf,399.23333333333335,399.23333333333335,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.0,1,mf_s,421.93333333333334,421.93333333333334,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.0,2,mf,400.56666666666666,400.56666666666666,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.0,2,mf_s,414.1,414.1,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.0,3,mf,394.53333333333336,394.53333333333336,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.0,3,mf_s,416.23333333333335,416.23333333333335,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.3,0,mf,360.43333333333334,360.43333333333334,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.3,0,mf_s,372.3333333333333,372.3333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.3,1,mf,355.93333333333334,355.93333333333334,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.3,1,mf_s,367.1,367.1,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.3,2,mf,352.3666666666667,352.3666666666667,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.3,2,mf_s,372.76666666666665,372.76666666666665,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.3,3,mf,359.8333333333333,359.8333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,cm_g2.5,0.3,3,mf_s,368.8333333333333,368.8333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.0,0,mf,111.36666666666666,111.36666666666666,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.0,0,mf_s,112.8,112.8,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.0,1,mf,112.06666666666666,112.06666666666666,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.0,1,mf_s,113.3,113.3,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.0,2,mf,112.5,112.5,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.0,2,mf_s,112.83333333333333,112.83333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.0,3,mf,111.3,111.3,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.0,3,mf_s,113.73333333333333,113.73333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.3,0,mf,109.36666666666666,109.36666666666666,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.3,0,mf_s,110.13333333333334,110.13333333333334,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.3,1,mf,109.3,109.3,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.3,1,mf_s,110.06666666666666,110.06666666666666,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.3,2,mf,109.93333333333334,109.93333333333334,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.3,2,mf_s,110.66666666666667,110.66666666666667,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.3,3,mf,108.53333333333333,108.53333333333333,0.0,True
+E1 jobs.csv,alpha0_floor0.001,main,0.3,3,mf_s,108.3,108.3,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.0,0,mf,411.53333333333336,411.53333333333336,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.0,0,mf_s,420.9,420.9,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.0,1,mf,415.76666666666665,415.76666666666665,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.0,1,mf_s,424.46666666666664,424.46666666666664,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.0,2,mf,414.8333333333333,414.8333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.0,2,mf_s,424.3,424.3,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.0,3,mf,411.8333333333333,411.8333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.0,3,mf_s,424.6,424.6,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.3,0,mf,368.46666666666664,368.46666666666664,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.3,0,mf_s,373.96666666666664,373.96666666666664,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.3,1,mf,366.23333333333335,366.23333333333335,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.3,1,mf_s,372.76666666666665,372.76666666666665,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.3,2,mf,364.4,364.4,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.3,2,mf_s,371.76666666666665,371.76666666666665,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.3,3,mf,365.0,365.0,0.0,True
+E1 jobs.csv,prior_a1_b1,er,0.3,3,mf_s,369.93333333333334,369.93333333333334,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.0,0,mf,387.6666666666667,387.6666666666667,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.0,0,mf_s,416.8333333333333,416.8333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.0,1,mf,390.6,390.6,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.0,1,mf_s,417.7,417.7,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.0,2,mf,385.43333333333334,385.43333333333334,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.0,2,mf_s,416.03333333333336,416.03333333333336,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.0,3,mf,394.1,394.1,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.0,3,mf_s,416.93333333333334,416.93333333333334,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.3,0,mf,335.6333333333333,335.6333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.3,0,mf_s,366.23333333333335,366.23333333333335,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.3,1,mf,347.26666666666665,347.26666666666665,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.3,1,mf_s,365.96666666666664,365.96666666666664,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.3,2,mf,343.76666666666665,343.76666666666665,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.3,2,mf_s,366.1666666666667,366.1666666666667,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.3,3,mf,341.23333333333335,341.23333333333335,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.2,0.3,3,mf_s,364.6666666666667,364.6666666666667,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.0,0,mf,348.9,348.9,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.0,0,mf_s,384.46666666666664,384.46666666666664,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.0,1,mf,353.06666666666666,353.06666666666666,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.0,1,mf_s,386.43333333333334,386.43333333333334,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.0,2,mf,343.6,343.6,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.0,2,mf_s,389.8666666666667,389.8666666666667,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.0,3,mf,353.3333333333333,353.3333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.0,3,mf_s,382.3,382.3,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.3,0,mf,300.06666666666666,300.06666666666666,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.3,0,mf_s,341.1666666666667,341.1666666666667,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.3,1,mf,308.1666666666667,308.1666666666667,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.3,1,mf_s,343.26666666666665,343.26666666666665,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.3,2,mf,303.2,303.2,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.3,2,mf_s,342.6,342.6,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.3,3,mf,300.56666666666666,300.56666666666666,0.0,True
+E1 jobs.csv,prior_a1_b1,ws_r0.01,0.3,3,mf_s,334.96666666666664,334.96666666666664,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.0,0,mf,404.4,404.4,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.0,0,mf_s,418.6666666666667,418.6666666666667,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.0,1,mf,399.23333333333335,399.23333333333335,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.0,1,mf_s,421.93333333333334,421.93333333333334,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.0,2,mf,400.56666666666666,400.56666666666666,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.0,2,mf_s,414.1,414.1,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.0,3,mf,394.53333333333336,394.53333333333336,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.0,3,mf_s,416.23333333333335,416.23333333333335,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.3,0,mf,360.43333333333334,360.43333333333334,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.3,0,mf_s,372.3333333333333,372.3333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.3,1,mf,355.93333333333334,355.93333333333334,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.3,1,mf_s,367.1,367.1,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.3,2,mf,352.3666666666667,352.3666666666667,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.3,2,mf_s,372.76666666666665,372.76666666666665,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.3,3,mf,359.8333333333333,359.8333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,cm_g2.5,0.3,3,mf_s,368.8333333333333,368.8333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.0,0,mf,111.36666666666666,111.36666666666666,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.0,0,mf_s,112.8,112.8,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.0,1,mf,112.06666666666666,112.06666666666666,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.0,1,mf_s,113.3,113.3,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.0,2,mf,112.5,112.5,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.0,2,mf_s,112.83333333333333,112.83333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.0,3,mf,111.3,111.3,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.0,3,mf_s,113.73333333333333,113.73333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.3,0,mf,109.36666666666666,109.36666666666666,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.3,0,mf_s,110.13333333333334,110.13333333333334,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.3,1,mf,109.3,109.3,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.3,1,mf_s,110.06666666666666,110.06666666666666,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.3,2,mf,109.93333333333334,109.93333333333334,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.3,2,mf_s,110.66666666666667,110.66666666666667,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.3,3,mf,108.53333333333333,108.53333333333333,0.0,True
+E1 jobs.csv,prior_a1_b1,main,0.3,3,mf_s,108.3,108.3,0.0,True
+results_structural/control/er/beta_sweep.csv,alpha0_floor0.001,er,0.0,0,mf,411.53333333333336,411.53333333333336,0.0,True
+results_structural/control/er/beta_sweep.csv,alpha0_floor0.001,er,0.0,1,mf,415.76666666666665,415.76666666666665,0.0,True
+results_structural/control/er/beta_sweep.csv,alpha0_floor0.001,er,0.0,2,mf,414.8333333333333,414.8333333333333,0.0,True
+results_structural/control/er/beta_sweep.csv,alpha0_floor0.001,er,0.0,3,mf,411.8333333333333,411.8333333333333,0.0,True
+results_structural/control/er/beta_sweep.csv,alpha0_floor0.001,er,0.3,0,mf,368.46666666666664,368.46666666666664,0.0,True
+results_structural/control/er/beta_sweep.csv,alpha0_floor0.001,er,0.3,1,mf,366.23333333333335,366.23333333333335,0.0,True
+results_structural/control/er/beta_sweep.csv,alpha0_floor0.001,er,0.3,2,mf,364.4,364.4,0.0,True
+results_structural/control/er/beta_sweep.csv,alpha0_floor0.001,er,0.3,3,mf,365.0,365.0,0.0,True
+results_structural/control/ws_r0.2/beta_sweep.csv,alpha0_floor0.001,ws_r0.2,0.0,0,mf,387.6666666666667,387.6666666666667,0.0,True
+results_structural/control/ws_r0.2/beta_sweep.csv,alpha0_floor0.001,ws_r0.2,0.0,1,mf,390.6,390.6,0.0,True
+results_structural/control/ws_r0.2/beta_sweep.csv,alpha0_floor0.001,ws_r0.2,0.0,2,mf,385.43333333333334,385.43333333333334,0.0,True
+results_structural/control/ws_r0.2/beta_sweep.csv,alpha0_floor0.001,ws_r0.2,0.0,3,mf,394.1,394.1,0.0,True
+results_structural/control/ws_r0.2/beta_sweep.csv,alpha0_floor0.001,ws_r0.2,0.3,0,mf,335.6333333333333,335.6333333333333,0.0,True
+results_structural/control/ws_r0.2/beta_sweep.csv,alpha0_floor0.001,ws_r0.2,0.3,1,mf,347.26666666666665,347.26666666666665,0.0,True
+results_structural/control/ws_r0.2/beta_sweep.csv,alpha0_floor0.001,ws_r0.2,0.3,2,mf,343.76666666666665,343.76666666666665,0.0,True
+results_structural/control/ws_r0.2/beta_sweep.csv,alpha0_floor0.001,ws_r0.2,0.3,3,mf,341.23333333333335,341.23333333333335,0.0,True
+results_structural/control/ws_r0.01/beta_sweep.csv,alpha0_floor0.001,ws_r0.01,0.0,0,mf,348.9,348.9,0.0,True
+results_structural/control/ws_r0.01/beta_sweep.csv,alpha0_floor0.001,ws_r0.01,0.0,1,mf,353.06666666666666,353.06666666666666,0.0,True
+results_structural/control/ws_r0.01/beta_sweep.csv,alpha0_floor0.001,ws_r0.01,0.0,2,mf,343.6,343.6,0.0,True
+results_structural/control/ws_r0.01/beta_sweep.csv,alpha0_floor0.001,ws_r0.01,0.0,3,mf,353.3333333333333,353.3333333333333,0.0,True
+results_structural/control/ws_r0.01/beta_sweep.csv,alpha0_floor0.001,ws_r0.01,0.3,0,mf,300.06666666666666,300.06666666666666,0.0,True
+results_structural/control/ws_r0.01/beta_sweep.csv,alpha0_floor0.001,ws_r0.01,0.3,1,mf,308.1666666666667,308.1666666666667,0.0,True
+results_structural/control/ws_r0.01/beta_sweep.csv,alpha0_floor0.001,ws_r0.01,0.3,2,mf,303.2,303.2,0.0,True
+results_structural/control/ws_r0.01/beta_sweep.csv,alpha0_floor0.001,ws_r0.01,0.3,3,mf,300.56666666666666,300.56666666666666,0.0,True
+results_structural/control/cm_g2.5/beta_sweep.csv,alpha0_floor0.001,cm_g2.5,0.0,0,mf,404.4,404.4,0.0,True
+results_structural/control/cm_g2.5/beta_sweep.csv,alpha0_floor0.001,cm_g2.5,0.0,1,mf,399.23333333333335,399.23333333333335,0.0,True
+results_structural/control/cm_g2.5/beta_sweep.csv,alpha0_floor0.001,cm_g2.5,0.0,2,mf,400.56666666666666,400.56666666666666,0.0,True
+results_structural/control/cm_g2.5/beta_sweep.csv,alpha0_floor0.001,cm_g2.5,0.0,3,mf,394.53333333333336,394.53333333333336,0.0,True
+results_structural/control/cm_g2.5/beta_sweep.csv,alpha0_floor0.001,cm_g2.5,0.3,0,mf,360.43333333333334,360.43333333333334,0.0,True
+results_structural/control/cm_g2.5/beta_sweep.csv,alpha0_floor0.001,cm_g2.5,0.3,1,mf,355.93333333333334,355.93333333333334,0.0,True
+results_structural/control/cm_g2.5/beta_sweep.csv,alpha0_floor0.001,cm_g2.5,0.3,2,mf,352.3666666666667,352.3666666666667,0.0,True
+results_structural/control/cm_g2.5/beta_sweep.csv,alpha0_floor0.001,cm_g2.5,0.3,3,mf,359.8333333333333,359.8333333333333,0.0,True
+results_multigraph/main_study_fullbudget/beta_sweep.csv,alpha0_floor0.001,main,0.0,0,mf,111.36666666666666,111.36666666666666,0.0,True
+results_multigraph/main_study_fullbudget/beta_sweep.csv,alpha0_floor0.001,main,0.0,1,mf,112.06666666666666,112.06666666666666,0.0,True
+results_multigraph/main_study_fullbudget/beta_sweep.csv,alpha0_floor0.001,main,0.0,2,mf,112.5,112.5,0.0,True
+results_multigraph/main_study_fullbudget/beta_sweep.csv,alpha0_floor0.001,main,0.0,3,mf,111.3,111.3,0.0,True
+results_multigraph/main_study_fullbudget/beta_sweep.csv,alpha0_floor0.001,main,0.3,0,mf,109.36666666666666,109.36666666666666,0.0,True
+results_multigraph/main_study_fullbudget/beta_sweep.csv,alpha0_floor0.001,main,0.3,1,mf,109.3,109.3,0.0,True
+results_multigraph/main_study_fullbudget/beta_sweep.csv,alpha0_floor0.001,main,0.3,2,mf,109.93333333333334,109.93333333333334,0.0,True
+results_multigraph/main_study_fullbudget/beta_sweep.csv,alpha0_floor0.001,main,0.3,3,mf,108.53333333333333,108.53333333333333,0.0,True

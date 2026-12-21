@@ -156,3 +156,50 @@ finished jobs.
 - `transition_check.csv`: the analytic transition law against `simulator.simulate_step` (max deviation 0.006).
 - Outputs: `exact_dp/per_instance.csv`, `exact_dp/summary.csv` (mean, min, 10th percentile of value/V*, share
   within 1%), `exact_dp/run_meta.json`.
+
+## E5 and E6 (sensitivity and runtime scaling)
+
+### `experiments/run_revision_sensitivity.py` (E5, fairness floor and Beta prior)
+
+- Same graphs, beta grid, q, trials, seeds, budget and horizon as E1 (`er`, `ws_r0.2`, `ws_r0.01`,
+  `cm_g2.5`, `main`; beta in {0, 0.3}; trials 0..3). Runs go through `revision_common.controller_run`.
+- RG16 is not re-run: the reference is the stored E1 `rg16` row of the same (graph, beta, trial).
+  `gap_pct_vs_rg16 = 100 * (X - RG16) / RG16`.
+- Settings:
+  - (a) fairness floor: `alpha_fair` in {0.0 (the E1 default; `DEFAULT_ALPHA_FAIR` of the structural and
+    main configs), -8.0} x `u_floor` in {1e-2, 1e-3, 1e-4}, Beta(1,1) prior.
+  - (b) prior: (alpha0, beta0) in {(1,1), (0.5,0.5), (1,9)}, `alpha_fair` 0.0, `u_floor` 1e-3.
+  - Policies in every setting: `mf` (spillover 0) and `mf_s` (spillover 1.0, exact).
+- Summary CI: t-interval (95%, 19 df) over the 20 graph-trial units; each unit is the mean of its two
+  betas. Mean min-group reach is over all 40 jobs of the setting and policy.
+- Reproduction check (`reproduction_check.csv`, 200 rows): the default-setting `mf` and `mf_s` runs
+  (both `alpha0_floor0.001` and `prior_a1_b1`, which are the E1 configuration) against the stored E1
+  rows, and `mf` against the stored structural / main beta-sweep rows. 200/200 match exactly
+  (max |diff| = 0).
+- Outputs (`sensitivity/`): `checkpoint.jsonl`, `jobs.csv` (one row per setting, policy, graph, beta,
+  trial), `summary.csv` (one row per experiment, setting, policy; per-graph mean gaps in `gap_<graph>`
+  columns), `reproduction_check.csv`.
+- Findings: the floor has no effect on the means (identical to two decimals in the summary; it changes
+  the outcome of 8 of the 80 graph, beta, trial, policy jobs, so it binds only occasionally). Setting
+  alpha_fair = -8 changes every job relative to alpha 0 but moves the mean gap by under 0.5 points.
+  The prior barely matters: (1,9) shifts `mf_s` by +0.7 points and `mf` by +0.4 points, and all
+  CIs overlap.
+
+### `experiments/run_scaling_spillover.py` (E6, runtime with the spillover correction)
+
+- Same graphs, sizes, budgets, state construction, repeats (5) and timing method as
+  `run_scaling_benchmark.py` (BA m=3, 3 groups, seed 42, budget max(20, n//20), one `choose_actions`
+  call, median). Two variants are timed in the same run and interleaved repeat by repeat: `current`
+  (no spillover) and `current_S` (spillover 1.0, exact).
+- The three stored curves are not re-run. The figure reads them from
+  `results_multigraph/diagnostics/runtime_scaling.csv`.
+- Outputs:
+  - `scaling_spillover/runtime_scaling_spillover.csv`: `n, m, budget, repeats, current_s, current_S_s,
+    ratio_S_over_current`.
+  - `paper/eswa/figures/runtime_scaling.png` (overwritten): the three stored curves plus the `current_S`
+    curve, with power-law fits over n >= 1000 and the O(n) reference line anchored at the stored
+    `current` point at n = 1000, as before.
+- Result: the spillover correction costs no measurable time (ratio 0.88 to 1.06 across n; 1.02 at
+  n = 100000). The log-log slope of `current_S` over n >= 1000 is 1.15 (stored `current` 1.17). A check
+  on n = 1000 confirmed the spillover path is active: 20 of the 1000 nodes get a different action from the
+  no-spillover run.

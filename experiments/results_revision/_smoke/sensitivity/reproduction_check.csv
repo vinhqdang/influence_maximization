@@ -1,0 +1,4 @@
+source,setting,graph,beta,trial,algorithm,time_avg_spread,stored_time_avg_spread,max_abs_diff,match_1e9
+E1 jobs.csv,alpha0_floor0.001,er,0.3,0,mf,368.46666666666664,368.46666666666664,0.0,True
+E1 jobs.csv,alpha0_floor0.001,er,0.3,0,mf_s,373.96666666666664,373.96666666666664,0.0,True
+results_structural/control/er/beta_sweep.csv,alpha0_floor0.001,er,0.3,0,mf,368.46666666666664,368.46666666666664,0.0,True

@@ -37,26 +37,25 @@
 Organisations that run sustained campaigns must decide each round whom in a social network to contact on a
 limited budget. Classical influence-maximization methods assume that adoption is
 permanent and that every additional active contact helps, and
-restless-bandit methods score each node without regard to its
-neighbours. We study budgeted sequential control of a non-progressive
+restless-bandit formulations treat arms as independent or allow only
+positive externalities. We study budgeted sequential control of a non-progressive
 spreading process in which active contacts either persuade or backfire
-and adopters lapse. An adopter's one-round dropout probability is then
-non-monotone in its number of active contacts, and the spread is not
-submodular in general, so the classical greedy guarantee does not
-apply. We propose MF-BWI-Fair, a policy that learns
+and adopters lapse. An adopter's one-round dropout probability can then
+become non-monotone in its number of active contacts, and the spread is not
+submodular in general, which voids the classical greedy guarantee. Our policy, MF-BWI-Fair, learns
 transmission, backfire and lapse rates with a Bayesian posterior, ranks
 nodes by a closed-form Lagrangian index under a per-round budget, and
-weights rewards for group fairness, and MF-BWI-Fair+S, which also credits
-each node with its one-round effect on its neighbours. A decision takes
+weights rewards for group fairness; MF-BWI-Fair+S also credits each
+node with its one-round effect on its neighbours. A decision takes
 about 2\,s on $10^5$ nodes. In simulations on 19 networks, MF-BWI-Fair+S is within 2.7\% of an oracle repeated-greedy
 planner with true parameters on all but two graphs (6\% and 8\%
 behind); without the correction the gap reaches 17\% on
-sparse, highly clustered graphs. On graphs small enough for exact
-dynamic programming, MF-BWI-Fair with known parameters attains 97\% of
-the optimum. A planner given the same estimated parameters is as
-accurate overall but about 30 times slower, and MF-BWI-Fair+S stays
-level with a planner using the nominal model when recovery or backfire
-depart from it.
+sparse, highly clustered graphs. On 80 graphs small enough for exact
+dynamic programming, the base and corrected policies with known
+parameters and no fairness weighting attain 97.1\% and 96.0\% of the
+optimum. On five 500-node graphs a rollout planner on the same
+estimated parameters is, on average, within 2\% of MF-BWI-Fair+S
+(5.8\% ahead on the most clustered) but about 30 times slower.
 \end{abstract}
 
 \begin{keyword}
@@ -136,7 +135,7 @@ active one, within a budget, without knowing $p$, $\beta$ or $q$. Our
 contributions are as follows.
 
 \begin{enumerate}
-\item \textbf{A fast decision policy, MF-BWI-Fair.} It tracks the
+\item \textbf{A fast, provably indexable decision policy, MF-BWI-Fair.} It tracks the
   unknown rates with a Bayesian posterior, computes each node's
   one-step activation and deactivation probabilities from the observed
   states of its neighbours with a mean-field kernel, solves a
@@ -147,9 +146,10 @@ contributions are as follows.
   Relative to the index template of Killian et
   al.~\cite{killian2021beyond}, the arms' transition probabilities are
   computed every round from a learned network model with backfire, the arm has two costly actions,
-  and the index is available in closed form. A decision takes about
+  and we prove that the arm is indexable and give its index in closed
+  form (Theorem~\ref{thm:indexability}). A decision takes about
   2\,s on a graph with $10^5$ nodes.
-\item \textbf{A spillover correction.} MF-BWI-Fair+S adds to each node's
+\item \textbf{A state-dependent spillover correction.} MF-BWI-Fair+S adds to each node's
   reward the expected one-round change it causes in its neighbours'
   activation probabilities, at $12$--$46\%$ extra runtime on our
   synthetic benchmarks (Section~\ref{sec:spillover}). Most of its gain
@@ -168,13 +168,16 @@ contributions are as follows.
   there by $17\%$, with or without backfire. Budget-matched IMM
   re-seeding with maintenance and the true parameters is $1.5$--$1.7\%$
   ahead on the dense real graphs. On small graphs solved exactly by
-  dynamic programming, MF-BWI-Fair given the true parameters attains
-  $97\%$ of the optimum on average. Component ablations show that the network model is the
+  dynamic programming, MF-BWI-Fair given the true parameters, with one
+  group and no fairness weighting, attains $97\%$ of the optimum on
+  average, and MF-BWI-Fair+S $96\%$. Component ablations show that the network model is the
   largest single ingredient: a network-blind index policy trails by
-  $16\%$. Repeated greedy run on the estimated parameters matches
-  MF-BWI-Fair+S overall at about 30 times the runtime, and is better on
-  the most clustered graph. The results survive two departures from the
-  assumed dynamics and fixed misspecified parameters, and the gaps are
+  $16\%$. Repeated greedy run on the estimated parameters is, pooled
+  over five graphs, within $\pm2\%$ of MF-BWI-Fair+S (paired equivalence
+  test) at about 30 times the runtime, and is better on
+  the most clustered graph. The relative performance holds under two
+  departures from the assumed dynamics and under fixed misspecified
+  parameters, and the gaps are
   stable over fresh graph realizations (Section~\ref{sec:results-robust}). From these results we derive guidance
   on which controller to deploy (Section~\ref{sec:implications}).
 \item \textbf{Properties of the model that constrain the design.} The
@@ -466,7 +469,8 @@ $f(1)>f(0)$, which is
 \begin{equation}
 q<\frac{\beta(1-p)}{1+\beta(1-p)} .
 \end{equation}
-For small $p$ the two agree to first order; for $p=0.5$, $\beta=0.5$,
+Both thresholds tend to $\beta/(1+\beta)$ as $p\to0$; their difference
+is $\beta p/(2(1+\beta))+O(p^2)$, of order $p$. For $p=0.5$, $\beta=0.5$,
 $q=0.25$ the slope at $0$ is positive but $f(1)=0.219<f(0)=0.25$. Under the weighted-cascade
 convention, $p_{uv}=1/d_v$ for an in-degree-$d_v$ node, the edge
 probability shrinks with degree and the protective range can disappear.
@@ -658,7 +662,7 @@ f_\beta(S_{\mathrm{sand}})\ge\max\left\{\frac{f_\beta(S_U)}{U(S_U)},\,
 \frac{L(S^\star)}{f_\beta(S^\star)}\right\}\Big(1-\frac1e\Big)f_\beta(S^\star)
 \ge\chi\Big(1-\frac1e\Big)\mathrm{OPT}_\beta ,
 \end{equation}
-with $\chi\eqdef\min_{|S|\le k}L(S)/U(S)$.
+with $\chi\eqdef\min\{L(S)/U(S):|S|\le k,\ U(S)>0\}$.
 \end{theorem}
 The first term gives a certificate that can be computed on every instance
 by simulation,
@@ -679,8 +683,24 @@ self-edges on a witness path gives the following bound.
 \label{prop:rho-bound}
 $\chi\ge(1-\delta_{\max})^T$, where $\delta_{\max}\eqdef\max_v\delta_v$.
 \end{proposition}
+\begin{proof}
+Couple the $L$- and $U$-processes so that every positive trial and every
+recovery trial has the same outcome in both, and give each node in each
+round an extra independent kill event with probability $\delta_v$, which
+the $L$-process applies and the $U$-process ignores; this realizes the
+inflated recovery $q'_v$. Fix a seed set $S$ with $U(S)>0$ and a
+realization of the $U$-process, and suppose node $v$ is active at round
+$t$ in it. Tracing back the trial that activated or kept $v$ active at
+each round gives a witness path of at most $t\le T$ node--round pairs
+from a seed to $(v,t)$, each kept active by a trial that also succeeds in
+the $L$-process. If none of the at most $T$ extra kill events on the path
+fires, an event of probability at least $(1-\delta_{\max})^T$ that is
+independent of the $U$-realization, then $v$ is active at round $t$ in
+the $L$-process. Taking expectations over $v$, $t$ and the realization
+gives $L(S)\ge(1-\delta_{\max})^TU(S)$. $\blacksquare$
+\end{proof}
 On our benchmark this bound is below $10^{-3}$ for $\beta\ge0.3$, while the
-certificate~(\ref{eq:certificate}) is $0.43$--$0.52$
+Monte Carlo estimate of the certificate~(\ref{eq:certificate}) is $0.43$--$0.52$
 (Section~\ref{sec:results-certificate}).
 
 \textbf{Hardness.} The $1-1/e$ barrier of max-$k$-cover~\cite{feige1998threshold}
@@ -716,9 +736,12 @@ $1-1/e$ (Remark~\ref{thm:hardness}).
 
 \textbf{Information.} The parameters $p_{uv}$, $\beta$ and $q_v$ are
 unknown. After each round the controller observes the new state and the
-outcome of every Bernoulli trial that was drawn: the positive and
-backfire trials on arcs from active nodes and the recovery trials of
-active nodes (Section~\ref{sec:algorithm}). This is a strong assumption.
+outcome of every Bernoulli trial that was drawn. Trials are drawn only
+for nodes that receive NONE: for such a node $v$ and each active
+in-neighbour $u$, a positive trial on $(u,v)$ whatever the state of $v$,
+and a backfire trial on $(u,v)$ if $v$ is active; and a recovery trial at
+$v$ if $v$ is active. A node under CONVERT or MAINTAIN draws no trials
+and yields no observations. This is a strong assumption.
 It corresponds to a programme that records, for each contact, whether it
 was persuaded or put off and whether a lapse was spontaneous; when only
 adoption states are recorded, the parameters must be estimated
@@ -745,9 +768,34 @@ would.
 the per-node process have closed-form values, the optimal value is
 convex and piecewise linear in $\lambda$, and each arm is indexable: the
 set of prices at which paying is optimal is an interval
-$[0,\lambda^\star_v)$ with a closed-form endpoint
-(Theorem~\ref{thm:indexability}). \ref{sec:index} gives the
-closed forms and the proof.
+$[0,\lambda^\star_v)$ with a closed-form endpoint.
+\begin{theorem}[Indexability and closed-form index]
+\label{thm:indexability}
+Consider one arm with reward $w>0$ per round in the active state, discount
+$\gamma\in(0,1)$, costs $c_C,c_M>0$, and natural (NONE) transition
+probabilities $a$ ($0\to1$) and $b$ ($1\to0$), and let the paid action be taken
+only when it is strictly better than NONE. Define
+\[
+H(z)\eqdef z-\max\{\gamma(1-b)z,\;\gamma z-c_M\}+\max\{\gamma a z,\;\gamma z-c_C\},
+\]
+\[
+\theta_0\eqdef\frac{c_C}{\gamma(1-a)},\qquad \theta_1\eqdef\frac{c_M}{\gamma b}.
+\]
+Then the set of prices at which the paid action is optimal at state $s$
+is the down-set $[0,\lambda^\star_s)$ with
+\[
+\lambda^\star_s=\frac{w}{H(\theta_s)},
+\]
+where $\lambda^\star_0=0$ (never paid) if $a=1$ and $\lambda^\star_1=0$
+if $b=0$. In particular the arm is indexable.
+\end{theorem}
+The proof is in \ref{sec:index}, together with the closed forms of
+the four policies. Sufficient conditions for the indexability of
+two-state restless bandits are known~\cite{akbarzadeh2022conditions};
+what Theorem~\ref{thm:indexability} adds is an explicit index for the
+case of two forced actions with state-dependent costs (CONVERT at $s=0$,
+MAINTAIN at $s=1$), which lets the controller rank all nodes with one
+closed-form evaluation each.
 
 \textbf{Evaluation.} We evaluate policies on the original problem, by
 the time-averaged spread $\frac1T\sum_t|A_t|$ and the minimum group
@@ -764,15 +812,13 @@ Figure~\ref{fig:pipeline}. Each round:
 \item \textbf{Bayesian posterior tracking.} Each positive-trial
   probability $p^+_{uv}=p_{uv}$, backfire probability
   $p^-_{uv}=\beta p_{uv}$ and recovery probability $q_v$ has an
-  independent $\mathrm{Beta}(1,1)$ prior. Every drawn trial is observed
-  (Section~\ref{sec:index-short}): a positive trial on each arc from an
-  active node, a backfire trial on each such arc into an active node,
-  and a recovery trial at each active node that received no action; a
-  success adds one to the first Beta parameter and a failure to the
-  second. Trials are not drawn for nodes under CONVERT or MAINTAIN, so
-  these yield no observations. The tracker does not impose
-  $p^-_{uv}=\beta p^+_{uv}$; it estimates the two separately, which also
-  allows edge-specific backfire. The policy uses the posterior means in
+  independent $\mathrm{Beta}(1,1)$ prior. Every drawn trial, as defined
+  in Section~\ref{sec:index-short}, is observed; a success adds one to
+  the first Beta parameter and a failure to the second. The tracker does
+  not impose $p^-_{uv}=\beta p^+_{uv}$; it estimates the two separately,
+  so the posterior is that of a working model with more free parameters
+  than the simulator (it allows edge-specific backfire, and an estimate
+  $\hat p^-_{uv}>\hat p^+_{uv}$ is possible). The policy uses the posterior means in
   place of the true parameters, that is, certainty-equivalent control;
   it does not value exploration.
 \item \textbf{Belief field.} Each node's MDP needs the probability that
@@ -955,8 +1001,9 @@ averaged over the rounds so far, initialized at the first decision from
 the initial state. To keep the weights finite when a group has no active
 node, $u_g$ is floored at $u_{\min}=10^{-3}$; at $\alpha=0$ such a group
 then has weight $1000$, and at $\alpha=-8$ the floor caps the weight at
-$10^{27}$, so any group with zero reach takes priority over all reached
-groups. On the main benchmark no node is active at the start, so every
+$10^{27}$, so a group with zero reach dominates the welfare weights;
+whether its nodes are also ranked first depends on their transition
+probabilities and costs, which enter the index as well. On the main benchmark no node is active at the start, so every
 group starts at the floor with equal weights; once nodes are converted
 the running averages rise above the floor, which then binds only for a
 group that stays unreached.
@@ -1254,7 +1301,7 @@ $2.2\%$ of RG$_{16}$ in either direction, at 5--13 times less compute;
 RG$_{64}$ is ahead by $1.3$--$2.3\%$ on the two block models and tied on
 \texttt{barabasi\_albert}. With the correction MF-BWI-Fair+S is ahead
 of RG$_{16}$ on \texttt{large\_sbm} and \texttt{barabasi\_albert}
-($+1.5$ and $+2.1\%$) and level with it on \texttt{small\_sbm} ($+0.3\%$,
+($+1.5$ and $+2.1\%$) and not distinguishable from it on \texttt{small\_sbm} ($+0.3\%$,
 an interval that includes zero). The correction does
 nothing on \texttt{barabasi\_albert}, where the uncorrected policy is
 already ahead of RG$_{16}$. On \texttt{large\_community\_sbm} (1{,}065
@@ -1278,7 +1325,7 @@ acting every round on the main benchmark, where spread decays from a
 fully seeded graph, but on \texttt{real\_facebook\_3437} it is the best
 method we tested, ahead of RG$_{64}$ (455.6 against 442.8). Re-seeding
 with maintenance is ahead of MF-BWI-Fair by $2.3$--$3.4\%$ on the three
-real graphs, about level with RG$_{16}$, and the correction reduces this
+real graphs, close to RG$_{16}$, and the correction reduces this
 to $1.5$--$1.7\%$. On the main benchmark both controllers are
 $7.5$--$8.4\%$ ahead of it. On dense graphs a cheap heuristic with the right
 action structure and the true parameters is as strong as the rollout
@@ -1454,7 +1501,7 @@ two sweeps on \texttt{barabasi\_albert}, where the gap changes by less
 than $0.2$ points. The largest gains are on the clustered sparse graphs:
 from $-17.2$ to $-8.0\%$ on the Watts--Strogatz graph with $r=0.01$, from
 $-7.8$ to $-0.9\%$ with $r=0.2$, and from $-17.1$ to $-6.0\%$ on
-ca-GrQc. On the controlled families MF-BWI-Fair+S is level with or ahead
+ca-GrQc. On the controlled families MF-BWI-Fair+S is not significantly behind, or is ahead
 of RG$_4$ except on the regular graph and the most clustered graph, and
 $3.8$--$7.1\%$ ahead of budget-matched IMM re-seed+maintain. Rerunning
 the corrected controller with the correction switched off reproduces all
@@ -1525,17 +1572,26 @@ independent-arm restless-bandit treatment of the problem. It is
 $15.7\%$ behind RG$_{16}$, against $7.1\%$ for MF-BWI-Fair, and $43\%$
 behind on the most clustered graph, so reading the dynamics through the
 network is the largest single ingredient. Planning ahead is the second:
-the myopic variant ($\gamma=0.01$) loses $11.3\%$. Replacing the
+the near-myopic variant ($\gamma=0.01$, which values almost only the
+next round) loses $11.3\%$. Replacing the
 posterior means with the true parameters closes about two points of the
 gap ($-5.0\%$), so learning costs little. Switching the fairness weights
 off ($\alpha=1$) leaves spread almost unchanged ($-7.9\%$) and lowers
 min-group reach from $0.757$ to $0.725$. The spillover correction brings
 the gap to $-2.6\%$. The last row is the strongest deployable comparator
 we found: repeated greedy given the parameters that MF-BWI-Fair
-estimates, re-estimated every round. It is level with MF-BWI-Fair+S
-overall ($-2.1\%$ against $-2.6\%$, overlapping intervals), better on
-the most clustered graph ($-2.3$ against $-7.9\%$) and worse on the
-configuration-model and Erd\H{o}s--R\'enyi graphs, but it takes
+estimates, re-estimated every round. Its pooled gap is $-2.1\%$
+against $-2.6\%$ for MF-BWI-Fair+S. The paired difference
+(MF-BWI-Fair+S minus RG$_{16}$-est, relative to the latter, graph--trial
+pairs as units) is $-0.5\%$ (95\% CI $[-1.9,0.8]$); a two one-sided test
+establishes equivalence within a margin of $\pm2\%$ ($p=0.016$) but not
+within $\pm1\%$ ($p=0.23$). We report both margins because no margin
+was fixed in advance; $2\%$ is of the order of the trial-to-trial
+variation of the gap on these graphs, and the pooled test hides the
+graph dependence below. The difference depends on the graph: the
+rollout planner is $5.8\%$ ahead on the most clustered graph
+($[3.8,7.7]$), while MF-BWI-Fair+S is ahead by $1.7\%$ on the
+configuration-model and $1.1\%$ on the Erd\H{o}s--R\'enyi graph. It takes
 $7.4$\,s per run on $n=500$ against $0.25$\,s, about 30 times longer.
 Rerunning MF-BWI-Fair and RG$_{16}$ in this harness reproduces all 72
 stored results exactly.
@@ -1548,17 +1604,17 @@ pools all 40 jobs, with a 95\% $t$-interval over the 20 graph--trial
 pairs. Runtime is the mean time of
 one 30-round run on the $n=500$ graphs. Min-group reach (pooled):
 RG$_{16}$ 0.817, MF-BWI-Fair 0.757, +S 0.795, RG$_{16}$ estimated
-0.797, network-blind 0.675.}
+0.797, network-blind 0.675. Near-myopic is MF-BWI-Fair with $\gamma=0.01$.}
 \label{tab:components}
 \footnotesize
 \setlength{\tabcolsep}{2pt}
 \begin{tabular}{lcccccccc}
 \toprule
-Policy & main & ER & WS $0.2$ & WS $0.01$ & CM & All [95\% CI] & s/run \\
+Policy & main & ER & WS $0.2$ & WS $0.01$ & CM & All [CI] & s/run \\
 \midrule
 Network-blind index        & $-2.0$ & $-7.8$ & $-15.2$ & $-43.0$ & $-10.5$ & $-15.7$ [$-22.6,-8.8$] & 0.12 \\
-MF-BWI-Fair, myopic        & $-0.9$ & $-5.7$ & $-11.0$ & $-29.5$ & $-9.6$  & $-11.3$ [$-16.0,-6.7$]  & 0.23 \\
-MF-BWI-Fair, $\alpha=1$    & $-0.8$ & $-4.0$ & $-8.3$  & $-20.2$ & $-6.2$  & $-7.9$ [$-11.1,-4.7$]   & 0.24 \\
+Near-myopic          & $-0.9$ & $-5.7$ & $-11.0$ & $-29.5$ & $-9.6$  & $-11.3$ [$-16.0,-6.7$]  & 0.23 \\
+MF-BWI-Fair, $\alpha{=}1$  & $-0.8$ & $-4.0$ & $-8.3$  & $-20.2$ & $-6.2$  & $-7.9$ [$-11.1,-4.7$]   & 0.24 \\
 MF-BWI-Fair                & $-0.9$ & $-3.9$ & $-7.7$  & $-17.3$ & $-6.0$  & $-7.1$ [$-9.8,-4.5$]    & 0.25 \\
 MF-BWI-Fair, true par.   & $+1.0$ & $-1.1$ & $-6.2$  & $-16.2$ & $-2.5$  & $-5.0$ [$-8.0,-2.1$]    & 0.15 \\
 MF-BWI-Fair+S              & $-0.1$ & $-1.9$ & $-1.2$  & $-7.9$  & $-2.1$  & $-2.6$ [$-4.0,-1.3$]    & 0.25 \\
@@ -1575,8 +1631,13 @@ $p^+_{uv}\sim U(0.05,0.3)$, $\beta\in\{0,0.3,0.6\}$, $q\in\{0.05,0.2\}$,
 two initially active nodes, $B=5$, $T=6$) and computed $V^*$ by backward
 induction over all $2^n$ states and all feasible action sets. The index
 policies were given the true parameters and evaluated exactly by the
-same recursion. Table~\ref{tab:exact-dp} reports the ratio to $V^*$.
-MF-BWI-Fair attains $97.5\%$ and $96.7\%$ of the optimum on average and
+same recursion. All nodes form one group and $\alpha_{\mathrm{fair}}=1$,
+so the welfare weights are constant and every policy's action is a
+function of the current state alone; with several groups and
+$\alpha_{\mathrm{fair}}\ne1$ the running group averages would have to
+enter the DP state. Table~\ref{tab:exact-dp} reports the ratio to $V^*$.
+MF-BWI-Fair attains $97.5\%$ and $96.7\%$ of the optimum on average
+($97.1\%$ over all 80 instances) and
 is within $1\%$ of it on half of the instances; its worst instance is at
 $87\%$. RG$_{16}$, evaluated by 2{,}000 Monte Carlo episodes, attains
 $91$--$92\%$; on these short horizons its two-step lookahead is the
@@ -1587,8 +1648,9 @@ round, the index alone already picks nearly the optimal action.
 \begin{table}[!tbp]
 \centering
 \caption{Ratio of expected cumulative activity to the exact optimum $V^*$
-on small graphs (40 instances per size). ``Within 1\%'' is the share of
-instances with ratio at least 0.99.}
+on small graphs (40 instances per size; known parameters, one group,
+$\alpha_{\mathrm{fair}}=1$). ``Within 1\%'' is the share of instances with
+ratio at least 0.99. ``Near-myopic'' is MF-BWI-Fair with $\gamma=0.01$.}
 \label{tab:exact-dp}
 \footnotesize
 \begin{tabular}{lcccccc}
@@ -1599,7 +1661,7 @@ Policy & mean & min & within 1\% & mean & min & within 1\% \\
 \midrule
 MF-BWI-Fair       & 0.975 & 0.871 & 58\% & 0.967 & 0.867 & 50\% \\
 MF-BWI-Fair+S     & 0.960 & 0.762 & 50\% & 0.960 & 0.833 & 50\% \\
-MF-BWI-Fair, myopic & 0.950 & 0.768 & 40\% & 0.948 & 0.705 & 35\% \\
+MF-BWI-Fair, near-myopic & 0.950 & 0.768 & 40\% & 0.948 & 0.705 & 35\% \\
 RG$_{16}$         & 0.907 & 0.810 & 0\%  & 0.921 & 0.861 & 0\% \\
 Maintain by degree & 0.784 & 0.554 & 0\% & 0.785 & 0.509 & 0\% \\
 No action         & 0.587 & 0.401 & 0\%  & 0.595 & 0.412 & 0\% \\
@@ -1638,7 +1700,7 @@ where the backfire probability is $1.5\beta p$ when three or more
 in-neighbours are active and $0.5\beta p$ otherwise. In both cases the
 controllers learn from the observed trials and RG$_{16}$ plans with the
 true base parameters, so it shares the controllers' wrong model. Under
-lapse MF-BWI-Fair+S is level with RG$_{16}$ ($+0.1\%$, CI
+lapse MF-BWI-Fair+S is not distinguishable from RG$_{16}$ ($+0.1\%$, CI
 $[-0.4,0.6]$) and MF-BWI-Fair is $3.2\%$ behind; under dose the figures
 are $-0.4$ and $-4.3\%$. One-shot IMM seeding with one round's budget
 falls $27$--$31\%$ behind. (c) We also removed learning: the controllers got
@@ -1646,25 +1708,77 @@ fixed parameter values with $p$ halved and $q$ doubled (pessimistic) or
 the reverse (optimistic), and RG$_{16}$ got the same values. With a
 pessimistic model MF-BWI-Fair+S ends $2.3\%$ \emph{ahead} of RG$_{16}$
 ($[1.4,3.1]$), and with an optimistic one $2.2\%$ ahead
-($[1.3,3.2]$), while MF-BWI-Fair is within $1.6\%$. The index policy
-degrades less than the sampled planner when the parameters are wrong.
+($[1.3,3.2]$), while MF-BWI-Fair is within $1.6\%$. Comparing each
+policy with itself on the same instances shows that neither is
+detectably sensitive to a factor-two error on average: RG$_{16}$ with
+the wrong values differs from RG$_{16}$ with the true ones by $-0.1\%$
+(95\% CI $[-1.0,0.8]$, pessimistic) and $-0.2\%$ ($[-1.0,0.6]$,
+optimistic), and MF-BWI-Fair with the wrong fixed values differs from
+MF-BWI-Fair with the true parameters by $+0.6\%$ ($[-0.4,1.5]$) and
+$0.0\%$ ($[-0.9,0.9]$); individual pairs vary by up to about $3\%$. We
+have no run of MF-BWI-Fair+S with the true parameters, so this
+self-comparison covers RG$_{16}$ and the base policy only. Both index policies with fixed wrong values do
+$1.9$--$3.0\%$ better than with online learning from the uniform prior,
+which measures the early cost of learning rather than a benefit of the
+wrong values. We therefore claim relative performance under these
+departures, not that the index policy degrades less than the planner.
+
+\textbf{Prior and fairness floor.} On the component benchmark we varied
+the prior and the welfare floor, rerunning both index policies on the
+same trials (the default settings reproduce the stored runs exactly).
+With a Jeffreys prior $\mathrm{Beta}(0.5,0.5)$ the gaps of MF-BWI-Fair
+and MF-BWI-Fair+S move from $-7.1$ and $-2.6\%$ to $-7.0$ and $-2.5\%$;
+with an informative $\mathrm{Beta}(1,9)$ (prior mean $0.1$) to $-6.7$ and
+$-2.0\%$, and min-group reach rises slightly, from $0.795$ to $0.804$ for
+MF-BWI-Fair+S. Paired over graph--trial pairs, the Jeffreys prior
+changes the gap by an insignificant $+0.1$ points for both policies,
+while the informative prior improves it by $0.44$ ($[0.12,0.75]$) and
+$0.68$ ($[0.39,0.97]$) points: prior knowledge of the order of
+magnitude of the rates helps, but only a little. The floor $u_{\min}\in\{10^{-2},
+10^{-3},10^{-4}\}$ leaves the mean gaps unchanged to two decimals at
+$\alpha_{\mathrm{fair}}=0$ and moves them by at most $0.02$ points at
+$\alpha_{\mathrm{fair}}=-8$, although it changes the outcome of 8 of the
+80 runs per setting. Strong fairness ($\alpha_{\mathrm{fair}}=-8$)
+raises min-group reach from $0.795$ to $0.800$ for MF-BWI-Fair+S at no
+measurable cost in spread.
 
 \textbf{Graph realizations.} The structural results of
 Section~\ref{sec:results-control-structure} use one instance of each
 synthetic family. We drew eight fresh instances of each of the nine
 families ($\beta\in\{0,0.3\}$, two trials each, 288 jobs) and treat the
-instance as the unit of analysis. The between-instance standard
-deviation of the gap is $0.4$--$1.1$ points for both policies. The
-three hardest families of the single-instance study stay the hardest:
-the most clustered Watts--Strogatz graph
-gives the largest gaps ($-18.1\%$ for MF-BWI-Fair, $-6.4\%$ with the
-correction), followed by the $r=0.2$ graph ($-8.7$ and $-1.5\%$) and
-the configuration model ($-5.7$ and $-1.9\%$); the remaining families
-lie between $-2.2$ and $-4.2\%$ without and $-0.9$ and $-1.9\%$ with the
-correction. The correction improves the gap on every family, by $2.0$
-to $11.7$ points (95\% CI $[10.6,12.7]$ on the most clustered graph),
-except on the regular graph, where the $0.3$-point gain is not
-significant ($[-0.0,0.7]$).
+instance as the unit of analysis (Table~\ref{tab:realizations}). The
+between-instance standard deviation of the gap is $0.4$--$1.1$ points
+for both policies. The three hardest families of the single-instance
+study stay the hardest, in the same order; the other six lie within
+$2.2$--$4.2\%$ of RG$_{16}$ without and $0.9$--$1.9\%$ with the
+correction. The correction improves the gap on every family except the
+regular graph, where the $0.3$-point gain is not significant.
+
+\begin{table}[!tbp]
+\centering
+\caption{Spread gap (\%) to RG$_{16}$ over eight fresh instances of each
+synthetic family (instance means; 95\% $t$-intervals with the instance as
+unit). $C$ is the mean average clustering coefficient. Families are
+sorted by the gap of MF-BWI-Fair.}
+\label{tab:realizations}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Family & $C$ & MF-BWI-Fair & MF-BWI-Fair+S & Difference (pp) \\
+\midrule
+WS, $r=0.01$ & 0.58 & $-18.1$ [$-18.8,-17.4$] & $-6.4$ [$-7.1,-5.7$] & $+11.7$ [$+10.6,+12.7$] \\
+WS, $r=0.2$ & 0.32 & $-8.7$ [$-9.4,-7.9$] & $-1.5$ [$-1.9,-1.1$] & $+7.2$ [$+6.6,+7.7$] \\
+CM, $\nu=2.5$ & 0.03 & $-5.7$ [$-6.3,-5.1$] & $-1.9$ [$-2.3,-1.5$] & $+3.8$ [$+3.2,+4.4$] \\
+SBM, $\mu=0.05$ & 0.04 & $-4.2$ [$-5.1,-3.2$] & $-1.6$ [$-2.1,-1.2$] & $+2.5$ [$+2.0,+3.0$] \\
+WS, $r=1$ & 0.01 & $-3.5$ [$-4.0,-2.9$] & $-1.3$ [$-1.6,-0.9$] & $+2.2$ [$+1.8,+2.7$] \\
+Erd\H{o}s--R\'enyi & 0.01 & $-3.4$ [$-3.8,-3.0$] & $-1.2$ [$-1.5,-0.9$] & $+2.2$ [$+1.8,+2.6$] \\
+SBM, $\mu=0.2$ & 0.03 & $-3.3$ [$-3.9,-2.8$] & $-0.9$ [$-1.3,-0.6$] & $+2.4$ [$+2.0,+2.8$] \\
+SBM, $\mu=0.5$ & 0.01 & $-3.2$ [$-3.7,-2.7$] & $-1.2$ [$-1.7,-0.8$] & $+2.0$ [$+1.6,+2.4$] \\
+Random regular & 0.01 & $-2.2$ [$-2.8,-1.6$] & $-1.9$ [$-2.5,-1.3$] & $+0.3$ [$-0.02,+0.7$] \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Network structure and the uncontrolled dynamics}
 \label{sec:results-structure}
@@ -1753,11 +1867,13 @@ the same at $\beta=0$, so this forecast bias is not what drives them.
 \label{sec:results-scaling}
 
 \begin{sloppypar}
-\textbf{Certificate.} We computed the certificate~(\ref{eq:certificate})
+\textbf{Certificate.} We estimated the certificate~(\ref{eq:certificate})
 on the main benchmark for three trials of the $\beta$ sweep ($q=0.05$,
 $k=20$, $T=30$), with $S_U$ chosen by CELF on a 300-sample Monte Carlo
 estimate and $f_\beta$, $U$ evaluated at $S_U$ with 3{,}000 samples
-each. The certified fraction of $\mathrm{OPT}$ falls from 0.632 at
+each. These are Monte Carlo estimates without a finite-sample
+confidence bound on the greedy selection, so they are estimated rather
+than certified ratios. The estimated fraction of $\mathrm{OPT}$ falls from 0.632 at
 $\beta=0$ to 0.591, 0.555, 0.523, 0.469 and 0.425 at $\beta=0.1$, 0.2,
 0.3, 0.5 and 0.7 (trial-to-trial standard deviation below 0.002). The
 a-priori bound of Proposition~\ref{prop:rho-bound} is 0.063 at
@@ -1771,14 +1887,19 @@ default observed-state field a decision takes 0.001\,s at $n=100$ and
 2.0\,s at $n=100{,}000$ (599{,}982 arcs); a log--log fit over $n\ge1{,}000$
 gives $n^{1.17}$. The transient forecast costs 15--90\% more per
 decision, and the stationary field about the same as the default.
+MF-BWI-Fair+S, timed in a separate run together with a same-batch rerun
+of the default, takes $2.02$\,s at $n=100{,}000$ (ratio $0.88$--$1.06$ to
+the default across sizes, fit $n^{1.15}$), so the spillover correction
+does not change the scaling.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.7\linewidth]{figures/runtime_scaling.png}
 \caption{MF-BWI-Fair per-round decision time against graph size $n$
 (Barab\'asi--Albert, mean degree $\approx6$, log--log axes) for the three
-belief fields, with power-law fits over $n\ge1{,}000$ and an $O(n)$
-reference line.}
+belief fields and for MF-BWI-Fair+S (default field with the spillover
+correction, timed in a separate run), with power-law fits over
+$n\ge1{,}000$ and an $O(n)$ reference line.}
 \label{fig:scaling}
 \end{figure}
 
@@ -1887,9 +2008,10 @@ rather than measure them.
   coupling~\cite{killian2021beyond,mate2022field} and repeated greedy run
   on estimated parameters; the networked restless-bandit methods of
   Section~\ref{sec:related} assume positive externalities only and were
-  not run. Repeated greedy on estimated parameters matches
-  MF-BWI-Fair+S in pooled spread at about 30 times its runtime; it is
-  $5.6$ points better on the most clustered graph and worse on the
+  not run. Repeated greedy on estimated parameters is equivalent to
+  MF-BWI-Fair+S within $\pm2\%$ in pooled spread (not within $\pm1\%$)
+  at about 30 times its runtime; it is $5.8\%$ better on the most
+  clustered graph and worse on the
   configuration-model and Erd\H{o}s--R\'enyi graphs. The advantage we
   claim is speed at comparable quality.
 \item \emph{Parameter knowledge.} RG and budget-matched IMM use the true
@@ -1898,10 +2020,9 @@ rather than measure them.
   posterior to the true parameters on \texttt{real\_facebook\_3437}
   closes about a third of its gap to RG$_{16}$
   (Appendix~\ref{sec:results-ablation}); on the component benchmark it
-  closes about two points (Table~\ref{tab:components}). We did not
-  vary the uniform $\mathrm{Beta}(1,1)$ prior, whose mean of $0.5$ is far
-  from the true rates in early rounds; the true-parameter row bounds the
-  total cost of learning but not the effect of the prior alone.
+  closes about two points (Table~\ref{tab:components}). An informative
+  prior with mean $0.1$ recovers $0.4$--$0.7$ of these points, and a
+  Jeffreys prior changes little (Section~\ref{sec:results-robust}).
 \item \emph{Decoupling.} The per-node MDP holds each node's in-neighbour
   influence fixed over the discounted horizon. The index is exact for
   this decoupled model, not for the coupled process, and we have no bound
@@ -1953,11 +2074,13 @@ the compute of the uncorrected policy. The two exceptions are sparse and highly 
 trails by $6\%$ and $8\%$; there, and with or without backfire, the
 uncorrected policy trails by $17\%$, which we conjecture is due to the
 neighbour effects a per-node score ignores. On graphs small enough to
-solve exactly the index policy with known parameters attains $97\%$ of
-the optimum, a planner on the same estimated parameters matches the
-corrected policy overall only at about 30 times the cost, and the
-corrected policy stays level with a planner using the nominal model
-under duration-dependent lapse and dose-dependent backfire. These results are obtained in simulation; testing the policy
+solve exactly the base and corrected index policies with known
+parameters and no fairness weighting attain $97\%$ and $96\%$ of the
+optimum; a planner on the same estimated parameters is, on average over
+five graphs, within $2\%$ of the corrected policy only at about 30 times
+the cost; and under duration-dependent lapse and dose-dependent backfire
+the corrected policy is not distinguishable from a planner using the
+nominal model. These results are obtained in simulation; testing the policy
 on field data and under further misspecification, a multi-step spillover
 correction, a short rollout on top of the index, and fairness
 constraints rather than weights are the natural next steps.
@@ -2054,25 +2177,7 @@ Node $v$'s index $\lambda^\star_v$ is the supremum of the prices
 $\lambda\ge0$ at which the optimal policy takes the paid action at $v$'s
 current state.
 \end{definition}
-\begin{theorem}[Indexability and closed-form index]
-\label{thm:indexability}
-Let $w>0$, $\gamma\in(0,1)$, $c_C,c_M>0$, and let the paid action be taken
-only when it is strictly better than NONE. Define
-\[
-H(z)\eqdef z-\max\{\gamma(1-b)z,\;\gamma z-c_M\}+\max\{\gamma a z,\;\gamma z-c_C\},
-\]
-\[
-\theta_0\eqdef\frac{c_C}{\gamma(1-a)},\qquad \theta_1\eqdef\frac{c_M}{\gamma b}.
-\]
-Then the set of prices at which the paid action is optimal at state $s$
-is the down-set $[0,\lambda^\star_s)$ with
-\[
-\lambda^\star_s=\frac{w}{H(\theta_s)},
-\]
-where $\lambda^\star_0=0$ (never paid) if $a=1$ and $\lambda^\star_1=0$
-if $b=0$. In particular the arm is indexable.
-\end{theorem}
-\begin{proof}
+\noindent\emph{Proof of Theorem~\ref{thm:indexability}.} We use the notation above, with $D$ the value difference.
 Let $D(\lambda)\eqdef V_1^*(\lambda)-V_0^*(\lambda)$. Subtracting the
 Bellman equations at the two states,
 \[
@@ -2093,10 +2198,12 @@ that is, $w/\lambda>H(\theta_s)$, that is, $\lambda<w/H(\theta_s)$. If $a=1$
 for every $\lambda>0$. (If the effective weight is $w=0$, as the clip
 at zero allows, NONE is optimal at every $\lambda>0$ and the index is
 $0$.) $\blacksquare$
-\end{proof}
-An earlier attempt showed that $D(\lambda)$ itself need not be monotone in
-$\lambda$ (on 19{,}777 of 20{,}000 random instances it increases somewhere);
-the theorem works with $D/\lambda$ instead, which is monotone. The formula
+\begin{remark}
+The value difference $D(\lambda)$ itself need not be monotone in
+$\lambda$ (on 19{,}777 of 20{,}000 random instances it increases
+somewhere), so the argument works with $D/\lambda$, which is.
+\end{remark}
+\noindent The formula
 agrees with the interval-scan computation of the index used in our code
 to a relative error below $10^{-9}$ on 20{,}000 random instances
 ($a,b\sim U[0,1]$, $w\sim U[0.1,5]$, $\gamma=0.95$, $c_C=5$, $c_M=1$).
