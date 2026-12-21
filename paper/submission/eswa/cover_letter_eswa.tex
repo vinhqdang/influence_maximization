@@ -29,14 +29,16 @@ The main contributions are:
 \begin{itemize}
 \item an analysis of the model showing that an adopter's dropout risk is
   non-monotone in its number of active contacts, and that with backfire
-  the spread is no longer guaranteed to be submodular, so the greedy
-  guarantee of Kempe, Kleinberg and Tardos does not apply;
+  the spread is not submodular in general (with an explicit
+  counterexample), so the greedy guarantee of Kempe, Kleinberg and Tardos
+  does not apply;
 \item MF-BWI-Fair, a decision policy that learns the unknown rates with a
   Bayesian posterior, computes one-step activation probabilities from the
   observed network state, ranks
   nodes by a closed-form Lagrangian index under a per-round budget and
-  weights rewards for group fairness; a decision takes about 2\,s on a
-  graph with $10^5$ nodes;
+  weights rewards for group fairness; we prove that the per-node problem
+  is indexable, and a decision takes about 2\,s on a graph with $10^5$
+  nodes;
 \item a spillover correction that credits each node with its one-round
   effect on its neighbours;
 \item a simulation study on 19 synthetic and real networks against
@@ -44,8 +46,13 @@ The main contributions are:
   know the true parameters, one-shot seeding and heuristics: with the
   correction the policy is within 2.7\% of the planner on all but two
   sparse, highly clustered graphs, where it trails by 6\% and 8\%
-  (17\% without the correction), together with practical guidance on
-  which controller to deploy.
+  (17\% without the correction); on small graphs solved exactly by
+  dynamic programming the policy with known parameters attains 97\% of
+  the optimum; component
+  ablations, repeated greedy run on the estimated parameters (comparable
+  quality at about 30 times the runtime), misspecified dynamics and
+  fresh graph realizations complete the evaluation, together with
+  practical guidance on which controller to deploy.
 \end{itemize}
 
 I believe the work fits Expert Systems with Applications because it
@@ -53,11 +60,11 @@ proposes an intelligent decision method for a practical
 resource-allocation problem and evaluates it in simulation, combining online Bayesian
 learning, one-step mean-field transition kernels and fast index-based optimization, and
 because it reports its runtime, its comparison with strong baselines and
-its limits. All results are simulated under the model the controller
-assumes, with no field data. The planner that knows the true parameters remains ahead on
+its limits. All results are simulated, with no field data, and only
+two misspecification tests depart from the model the controller
+assumes. The planner that knows the true parameters remains ahead on
 the most clustered graphs, the per-node index is exact only for a
-decoupled model, its indexability is verified numerically rather than
-proven, and the structural conclusions rest on 19 graphs.
+decoupled model, and the structural conclusions rest on 19 graphs.
 
 This manuscript is original, has not been published, and is not under
 consideration elsewhere. I have no competing interests to declare, and

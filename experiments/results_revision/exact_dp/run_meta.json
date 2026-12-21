@@ -1,0 +1,16 @@
+{
+  "smoke": false,
+  "n_instances": 80,
+  "T": 6,
+  "B": 5,
+  "rg_episodes": 2000,
+  "rg_sims": 16,
+  "rg_lookahead": 2,
+  "workers": 2,
+  "bench_runtime_sec": 626.4855604171753,
+  "transition_check_sec": 11.361495971679688,
+  "total_sec": 637.8584711551666,
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "networkx": "3.6"
+}

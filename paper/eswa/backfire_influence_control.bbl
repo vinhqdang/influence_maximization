@@ -101,6 +101,23 @@ A.~Mate, L.~Madaan, A.~Taneja, N.~Madhiwalla, S.~Verma, G.~Singh, A.~Hegde,
 \newblock \href {https://doi.org/10.1609/aaai.v36i11.21460}
   {\path{doi:10.1609/aaai.v36i11.21460}}.
 
+\bibitem{ou2022networked}
+H.-C. Ou, C.~Siebenbrunner, J.~Killian, M.~Brooks, D.~Kempe, Y.~Vorobeychik,
+  M.~Tambe, Networked restless multi-armed bandits for mobile interventions,
+  in: Proceedings of the 21st International Conference on Autonomous Agents and
+  MultiAgent Systems (AAMAS), 2022.
+\newblock \href {http://arxiv.org/abs/2201.12408} {\path{arXiv:2201.12408}}.
+
+\bibitem{herlihy2023networked}
+C.~Herlihy, J.~P. Dickerson, Networked restless bandits with positive
+  externalities, in: Proceedings of the AAAI Conference on Artificial
+  Intelligence, Vol.~37, 2023, arXiv:2212.05144.
+
+\bibitem{zhang2025networked}
+H.~Zhang, K.~Wang, Networked restless multi-arm bandits with reinforcement
+  learning, in: Planning and Reinforcement Learning (PRL) Workshop at AAAI
+  2025, 2025.
+
 \bibitem{chen2011influence}
 W.~Chen, A.~Collins, R.~Cummings, T.~Ke, Z.~Liu, D.~Rincon, X.~Sun, Y.~Wang,
   W.~Wei, Y.~Yuan, Influence maximization in social networks when negative
@@ -193,13 +210,6 @@ R.~Becker, G.~D'Angelo, S.~Ghobadi, H.~Gilbert, Fairness in influence
   maximization through randomization, Journal of Artificial Intelligence
   Research (2021).
 \newblock \href {http://arxiv.org/abs/2010.03438} {\path{arXiv:2010.03438}}.
-
-\bibitem{ou2022networked}
-H.-C. Ou, C.~Siebenbrunner, J.~Killian, M.~Brooks, D.~Kempe, Y.~Vorobeychik,
-  M.~Tambe, Networked restless multi-armed bandits for mobile interventions,
-  in: Proceedings of the 21st International Conference on Autonomous Agents and
-  MultiAgent Systems (AAMAS), 2022.
-\newblock \href {http://arxiv.org/abs/2201.12408} {\path{arXiv:2201.12408}}.
 
 \bibitem{guilbeault2021topological}
 D.~Guilbeault, D.~Centola, Topological measures for identifying and predicting

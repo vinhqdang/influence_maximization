@@ -1,0 +1,2 @@
+family,n_instances,mean_gap_mf_pct,ci95_lo_mf,ci95_hi_mf,between_instance_sd_gap_mf,mean_gap_mf_s_pct,ci95_lo_mf_s,ci95_hi_mf_s,between_instance_sd_gap_mf_s,mean_diff_mf_s_minus_mf_pp,ci95_lo_diff,ci95_hi_diff,mean_avg_clustering,sd_avg_clustering
+er,1,-1.918250268913587,nan,nan,nan,0.4571531014700579,nan,nan,nan,2.375403370383645,nan,nan,0.01256008436008436,nan

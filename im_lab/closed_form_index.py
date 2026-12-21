@@ -66,18 +66,20 @@ What is PROVED here (for this 2-state / 3-action case only)
   [0, lam*_v) (see indexability below): then cost(lam) = sum over arms with
   lam*_v > lam, a non-increasing step function whose steps are the sorted indices.
 
-What is only CHECKED numerically (not proved)
----------------------------------------------
-* Indexability, i.e. that each arm's paid set {lam : paid(v, lam)} is a down-set
-  in lam. The paid policies' values have steeper negative slope in lam than the
-  free NN policy, which makes the down-set structure the expected outcome, but the
-  NM policy's slope can be steeper than CN's, so the pairwise ordering alone does
-  not settle it. We therefore do NOT claim a proof. The index below is defined as
-  the supremum of the paid set (robust to a non-down-set paid region), and
+Indexability (proved in the manuscript, Appendix A, and checked numerically)
+---------------------------------------------------------------------------
+* Each arm's paid set {lam : paid(v, lam)} is a down-set [0, lam*_v). The
+  manuscript proves this by writing the Bellman fixed point as D = lam*H(z) with
+  z = D/lam and H piecewise linear with slopes >= 1 - gamma, so z is strictly
+  decreasing in lam and the arm is paid iff z exceeds a lam-free threshold. The
+  index below is still defined as the supremum of the paid set, and
   tests/test_closed_form_index.py checks on random instances, over a fine lam
   grid, that cost(v, lam) is non-increasing in lam for every arm (the same
   empirical regression check tests/test_lagrangian_index.py runs for the aggregate
   cost). Nothing beyond this 2-state / {NONE, CONVERT, MAINTAIN} case is claimed.
+
+Checked numerically
+-------------------
 * Agreement of the s=0 and s=1 argmax sets. Theory says the optimal policy attains
   the max at both states; node_indices asserts (with a tolerance, treating ties as
   sets) that the two argmax sets intersect, as a runtime sanity check on the

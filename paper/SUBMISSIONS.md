@@ -4,18 +4,24 @@
 
 - **Status:** manuscript prepared 2026-12-21; not yet submitted.
 - **Title:** Budgeted sequential influence control when persuasion can backfire: a Bayesian index policy with spillover correction
-- **Manuscript:** `paper/eswa/main.pdf`, source `paper/eswa/main.tex` (elsarticle, `\journal{Expert Systems with Applications}`), `paper/eswa/references.bib`, `paper/eswa/main.bbl`, `paper/eswa/figures/`. Abstract 244 words, 7 keywords.
+- **Manuscript:** `paper/eswa/backfire_influence_control.pdf`, source `paper/eswa/backfire_influence_control.tex` (elsarticle, `\journal{Expert Systems with Applications}`), `paper/eswa/references.bib`, `paper/eswa/backfire_influence_control.bbl`, `paper/eswa/figures/`. Abstract 241 words, 7 keywords. (Files renamed from `main.*` in the revision below.)
 - **Submission files:** `paper/submission/eswa/highlights.txt`, `paper/submission/eswa/cover_letter_eswa.pdf`.
 - **Changes relative to the Physica A version:**
   - Reframed around the decision problem: one paper, with the controller (MF-BWI-Fair, MF-BWI-Fair+S) as the main contribution. New title, abstract, Introduction (application mapping, contributions led by the policy, novelty relative to Killian et al.), practical-implications subsection and a separate Conclusion section.
   - Headline numbers now name both policies: MF-BWI-Fair+S is within 2.7% of the 16-rollout oracle planner on all but two graphs on which it was run (6% and 8% behind); the uncorrected policy trails by 17% there.
-  - Wording: with backfire the spread is "not guaranteed to be submodular" (no counterexample in the paper); the default belief field is the observed-state one-step kernel, not a forecast.
+  - Wording (superseded in the revision, which adds a counterexample): with backfire the spread is "not guaranteed to be submodular"; the default belief field is the observed-state one-step kernel, not a forecast.
   - New related-work paragraph on sequential and adaptive intervention (Golovin and Krause 2011; Tong et al. 2017; Yadav et al. 2016; Wilder et al. 2018; Mate et al. 2022).
   - Physics material condensed: one summary subsection in the Results; the full uncontrolled-dynamics experiments and the threshold estimation moved to Appendix C.
   - Limitations add "simulation only, model-matched, no field data, assumed 5:1 cost ratio" and "no deployable comparator; planners are oracle references".
   - Generative-AI declaration moved to its own Elsevier section.
   - Two internal review rounds before the commit.
-- **Known weaknesses:** 56 pages including appendices; Section 3.2 (mean-field theory) is still in the main text; all evidence is simulated under the controller's own model; spelling mixes British and American forms.
+- **Revision after an internal referee report (Major Revision, 6.5/10), 2026-12-21:**
+  - Theory: analytical proof of indexability (Theorem in Appendix A, checked against the code on 20,000 instances); explicit counterexample to submodularity (Proposition, a->v<-b, T=1); discrete condition f(1)<f(0); explicit Bayesian observation model and priors; zero-reach fairness floor; original vs surrogate objective; closure note; email-Eu-core preprocessing; quasi-stationary terminology; "Appendix Appendix" fixed; IMM provenance made consistent; GRETA and NRMAB discussed in related work.
+  - New experiments (`experiments/run_revision_*.py`, outputs in `experiments/results_revision/`): component baselines (network-blind index, myopic, alpha=1, true parameters, repeated greedy on estimated parameters); exact DP optimum on 80 graphs with n=6, 8 (MF-BWI-Fair 97% of V*); spillover stress test (exact beats degree by 0.74 pp, mainly on clustered graphs); misspecification (duration-dependent lapse, dose-dependent backfire, fixed wrong parameters); eight fresh realizations per synthetic family. New subsection `sec:results-robust` with two tables.
+  - Honest finding: repeated greedy on the estimated parameters matches MF-BWI-Fair+S in spread (-2.1% vs -2.6%) at about 30x the runtime; the claim is now speed at comparable quality (RG-est is 5.6 points better on the most clustered graph). Second Sonnet review fixed: trial-level CIs, "state-dependent" instead of "signed" credit, known-parameter qualifier on the DP result, Beta prior limitation.
+  - Claims toned down: one-shot comparison framed as what deciding once loses; "Classical" instead of "Most" IM methods.
+  - Highlights and cover letter updated.
+- **Known weaknesses:** 63 pages including appendices; Section 3.2 (mean-field theory) is still in the main text; all evidence is simulated, mostly under the controller's own model; spelling mixes British and American forms.
 
 ## 5. Physica A (Elsevier): desk-rejected 2026-12-21
 

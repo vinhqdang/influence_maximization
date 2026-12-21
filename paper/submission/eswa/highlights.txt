@@ -1,5 +1,5 @@
 Sequential budgeted influence control with lapse, backfire and group fairness.
-An adopter's dropout risk is non-monotone in its number of active contacts.
+Backfire makes dropout risk non-monotone and the spread non-submodular.
 A Bayesian closed-form index policy decides in about 2 s on 100,000 nodes.
-With spillover credit it is within 2.7% of an oracle planner on most graphs.
-Without it, per-node scoring trails by 17% on sparse, highly clustered graphs.
+With known parameters it reaches 97% of the exact optimum on small graphs.
+Spillover credit brings it within 2.7% of an oracle planner on most graphs.

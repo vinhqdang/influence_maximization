@@ -1,0 +1,3 @@
+graph,beta,trial,algorithm,stored_algorithm,time_avg_spread,stored_time_avg_spread,max_abs_diff,match_1e9
+er,0.3,0,mf,mf_bwi_fair,368.46666666666664,368.46666666666664,0.0,True
+er,0.3,0,rg16,repeated_greedy_s16,379.6,379.6,0.0,True
