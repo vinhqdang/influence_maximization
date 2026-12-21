@@ -241,50 +241,6 @@ S.~G{\'o}mez, A.~Arenas, J.~Borge-Holthoefer, S.~Meloni, Y.~Moreno,
 \newblock \href {https://doi.org/10.1209/0295-5075/89/38009}
   {\path{doi:10.1209/0295-5075/89/38009}}.
 
-\bibitem{ferreira2012epidemic}
-S.~C. Ferreira, C.~Castellano, R.~Pastor-Satorras, Epidemic thresholds of the
-  susceptible-infected-susceptible model on networks: A comparison of numerical
-  and theoretical results, Physical Review E 86 (2012) 041125.
-\newblock \href {https://doi.org/10.1103/PhysRevE.86.041125}
-  {\path{doi:10.1103/PhysRevE.86.041125}}.
-
-\bibitem{boguna2013nature}
-M.~Bogu{\~n}{\'a}, C.~Castellano, R.~Pastor-Satorras, Nature of the epidemic
-  threshold for the susceptible-infected-susceptible dynamics in networks,
-  Physical Review Letters 111 (2013) 068701.
-\newblock \href {https://doi.org/10.1103/PhysRevLett.111.068701}
-  {\path{doi:10.1103/PhysRevLett.111.068701}}.
-
-\bibitem{gleeson2011high}
-J.~P. Gleeson, High-accuracy approximation of binary-state dynamics on
-  networks, Physical Review Letters 107 (2011) 068701.
-\newblock \href {https://doi.org/10.1103/PhysRevLett.107.068701}
-  {\path{doi:10.1103/PhysRevLett.107.068701}}.
-
-\bibitem{peralta2020binary}
-A.~F. Peralta, R.~Toral, Binary-state dynamics on complex networks: Stochastic
-  pair approximation and beyond, Physical Review Research 2 (2020) 043370.
-\newblock \href {https://doi.org/10.1103/PhysRevResearch.2.043370}
-  {\path{doi:10.1103/PhysRevResearch.2.043370}}.
-
-\bibitem{dodds2004universal}
-P.~S. Dodds, D.~J. Watts, Universal behavior in a generalized model of
-  contagion, Physical Review Letters 92 (2004) 218701.
-\newblock \href {https://doi.org/10.1103/PhysRevLett.92.218701}
-  {\path{doi:10.1103/PhysRevLett.92.218701}}.
-
-\bibitem{newman2009random}
-M.~E.~J. Newman, Random graphs with clustering, Physical Review Letters 103
-  (2009) 058701.
-\newblock \href {https://doi.org/10.1103/PhysRevLett.103.058701}
-  {\path{doi:10.1103/PhysRevLett.103.058701}}.
-
-\bibitem{miller2009spread}
-J.~C. Miller, Spread of infectious disease through clustered populations,
-  Journal of The Royal Society Interface 6 (2009) 1121--1134.
-\newblock \href {https://doi.org/10.1098/rsif.2008.0524}
-  {\path{doi:10.1098/rsif.2008.0524}}.
-
 \bibitem{hill2010infectious}
 A.~L. Hill, D.~G. Rand, M.~A. Nowak, N.~A. Christakis, Infectious disease
   modeling of social contagion in networks, PLoS Computational Biology 6~(11)
@@ -336,16 +292,5 @@ J.~Leskovec, A.~Krevl, {[dataset]} {SNAP} datasets: ca-grqc, Stanford Large
 W.~Chen, An issue in the martingale analysis of the influence maximization
   algorithm {IMM}, arXiv preprint arXiv:1808.09363 (2018).
 \newblock \href {http://arxiv.org/abs/1808.09363} {\path{arXiv:1808.09363}}.
-
-\bibitem{watts1998collective}
-D.~J. Watts, S.~H. Strogatz, Collective dynamics of `small-world' networks,
-  Nature 393 (1998) 440--442.
-\newblock \href {https://doi.org/10.1038/30918} {\path{doi:10.1038/30918}}.
-
-\bibitem{holme2002growing}
-P.~Holme, B.~J. Kim, Growing scale-free networks with tunable clustering,
-  Physical Review E 65~(2) (2002) 026107.
-\newblock \href {https://doi.org/10.1103/PhysRevE.65.026107}
-  {\path{doi:10.1103/PhysRevE.65.026107}}.
 
 \end{thebibliography}
