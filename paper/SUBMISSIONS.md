@@ -1,9 +1,11 @@
 # Submission history
 
-## 5. Physica A (Elsevier): submitted 2026-12-18
+## 5. Physica A (Elsevier): desk-rejected 2026-12-21
 
-- **Status:** submitted 2026-12-18; awaiting editorial decision.
-- **Manuscript ID:** not recorded
+- **Status:** submitted 2026-12-18; desk-rejected 2026-12-21 without review (Main Editor Linyuan Lu).
+- **Manuscript ID:** PHYSA-265524
+- **Decision letter:** standard scope letter (the field is "not significantly represented" in the journal and expert reviewers are hard to find). The comment to authors says the manuscript is within aims and scope but is declined for "lack of sufficient novelty", given the volume of submissions. Its one-line summary: "a non-progressive spreading model with backfire and spontaneous lapse, analyzes non-monotone switching and threshold shifts, and compares budgeted control policies".
+- **Lessons:** the novelty comment matches the earlier desk rejections (TCS, JCN). Read quickly, the paper looks like one more variant of an SIS-type model. The physics part (mean-field threshold independent of beta, simulated threshold shift, clustering effect) is measured rather than derived, and the control part makes the paper look two-in-one to a physics editor.
 - **Subject area chosen:** "Statistical mechanics of Recommender systems, Information and Complex networks" (backup considered: "Concepts or methods of statistical mechanics in Complex Systems").
 - **Submitted version:** commit `4900a6f` on `main` (manuscript 52 pages, 10 figures, 9 tables).
 - **Title:** Backfire in non-progressive spreading on networks: local response, network structure and sequential control
