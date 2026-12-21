@@ -56,6 +56,21 @@ The main contributions are:
   practical guidance on which controller to deploy.
 \end{itemize}
 
+Relative to the published literature, the novelty is threefold.
+Influence-maximization work on non-progressive and competitive diffusion,
+including models with negative or blocking influence, studies one-shot
+seed selection under known parameters, whereas this paper treats a
+sequential, budgeted control problem in which adoption is reversible,
+contacts can backfire and the rates must be learned online. Networked
+restless-bandit methods (Herlihy and Dickerson, 2023; Zhang and Wang, 2025)
+couple arms through positive externalities only; here the per-node problem with asymmetric
+CONVERT/MAINTAIN costs is proved indexable in closed form, extending the
+conditions of Akbarzadeh and Mahajan (2022) to this action structure, and
+the spillover term is state-dependent and can be negative. Finally, to
+my knowledge no prior work gives the explicit non-submodularity
+counterexample and the non-monotone dropout characterization for this
+class of reversible spreading with backfire.
+
 I believe the work fits Expert Systems with Applications because it
 proposes an intelligent decision method for a practical
 resource-allocation problem and evaluates it in simulation, combining online Bayesian
@@ -68,7 +83,11 @@ the most clustered graphs, the per-node index is exact only for a
 decoupled model, and the structural conclusions rest on 19 graphs.
 
 This manuscript is original, has not been published, and is not under
-consideration elsewhere. I have no competing interests to declare, and
+consideration elsewhere. It has not previously been submitted to, or
+rejected by, Expert Systems with Applications. I am the sole author, my
+institutional e-mail address (vinh.dq4@buv.edu.vn) is given on the title
+page and in the submission system, and I approve the submitted
+manuscript. I have no competing interests to declare, and
 the work received no specific funding. Code and data to reproduce every
 result are publicly available at
 \url{https://github.com/vinhqdang/influence_maximization}.
