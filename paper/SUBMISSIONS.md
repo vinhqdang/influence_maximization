@@ -1,5 +1,22 @@
 # Submission history
 
+## 6. Expert Systems with Applications (Elsevier): prepared, not submitted
+
+- **Status:** manuscript prepared 2026-12-21; not yet submitted.
+- **Title:** Budgeted sequential influence control when persuasion can backfire: a Bayesian index policy with spillover correction
+- **Manuscript:** `paper/eswa/main.pdf`, source `paper/eswa/main.tex` (elsarticle, `\journal{Expert Systems with Applications}`), `paper/eswa/references.bib`, `paper/eswa/main.bbl`, `paper/eswa/figures/`. Abstract 244 words, 7 keywords.
+- **Submission files:** `paper/submission/eswa/highlights.txt`, `paper/submission/eswa/cover_letter_eswa.pdf`.
+- **Changes relative to the Physica A version:**
+  - Reframed around the decision problem: one paper, with the controller (MF-BWI-Fair, MF-BWI-Fair+S) as the main contribution. New title, abstract, Introduction (application mapping, contributions led by the policy, novelty relative to Killian et al.), practical-implications subsection and a separate Conclusion section.
+  - Headline numbers now name both policies: MF-BWI-Fair+S is within 2.7% of the 16-rollout oracle planner on all but two graphs on which it was run (6% and 8% behind); the uncorrected policy trails by 17% there.
+  - Wording: with backfire the spread is "not guaranteed to be submodular" (no counterexample in the paper); the default belief field is the observed-state one-step kernel, not a forecast.
+  - New related-work paragraph on sequential and adaptive intervention (Golovin and Krause 2011; Tong et al. 2017; Yadav et al. 2016; Wilder et al. 2018; Mate et al. 2022).
+  - Physics material condensed: one summary subsection in the Results; the full uncontrolled-dynamics experiments and the threshold estimation moved to Appendix C.
+  - Limitations add "simulation only, model-matched, no field data, assumed 5:1 cost ratio" and "no deployable comparator; planners are oracle references".
+  - Generative-AI declaration moved to its own Elsevier section.
+  - Two internal review rounds before the commit.
+- **Known weaknesses:** 56 pages including appendices; Section 3.2 (mean-field theory) is still in the main text; all evidence is simulated under the controller's own model; spelling mixes British and American forms.
+
 ## 5. Physica A (Elsevier): desk-rejected 2026-12-21
 
 - **Status:** submitted 2026-12-18; desk-rejected 2026-12-21 without review (Main Editor Linyuan Lu).

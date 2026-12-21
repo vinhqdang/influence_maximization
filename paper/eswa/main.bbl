@@ -1,0 +1,334 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{kempe2003maximizing}
+D.~Kempe, J.~Kleinberg, {\'E}.~Tardos, Maximizing the spread of influence
+  through a social network, in: Proceedings of the Ninth ACM SIGKDD
+  International Conference on Knowledge Discovery and Data Mining (KDD), 2003.
+
+\bibitem{nemhauser1978analysis}
+G.~L. Nemhauser, L.~A. Wolsey, M.~L. Fisher, An analysis of approximations for
+  maximizing submodular set functions---i, Mathematical Programming 14~(1)
+  (1978).
+
+\bibitem{leskovec2007cost}
+J.~Leskovec, A.~Krause, C.~Guestrin, C.~Faloutsos, J.~VanBriesen, N.~Glance,
+  Cost-effective outbreak detection in networks, in: Proceedings of the 13th
+  ACM SIGKDD International Conference on Knowledge Discovery and Data Mining
+  (KDD), 2007.
+
+\bibitem{chen2009efficient}
+W.~Chen, Y.~Wang, S.~Yang, Efficient influence maximization in social networks,
+  in: Proceedings of the 15th ACM SIGKDD International Conference on Knowledge
+  Discovery and Data Mining (KDD), 2009.
+
+\bibitem{borgs2014maximizing}
+C.~Borgs, M.~Brautbar, J.~Chayes, B.~Lucier, Maximizing social influence in
+  nearly optimal time, in: Proceedings of the 2014 Annual ACM-SIAM Symposium on
+  Discrete Algorithms (SODA), 2014.
+
+\bibitem{tang2015influence}
+Y.~Tang, Y.~Shi, X.~Xiao, Influence maximization in near-linear time: A
+  martingale approach, in: Proceedings of the 2015 ACM SIGMOD International
+  Conference on Management of Data (SIGMOD), 2015, pp. 1539--1554.
+
+\bibitem{golovin2011adaptive}
+D.~Golovin, A.~Krause, Adaptive submodularity: Theory and applications in
+  active learning and stochastic optimization, Journal of Artificial
+  Intelligence Research 42 (2011) 427--486.
+
+\bibitem{tong2017adaptive}
+G.~Tong, W.~Wu, S.~Tang, D.-Z. Du, Adaptive influence maximization in dynamic
+  social networks, IEEE/ACM Transactions on Networking 25~(1) (2017) 112--125.
+\newblock \href {https://doi.org/10.1109/TNET.2016.2563397}
+  {\path{doi:10.1109/TNET.2016.2563397}}.
+
+\bibitem{fazli2011nonprogressive}
+M.~Fazli, M.~Ghodsi, J.~Habibi, P.~Jalaly~Khalilabadi, V.~Mirrokni,
+  S.~Sadeghian~Sadeghabad, On the non-progressive spread of influence through
+  social networks, arXiv preprint arXiv:1106.3826 (2011).
+
+\bibitem{lou2014modeling}
+Y.~Lou, S.~Bhagat, L.~V.~S. Lakshmanan, S.~Vaswani, Modeling non-progressive
+  phenomena for influence propagation, arXiv preprint arXiv:1408.6466 (2014).
+\newblock \href {http://arxiv.org/abs/1408.6466} {\path{arXiv:1408.6466}}.
+
+\bibitem{hui2024nonprogressive}
+B.~Hui, D.~Wang, M.~W. Chekol, S.~Rudinac, I.~Zwetsloot, Non-progressive
+  influence maximization in dynamic social networks, arXiv preprint
+  arXiv:2412.07402 (2024).
+\newblock \href {http://arxiv.org/abs/2412.07402} {\path{arXiv:2412.07402}}.
+
+\bibitem{pastorsatorras2001epidemic}
+R.~Pastor-Satorras, A.~Vespignani, Epidemic spreading in scale-free networks,
+  Physical Review Letters 86 (2001) 3200--3203.
+\newblock \href {https://doi.org/10.1103/PhysRevLett.86.3200}
+  {\path{doi:10.1103/PhysRevLett.86.3200}}.
+
+\bibitem{pastorsatorras2015epidemic}
+R.~Pastor-Satorras, C.~Castellano, P.~Van~Mieghem, A.~Vespignani, Epidemic
+  processes in complex networks, Reviews of Modern Physics 87 (2015) 925--979.
+\newblock \href {https://doi.org/10.1103/RevModPhys.87.925}
+  {\path{doi:10.1103/RevModPhys.87.925}}.
+
+\bibitem{centola2007complex}
+D.~Centola, M.~Macy, Complex contagions and the weakness of long ties, American
+  Journal of Sociology 113~(3) (2007) 702--734.
+\newblock \href {https://doi.org/10.1086/521848} {\path{doi:10.1086/521848}}.
+
+\bibitem{centola2010spread}
+D.~Centola, The spread of behavior in an online social network experiment,
+  Science 329 (2010) 1194--1197.
+\newblock \href {https://doi.org/10.1126/science.1185231}
+  {\path{doi:10.1126/science.1185231}}.
+
+\bibitem{killian2021beyond}
+J.~A. Killian, A.~Perrault, M.~Tambe, Beyond ``to act or not to act'': Fast
+  lagrangian approaches to general multi-action restless bandits, in:
+  Proceedings of the 20th International Conference on Autonomous Agents and
+  MultiAgent Systems (AAMAS), 2021.
+
+\bibitem{mate2022field}
+A.~Mate, L.~Madaan, A.~Taneja, N.~Madhiwalla, S.~Verma, G.~Singh, A.~Hegde,
+  P.~Varakantham, M.~Tambe, Field study in deploying restless multi-armed
+  bandits: Assisting non-profits in improving maternal and child health, in:
+  Proceedings of the AAAI Conference on Artificial Intelligence, Vol.~36, 2022,
+  pp. 12017--12025.
+\newblock \href {https://doi.org/10.1609/aaai.v36i11.21460}
+  {\path{doi:10.1609/aaai.v36i11.21460}}.
+
+\bibitem{chen2011influence}
+W.~Chen, A.~Collins, R.~Cummings, T.~Ke, Z.~Liu, D.~Rincon, X.~Sun, Y.~Wang,
+  W.~Wei, Y.~Yuan, Influence maximization in social networks when negative
+  opinions may emerge and propagate, in: Proceedings of the 2011 SIAM
+  International Conference on Data Mining (SDM), 2011.
+
+\bibitem{li2014influence}
+Y.~Li, W.~Chen, Y.~Wang, Z.-L. Zhang, Influence diffusion dynamics and
+  influence maximization in social networks with friend and foe relationships,
+  PLOS ONE (2014).
+\newblock \href {https://doi.org/10.1371/journal.pone.0102199}
+  {\path{doi:10.1371/journal.pone.0102199}}.
+
+\bibitem{rahmattalabi2021fair}
+A.~Rahmattalabi, P.~Vayanos, A.~Fulginiti, E.~Rice, B.~Wilder, A.~Yadav,
+  M.~Tambe, Fair influence maximization: A welfare optimization approach, in:
+  Proceedings of the 35th AAAI Conference on Artificial Intelligence (AAAI),
+  2021.
+\newblock \href {http://arxiv.org/abs/2006.07906} {\path{arXiv:2006.07906}}.
+
+\bibitem{lu2015competition}
+Z.~Lu, W.~Chen, L.~V.~S. Lakshmanan, From competition to complementarity:
+  Comparative influence diffusion and maximization, in: Proceedings of the VLDB
+  Endowment, Vol.~9, 2015.
+
+\bibitem{gleeson2013binary}
+J.~P. Gleeson, Binary-state dynamics on complex networks: Pair approximation
+  and beyond, Physical Review X 3 (2013) 021004.
+\newblock \href {https://doi.org/10.1103/PhysRevX.3.021004}
+  {\path{doi:10.1103/PhysRevX.3.021004}}.
+
+\bibitem{feige1998threshold}
+U.~Feige, A threshold of ln n for approximating set cover, Journal of the ACM
+  45~(4) (1998).
+
+\bibitem{chan2015influence}
+H.-L. Chan, Y.~Ning, Influence maximization under the non-progressive linear
+  threshold model, arXiv preprint arXiv:1504.00427 (2015).
+\newblock \href {http://arxiv.org/abs/1504.00427} {\path{arXiv:1504.00427}}.
+
+\bibitem{golnari2014revisiting}
+G.~Golnari, T.~Asiaee, A.~Banerjee, Z.-L. Zhang, Revisiting non-progressive
+  influence models: Scalable influence maximization, in: Proceedings of the
+  31st Conference on Uncertainty in Artificial Intelligence (UAI), 2015.
+\newblock \href {http://arxiv.org/abs/1412.5718} {\path{arXiv:1412.5718}}.
+
+\bibitem{he2016robust}
+X.~He, D.~Kempe, Robust influence maximization, in: Proceedings of the 22nd ACM
+  SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD),
+  2016, pp. 885--894.
+\newblock \href {http://arxiv.org/abs/1602.05240} {\path{arXiv:1602.05240}}.
+
+\bibitem{vaswani2015influence}
+S.~Vaswani, L.~V.~S. Lakshmanan, M.~Schmidt, Influence maximization with
+  bandits, arXiv preprint arXiv:1503.00024 (2015).
+\newblock \href {http://arxiv.org/abs/1503.00024} {\path{arXiv:1503.00024}}.
+
+\bibitem{wen2017online}
+Z.~Wen, B.~Kveton, M.~Valko, S.~Vaswani, Online influence maximization under
+  independent cascade model with semi-bandit feedback, in: Advances in Neural
+  Information Processing Systems 30 (NeurIPS), 2017.
+\newblock \href {http://arxiv.org/abs/1605.06593} {\path{arXiv:1605.06593}}.
+
+\bibitem{yadav2016using}
+A.~Yadav, H.~Chan, A.~X. Jiang, H.~Xu, E.~Rice, M.~Tambe, Using social networks
+  to aid homeless shelters: Dynamic influence maximization under uncertainty,
+  in: Proceedings of the 2016 International Conference on Autonomous Agents and
+  Multiagent Systems (AAMAS), 2016, pp. 740--748.
+
+\bibitem{wilder2018end}
+B.~Wilder, L.~Onasch-Vera, J.~Hudson, J.~Luna, N.~Wilson, R.~Petering, D.~Woo,
+  M.~Tambe, E.~Rice, End-to-end influence maximization in the field, in:
+  Proceedings of the 17th International Conference on Autonomous Agents and
+  Multiagent Systems (AAMAS), 2018, pp. 1414--1422.
+
+\bibitem{tsang2019group}
+A.~Tsang, B.~Wilder, E.~Rice, M.~Tambe, Y.~Zick, Group-fairness in influence
+  maximization, in: Proceedings of the 28th International Joint Conference on
+  Artificial Intelligence (IJCAI), 2019.
+\newblock \href {http://arxiv.org/abs/1903.00967} {\path{arXiv:1903.00967}}.
+
+\bibitem{fish2019gaps}
+B.~Fish, A.~Bashardoust, d.~boyd, S.~Friedler, C.~Scheidegger,
+  S.~Venkatasubramanian, Gaps in information access in social networks, in:
+  Proceedings of the 2019 World Wide Web Conference (WWW), 2019.
+\newblock \href {http://arxiv.org/abs/1903.02047} {\path{arXiv:1903.02047}}.
+
+\bibitem{becker2021fairness}
+R.~Becker, G.~D'Angelo, S.~Ghobadi, H.~Gilbert, Fairness in influence
+  maximization through randomization, Journal of Artificial Intelligence
+  Research (2021).
+\newblock \href {http://arxiv.org/abs/2010.03438} {\path{arXiv:2010.03438}}.
+
+\bibitem{ou2022networked}
+H.-C. Ou, C.~Siebenbrunner, J.~Killian, M.~Brooks, D.~Kempe, Y.~Vorobeychik,
+  M.~Tambe, Networked restless multi-armed bandits for mobile interventions,
+  in: Proceedings of the 21st International Conference on Autonomous Agents and
+  MultiAgent Systems (AAMAS), 2022.
+\newblock \href {http://arxiv.org/abs/2201.12408} {\path{arXiv:2201.12408}}.
+
+\bibitem{guilbeault2021topological}
+D.~Guilbeault, D.~Centola, Topological measures for identifying and predicting
+  the spread of complex contagions, Nature Communications 12 (2021) 4430.
+\newblock \href {https://doi.org/10.1038/s41467-021-24704-6}
+  {\path{doi:10.1038/s41467-021-24704-6}}.
+
+\bibitem{bharathi2007competitive}
+S.~Bharathi, D.~Kempe, M.~Salek, Competitive influence maximization in social
+  networks, in: Proceedings of the 3rd International Workshop on Internet and
+  Network Economics (WINE), 2007.
+
+\bibitem{he2012influence}
+X.~He, G.~Song, W.~Chen, Q.~Jiang, Influence blocking maximization in social
+  networks under the competitive linear threshold model, in: Proceedings of the
+  2012 SIAM International Conference on Data Mining (SDM), 2012.
+\newblock \href {http://arxiv.org/abs/1110.4723} {\path{arXiv:1110.4723}}.
+
+\bibitem{vanmieghem2009virus}
+P.~Van~Mieghem, J.~Omic, R.~E. Kooij, Virus spread in networks, IEEE/ACM
+  Transactions on Networking 17~(1) (2009) 1--14.
+\newblock \href {https://doi.org/10.1109/TNET.2008.925623}
+  {\path{doi:10.1109/TNET.2008.925623}}.
+
+\bibitem{gomez2010discrete}
+S.~G{\'o}mez, A.~Arenas, J.~Borge-Holthoefer, S.~Meloni, Y.~Moreno,
+  Discrete-time {Markov} chain approach to contact-based disease spreading in
+  complex networks, Europhysics Letters 89 (2010) 38009.
+\newblock \href {https://doi.org/10.1209/0295-5075/89/38009}
+  {\path{doi:10.1209/0295-5075/89/38009}}.
+
+\bibitem{ferreira2012epidemic}
+S.~C. Ferreira, C.~Castellano, R.~Pastor-Satorras, Epidemic thresholds of the
+  susceptible-infected-susceptible model on networks: A comparison of numerical
+  and theoretical results, Physical Review E 86 (2012) 041125.
+\newblock \href {https://doi.org/10.1103/PhysRevE.86.041125}
+  {\path{doi:10.1103/PhysRevE.86.041125}}.
+
+\bibitem{boguna2013nature}
+M.~Bogu{\~n}{\'a}, C.~Castellano, R.~Pastor-Satorras, Nature of the epidemic
+  threshold for the susceptible-infected-susceptible dynamics in networks,
+  Physical Review Letters 111 (2013) 068701.
+\newblock \href {https://doi.org/10.1103/PhysRevLett.111.068701}
+  {\path{doi:10.1103/PhysRevLett.111.068701}}.
+
+\bibitem{gleeson2011high}
+J.~P. Gleeson, High-accuracy approximation of binary-state dynamics on
+  networks, Physical Review Letters 107 (2011) 068701.
+\newblock \href {https://doi.org/10.1103/PhysRevLett.107.068701}
+  {\path{doi:10.1103/PhysRevLett.107.068701}}.
+
+\bibitem{peralta2020binary}
+A.~F. Peralta, R.~Toral, Binary-state dynamics on complex networks: Stochastic
+  pair approximation and beyond, Physical Review Research 2 (2020) 043370.
+\newblock \href {https://doi.org/10.1103/PhysRevResearch.2.043370}
+  {\path{doi:10.1103/PhysRevResearch.2.043370}}.
+
+\bibitem{dodds2004universal}
+P.~S. Dodds, D.~J. Watts, Universal behavior in a generalized model of
+  contagion, Physical Review Letters 92 (2004) 218701.
+\newblock \href {https://doi.org/10.1103/PhysRevLett.92.218701}
+  {\path{doi:10.1103/PhysRevLett.92.218701}}.
+
+\bibitem{newman2009random}
+M.~E.~J. Newman, Random graphs with clustering, Physical Review Letters 103
+  (2009) 058701.
+\newblock \href {https://doi.org/10.1103/PhysRevLett.103.058701}
+  {\path{doi:10.1103/PhysRevLett.103.058701}}.
+
+\bibitem{miller2009spread}
+J.~C. Miller, Spread of infectious disease through clustered populations,
+  Journal of The Royal Society Interface 6 (2009) 1121--1134.
+\newblock \href {https://doi.org/10.1098/rsif.2008.0524}
+  {\path{doi:10.1098/rsif.2008.0524}}.
+
+\bibitem{hill2010infectious}
+A.~L. Hill, D.~G. Rand, M.~A. Nowak, N.~A. Christakis, Infectious disease
+  modeling of social contagion in networks, PLoS Computational Biology 6~(11)
+  (2010) e1000968.
+\newblock \href {https://doi.org/10.1371/journal.pcbi.1000968}
+  {\path{doi:10.1371/journal.pcbi.1000968}}.
+
+\bibitem{mcauley2012learning}
+J.~McAuley, J.~Leskovec, Learning to discover social circles in ego networks,
+  in: Advances in Neural Information Processing Systems (NIPS), Vol.~25, 2012.
+
+\bibitem{leskovec2007graph}
+J.~Leskovec, J.~Kleinberg, C.~Faloutsos, Graph evolution: Densification and
+  shrinking diameters, ACM Transactions on Knowledge Discovery from Data 1~(1)
+  (2007) 2.
+\newblock \href {https://doi.org/10.1145/1217299.1217301}
+  {\path{doi:10.1145/1217299.1217301}}.
+
+\bibitem{yin2017local}
+H.~Yin, A.~R. Benson, J.~Leskovec, D.~F. Gleich, Local higher-order graph
+  clustering, in: Proceedings of the 23rd ACM SIGKDD International Conference
+  on Knowledge Discovery and Data Mining, 2017, pp. 555--564.
+\newblock \href {https://doi.org/10.1145/3097983.3098069}
+  {\path{doi:10.1145/3097983.3098069}}.
+
+\bibitem{snap_egofacebook}
+J.~Leskovec, A.~Krevl, {[dataset]} {SNAP} datasets: ego-facebook, Stanford
+  Large Network Dataset Collection,
+  \url{https://snap.stanford.edu/data/ego-Facebook.html} (2014).
+
+\bibitem{snap_emaileucore}
+J.~Leskovec, A.~Krevl, {[dataset]} {SNAP} datasets: email-eu-core, Stanford
+  Large Network Dataset Collection,
+  \url{https://snap.stanford.edu/data/email-Eu-core.html} (2014).
+
+\bibitem{snap_cagrqc}
+J.~Leskovec, A.~Krevl, {[dataset]} {SNAP} datasets: ca-grqc, Stanford Large
+  Network Dataset Collection, \url{https://snap.stanford.edu/data/ca-GrQc.html}
+  (2014).
+
+\bibitem{chen2018issue}
+W.~Chen, An issue in the martingale analysis of the influence maximization
+  algorithm {IMM}, arXiv preprint arXiv:1808.09363 (2018).
+\newblock \href {http://arxiv.org/abs/1808.09363} {\path{arXiv:1808.09363}}.
+
+\bibitem{watts1998collective}
+D.~J. Watts, S.~H. Strogatz, Collective dynamics of `small-world' networks,
+  Nature 393 (1998) 440--442.
+\newblock \href {https://doi.org/10.1038/30918} {\path{doi:10.1038/30918}}.
+
+\bibitem{holme2002growing}
+P.~Holme, B.~J. Kim, Growing scale-free networks with tunable clustering,
+  Physical Review E 65~(2) (2002) 026107.
+\newblock \href {https://doi.org/10.1103/PhysRevE.65.026107}
+  {\path{doi:10.1103/PhysRevE.65.026107}}.
+
+\end{thebibliography}

@@ -1,0 +1,76 @@
+\documentclass[11pt]{letter}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+
+\signature{Quang-Vinh Dang}
+\address{Quang-Vinh Dang \\ British University Vietnam \\ Hung Yen, Vietnam \\
+vinh.dq4@buv.edu.vn \\ ORCID 0000-0002-3877-8024}
+
+\begin{document}
+
+\begin{letter}{Editors\\Expert Systems with Applications}
+
+\opening{Dear Editors,}
+
+I submit the manuscript ``Budgeted sequential influence control when
+persuasion can backfire: a Bayesian index policy with spillover
+correction'' for consideration as a research article in Expert Systems
+with Applications.
+
+The paper addresses a decision problem faced by public-health
+programmes, product communities and information campaigns: in every
+round, with a limited budget, whom in a social network should be
+contacted to keep a behaviour alive, when adopters lapse and persuasion
+can backfire? Classical influence-maximization systems assume permanent
+adoption and purely positive influence and choose a one-off seed set.
+The main contributions are:
+
+\begin{itemize}
+\item an analysis of the model showing that an adopter's dropout risk is
+  non-monotone in its number of active contacts, and that with backfire
+  the spread is no longer guaranteed to be submodular, so the greedy
+  guarantee of Kempe, Kleinberg and Tardos does not apply;
+\item MF-BWI-Fair, a decision policy that learns the unknown rates with a
+  Bayesian posterior, computes one-step activation probabilities from the
+  observed network state, ranks
+  nodes by a closed-form Lagrangian index under a per-round budget and
+  weights rewards for group fairness; a decision takes about 2\,s on a
+  graph with $10^5$ nodes;
+\item a spillover correction that credits each node with its one-round
+  effect on its neighbours;
+\item a simulation study on 19 synthetic and real networks against
+  oracle repeated-greedy planners and budget-matched IMM variants that
+  know the true parameters, one-shot seeding and heuristics: with the
+  correction the policy is within 2.7\% of the planner on all but two
+  sparse, highly clustered graphs, where it trails by 6\% and 8\%
+  (17\% without the correction), together with practical guidance on
+  which controller to deploy.
+\end{itemize}
+
+I believe the work fits Expert Systems with Applications because it
+proposes an intelligent decision method for a practical
+resource-allocation problem and evaluates it in simulation, combining online Bayesian
+learning, one-step mean-field transition kernels and fast index-based optimization, and
+because it reports its runtime, its comparison with strong baselines and
+its limits. All results are simulated under the model the controller
+assumes, with no field data. The planner that knows the true parameters remains ahead on
+the most clustered graphs, the per-node index is exact only for a
+decoupled model, its indexability is verified numerically rather than
+proven, and the structural conclusions rest on 19 graphs.
+
+This manuscript is original, has not been published, and is not under
+consideration elsewhere. I have no competing interests to declare, and
+the work received no specific funding. Code and data to reproduce every
+result are publicly available at
+\url{https://github.com/vinhqdang/influence_maximization}.
+
+AI tools were used to support coding and writing. All ideas in this work
+are the author's own. The author reviewed all AI-assisted output and
+takes full responsibility for the content of the manuscript. The same
+statement appears in the manuscript's declaration on generative AI.
+
+\closing{Sincerely,}
+
+\end{letter}
+\end{document}
