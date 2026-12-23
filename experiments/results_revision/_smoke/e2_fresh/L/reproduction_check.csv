@@ -1,0 +1,4 @@
+graph,beta,trial,algorithm,rerun_time_avg_spread,stored_time_avg_spread,abs_diff_spread,rerun_min_group_reach,stored_min_group_reach,abs_diff_min_group_reach,exact,within_1e-9
+main_study_fullbudget,0.0,0,e2,114.5,114.5,0.0,0.9511111111111112,0.9511111111111112,0.0,True,True
+small_sbm,0.0,0,e2,57.233333333333334,57.233333333333334,0.0,0.9516666666666665,0.9516666666666665,0.0,True,True
+er,0.0,0,e2,435.96666666666664,435.96666666666664,0.0,0.8713313896987367,0.8713313896987367,0.0,True,True

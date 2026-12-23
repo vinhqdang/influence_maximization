@@ -1,0 +1,16 @@
+policy,algorithm,scope,graph,n_jobs,n_graphs,change_pct,ci95_lo,ci95_hi,original_reference
+E2,e2,graph,main_study_fullbudget,2,1,-0.1311144794277858,-6.603036556181362,6.3408075973257905,stored
+E2,e2,overall,ALL,2,1,-0.1311144794277858,nan,nan,stored
+E2,e2,WS_group,"WS (ws_r0.01, ws_r0.2, ws_r1.0)",0,0,nan,nan,nan,stored
+E2-static,e2_static,graph,main_study_fullbudget,2,1,0.4242855175428568,-0.1256048591512109,0.9741758942369245,stored
+E2-static,e2_static,overall,ALL,2,1,0.4242855175428568,nan,nan,stored
+E2-static,e2_static,WS_group,"WS (ws_r0.01, ws_r0.2, ws_r1.0)",0,0,nan,nan,nan,stored
+Index+S,mfs_db,graph,main_study_fullbudget,2,1,0.5554329048012729,-1.6834389096137816,2.7943047192163277,stored
+Index+S,mfs_db,overall,ALL,2,1,0.5554329048012729,nan,nan,stored
+Index+S,mfs_db,WS_group,"WS (ws_r0.01, ws_r0.2, ws_r1.0)",0,0,nan,nan,nan,stored
+Index,mf_db,graph,main_study_fullbudget,2,1,0.589709045765228,-7.275652384178816,8.455070475709272,stored
+Index,mf_db,overall,ALL,2,1,0.589709045765228,nan,nan,stored
+Index,mf_db,WS_group,"WS (ws_r0.01, ws_r0.2, ws_r1.0)",0,0,nan,nan,nan,stored
+CI,ci_db,graph,main_study_fullbudget,2,1,0.04451532337623007,-5.318684971484756,5.407715618237217,stored
+CI,ci_db,overall,ALL,2,1,0.04451532337623007,nan,nan,stored
+CI,ci_db,WS_group,"WS (ws_r0.01, ws_r0.2, ws_r1.0)",0,0,nan,nan,nan,stored

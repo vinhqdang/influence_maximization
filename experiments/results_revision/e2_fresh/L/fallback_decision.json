@@ -1,0 +1,70 @@
+{
+  "rule": "fallback only if the projected wall time of L exceeds 3 hours (addendum)",
+  "n_dev_jobs": 336,
+  "n_algorithm_runs": 1680,
+  "workers": 4,
+  "timing_sample_jobs": [
+    [
+      "main_study_fullbudget",
+      "0.0",
+      0
+    ],
+    [
+      "barabasi_albert",
+      "0.3",
+      0
+    ],
+    [
+      "real_facebook_686_fullbudget",
+      "0.2",
+      0
+    ],
+    [
+      "real_facebook_3437_fullbudget",
+      "0.2",
+      0
+    ],
+    [
+      "ca_grqc",
+      "0.7",
+      1
+    ],
+    [
+      "cm_g2.5",
+      "0.5",
+      3
+    ],
+    [
+      "ws_r1.0",
+      "0.5",
+      3
+    ],
+    [
+      "sbm_mu0.5",
+      "0.5",
+      3
+    ]
+  ],
+  "timing_sample_job_wall_s": [
+    0.7204403999985516,
+    1.1179659319986968,
+    2.2159326929995586,
+    5.872359871000299,
+    28.806496458000765,
+    2.375810392999483,
+    2.4777014070004952,
+    2.045827129000827
+  ],
+  "timing_sample_batch_wall_s": 29.55416774749756,
+  "mean_measured_job_wall_s": 5.704066785374835,
+  "projection_measured_s": 479.1416099714861,
+  "stored_runtime_sum_s": 1417.7785138389663,
+  "stored_runtime_rows": 1680,
+  "projection_stored_s": 354.4446284597416,
+  "projected_s": 479.1416099714861,
+  "projected_h": 0.13309489165874613,
+  "fallback_applied": false,
+  "ca_grqc_jobs_before": 8,
+  "ca_grqc_jobs_after": 8,
+  "decision_made_before_full_run": true
+}

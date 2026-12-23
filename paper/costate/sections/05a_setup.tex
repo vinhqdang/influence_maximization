@@ -94,7 +94,9 @@ virtual CPUs (Intel Xeon, 2.3\,GHz), 15\,GB RAM, no GPU, Python 3.13 and
 NumPy 2.5, one thread per process and three processes. For a
 method $X$ and a reference $Y$ the gap is $(X-Y)/Y$ in spread, computed
 per job, where a job is one graph, one value of $\beta$ and one trial,
-and $X$ and $Y$ share the trial's parameters and random seeds. We report
+and $X$ and $Y$ share the trial's parameters; policies with the same
+learning also share the simulator seed, while the sampling planners use
+a different random stream. We report
 the mean gap with a 95\% $t$-interval over jobs within a graph, and over
 the per-graph means when pooling graphs, since the graph is then the
 independent unit. An interval that contains zero is not evidence that
@@ -151,8 +153,9 @@ designed after E2 was frozen and after the results of (i)--(vi) were
 known. Their instances, policies, outcomes, analyses and fallback rules
 were written down and committed to the public repository before any of
 them was run (file \texttt{PROTOCOL.md} in
-\texttt{experiments/results\_revision/e2\_fresh}), and nothing was
-changed afterwards. (vii) \emph{Fresh exact optimum}: 360 new instances
+\texttt{experiments/results\_revision/e2\_fresh}); the policies and the
+designs were not changed afterwards. Analyses added after the runs are
+marked as such where they are reported. (vii) \emph{Fresh exact optimum}: 360 new instances
 with $n\in\{6,8,10\}$ and, drawn independently for each instance, one of
 five graph families (directed random graphs of two densities, a star, a
 ring with chords, and a graph in which all nodes point to two shared
@@ -171,4 +174,19 @@ Holme--Kim graphs~\cite{holme2002growing} with $m\in\{2,4,8\}$ and
 triangle probability in $\{0,0.25,0.5,0.75,1\}$, which vary clustering
 at a fixed mean degree in two different ways; $\beta\in\{0,0.3\}$,
 $B\in\{50,100\}$, five trials (600 jobs).
+
+\textbf{Node-label order.} A check made after experiment (ix) showed
+that the policies that rank the candidates once per round (E2-static,
+Index, Index+S) break ties by the lowest node index, and that the
+Watts--Strogatz generator numbers the nodes along the ring, so that on
+near-lattices with equal parameters these policies select blocks of
+adjacent nodes. Gaps between E2 and these policies on Watts--Strogatz
+graphs therefore depended on the labelling. We wrote an addendum to the
+protocol and then repeated, with the node labels of every graph randomly
+permuted and nothing else changed, (x) experiment (ix) and (xi) the
+first-four-trials set of (ii) for E2, E2-static, Index+S, Index and CI.
+Wherever a gap between E2 and a rank-once policy on a Watts--Strogatz
+graph is quoted below from runs with the generator's labels, we say so
+and give the value with permuted labels. The sampling planners were not
+re-run.
 

@@ -113,42 +113,119 @@ def table_R(num):
 
 
 def table_C(num):
-    st = pd.read_csv(os.path.join(SRC, "C", "structure.csv")).set_index("graph")
-    jb = pd.read_csv(os.path.join(SRC, "C", "jobs.csv"))
-    e = jb[jb.algorithm == "e2"]
+    """Controlled topology: gaps on the generator's labels (C) and on permuted labels (C_shuffled)."""
+    st = pd.read_csv(os.path.join(SRC, "C_shuffled", "structure.csv")).set_index("graph")
+    order = list(pd.read_csv(os.path.join(SRC, "C", "structure.csv")).graph)
+    cmpd = pd.read_csv(os.path.join(SRC, "C_shuffled", "compare_with_C.csv")).set_index("graph")
+    e2 = pd.read_csv(os.path.join(SRC, "C_shuffled", "jobs.csv"))
+    e2 = e2[e2.algorithm == "e2"]
     L = [r"\begin{table}[t]",
          r"\caption{Controlled topology, $n=500$: gap of E2 to E2-static and to Index+S with the same learning, percent, "
-         r"mean over 20 jobs per graph ($\beta\in\{0,0.3\}$, $B\in\{50,100\}$, five trials) with 95\% $t$-intervals over "
-         r"jobs. WS: Watts--Strogatz with mean degree $k$ and rewiring $r$; HK: Holme--Kim with $m$ arcs per new node and "
-         r"triangle probability $p_\triangle$. The design was fixed before the runs.}",
-         r"\label{tab:topology}", r"\scriptsize", r"\setlength{\tabcolsep}{2pt}",
-         r"\begin{tabular}{llrrrcc}", r"\toprule",
-         r"Family & Setting & \shortstack{Clust-\\ering} & \shortstack{Two-hop\\Jaccard} & \shortstack{Planned\\deficit (\%)} & "
-         r"\shortstack{E2 vs\\E2-static} & \shortstack{E2 vs\\Index+S} \\", r"\midrule"]
+         r"mean over 20 jobs per graph ($\beta\in\{0,0.3\}$, $B\in\{50,100\}$, five trials). Columns `permuted': node "
+         r"labels randomly permuted, with 95\% $t$-intervals over jobs; columns `gen.': labels as produced by the graph "
+         r"generator, the design fixed before the runs. WS: Watts--Strogatz with mean degree $k$ and rewiring $r$; HK: "
+         r"Holme--Kim with $m$ arcs per new node and triangle probability $p_\triangle$.}",
+         r"\label{tab:topology}", r"\scriptsize", r"\setlength{\tabcolsep}{1.5pt}",
+         r"\begin{tabular}{lrrcrcr}", r"\toprule",
+         r" & & & \multicolumn{2}{c}{E2 vs E2-static} & \multicolumn{2}{c}{E2 vs Index+S} \\",
+         r"\cmidrule(lr){4-5}\cmidrule(lr){6-7}",
+         r"Graph & \shortstack{Clust-\\ering} & \shortstack{Two-hop\\Jaccard} & "
+         r"permuted & gen. & permuted & gen. \\", r"\midrule"]
     prev = None
-    for g, r in st.iterrows():
-        sub = e[e.graph == g]
-        a = ti(sub.e2_minus_static_pct)
-        b = ti(sub.e2_minus_indexS_pct)
+    for g in order:
+        r, c = st.loc[g], cmpd.loc[g]
         fam = "WS" if r.family == "WS" else "HK"
         key = (fam, r.k if fam == "WS" else r.m)
         if prev is not None and key != prev:
             L.append(r"\midrule")
         prev = key
-        setting = (f"$k={int(r.k)}$, $r={r.r:g}$" if fam == "WS" else f"$m={int(r.m)}$, $p_\\triangle={r.p_tri:g}$")
-        L.append(f"{fam} & {setting} & {r.clustering:.2f} & {r.two_hop_jaccard:.2f} & {100 * sub.static_deficit_mean.mean():.2f} & "
-                 f"{sgn(a[0], 1)} {iv(a[1], a[2], 1)} & {sgn(b[0], 1)} {iv(b[1], b[2], 1)} \\\\")
-        num[f"C_{g}"] = (a[0], b[0], r.clustering, r.two_hop_jaccard)
+        setting = (f"WS $k={int(r.k)}$, $r={r.r:g}$" if fam == "WS" else f"HK $m={int(r.m)}$, $p_\\triangle={r.p_tri:g}$")
+        dfc = 100 * e2[e2.graph == g].static_deficit_mean.mean()
+        L.append(f"{setting} & {r.clustering:.2f} & {r.two_hop_jaccard:.2f} & "
+                 f"{sgn(c.gap_e2_vs_static_C2_pct, 1)} {iv(c.gap_e2_vs_static_C2_ci95_lo, c.gap_e2_vs_static_C2_ci95_hi, 1)} & "
+                 f"{sgn(c.gap_e2_vs_static_C_pct, 1)} & "
+                 f"{sgn(c.gap_e2_vs_indexS_C2_pct, 1)} {iv(c.gap_e2_vs_indexS_C2_ci95_lo, c.gap_e2_vs_indexS_C2_ci95_hi, 1)} & "
+                 f"{sgn(c.gap_e2_vs_indexS_C_pct, 1)} \\\\")
     L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     write("tab_e2_topology.tex", L)
-    num["C_regression"] = pd.read_csv(os.path.join(SRC, "C", "regression.csv")).round(4).to_dict("records")
-    num["C_correlations"] = pd.read_csv(os.path.join(SRC, "C", "correlations.csv")).round(4).to_dict("records")
+    for tag in ("C", "C_shuffled"):
+        num[f"{tag}_regression"] = pd.read_csv(os.path.join(SRC, tag, "regression.csv")).round(4).to_dict("records")
+        num[f"{tag}_correlations"] = pd.read_csv(os.path.join(SRC, tag, "correlations.csv")).round(4).to_dict("records")
+    for fam in ("WS", "HK"):
+        sub = cmpd[cmpd.family == fam]
+        for col in ("gap_e2_vs_static_C2_pct", "gap_e2_vs_indexS_C2_pct", "gap_e2_vs_static_C_pct", "gap_e2_vs_indexS_C_pct"):
+            num[f"C_{fam}_{col}"] = (ti(sub[col]), float(sub[col].min()), float(sub[col].max()))
+    num["C2_max_abs_change_e2_spread_pct"] = float(cmpd.rel_change_spread_e2_pct.abs().max())
     for b in (0.0, 0.3):
-        num[f"C_beta{b}"] = (e[e.beta == b].e2_minus_static_pct.mean(), e[e.beta == b].e2_minus_indexS_pct.mean())
+        num[f"C2_beta{b}"] = (e2[e2.beta == b].e2_minus_static_pct.mean(), e2[e2.beta == b].e2_minus_indexS_pct.mean())
     for B in (50, 100):
-        num[f"C_B{B}"] = (e[e.budget == B].e2_minus_static_pct.mean(), e[e.budget == B].e2_minus_indexS_pct.mean())
-    hk = e[e.family == "HK"]
-    num["C_HK_all"] = (ti(hk.groupby("graph").e2_minus_static_pct.mean()), ti(hk.groupby("graph").e2_minus_indexS_pct.mean()))
+        num[f"C2_B{B}"] = (e2[e2.budget == B].e2_minus_static_pct.mean(), e2[e2.budget == B].e2_minus_indexS_pct.mean())
+    lat = cmpd[cmpd.index.str.startswith("ws") & (cmpd.index.str.endswith("_r0") | cmpd.index.str.endswith("_r0.01")
+                                                  | cmpd.index.str.endswith("_r0.05"))]
+    num["C2_ws_r_le_0.05"] = (float(lat.gap_e2_vs_static_C2_pct.min()), float(lat.gap_e2_vs_static_C2_pct.max()),
+                              float(lat.gap_e2_vs_indexS_C2_pct.min()), float(lat.gap_e2_vs_indexS_C2_pct.max()))
+
+
+LNAMES = [("main_study_fullbudget", "main"), ("small_sbm", r"\texttt{small\_sbm}"), ("barabasi_albert", "BA"),
+          ("large_sbm", r"\texttt{large\_sbm}"), ("large_community_sbm", r"\texttt{large\_comm.}"),
+          ("real_facebook_686_fullbudget", "ego-Facebook 686"), ("real_facebook_348_fullbudget", "ego-Facebook 348"),
+          ("real_facebook_3437_fullbudget", "ego-Facebook 3437"), ("email_eu_core", "email-Eu-core"),
+          ("ca_grqc", "ca-GrQc"), ("er", "ER"), ("regular", "regular"), ("cm_g2.5", "CM $\\gamma=2.5$"),
+          ("ws_r0.01", "WS $r=0.01$"), ("ws_r0.2", "WS $r=0.2$"), ("ws_r1.0", "WS $r=1$"),
+          ("sbm_mu0.05", "SBM $\\mu=0.05$"), ("sbm_mu0.2", "SBM $\\mu=0.2$"), ("sbm_mu0.5", "SBM $\\mu=0.5$")]
+
+
+def table_L(num):
+    """All-graph job set on permuted node labels: gaps of E2 to rank-once policies, and change of E2 itself."""
+    g = pd.read_csv(os.path.join(SRC, "L", "gaps.csv"))
+    c = pd.read_csv(os.path.join(SRC, "L", "change.csv"))
+    comps = ["E2 vs E2-static", "E2 vs Index+S", "E2 vs Index", "E2 vs CI"]
+    L = [r"\begin{table}[t]",
+         r"\caption{Effect of node-label order on the 19 control graphs (first four stored trials, 336 jobs): gap of E2 "
+         r"to policies with the same learning, percent, with node labels randomly permuted (`perm.') and with the "
+         r"original labels (`orig.'), and the change of the spread of E2 itself under the permutation. Last row: mean of "
+         r"the graph means with 95\% $t$-interval over graphs. Run after the confirmatory experiments, under an addendum "
+         r"to the protocol written before this run.}",
+         r"\label{tab:labels}", r"\scriptsize", r"\setlength{\tabcolsep}{2.2pt}",
+         r"\begin{tabular}{lrrrrrrrrr}", r"\toprule",
+         r" & \multicolumn{2}{c}{vs E2-static} & \multicolumn{2}{c}{vs Index+S} & \multicolumn{2}{c}{vs Index} & "
+         r"\multicolumn{2}{c}{vs CI} & E2, \\",
+         r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}",
+         r"Graph & perm. & orig. & perm. & orig. & perm. & orig. & perm. & orig. & change \\", r"\midrule"]
+    for key, lab in LNAMES:
+        cells = []
+        for cmp_ in comps:
+            r = g[(g.scope == "graph") & (g.graph == key) & (g.comparison == cmp_)].iloc[0]
+            cells += [sgn(r.gap_relabelled_pct), sgn(r.gap_original_pct)]
+        ch = c[(c.scope == "graph") & (c.graph == key) & (c.policy == "E2")].iloc[0]
+        L.append(f"{lab} & " + " & ".join(cells) + f" & {sgn(ch.change_pct)} \\\\")
+    L.append(r"\midrule")
+    cells = []
+    for cmp_ in comps:
+        r = g[(g.scope == "overall") & (g.comparison == cmp_)].iloc[0]
+        cells += [sgn(r.gap_relabelled_pct), sgn(r.gap_original_pct)]
+        num[f"L_{cmp_}"] = (r.gap_relabelled_pct, r.relabelled_ci95_lo, r.relabelled_ci95_hi,
+                            r.gap_original_pct, r.original_ci95_lo, r.original_ci95_hi)
+    ch = c[(c.scope == "overall") & (c.policy == "E2")].iloc[0]
+    L.append("19 graphs & " + " & ".join(cells) + f" & {sgn(ch.change_pct)} \\\\")
+    cells = []
+    for cmp_ in comps:
+        r = g[(g.scope == "overall") & (g.comparison == cmp_)].iloc[0]
+        cells += [r"\multicolumn{2}{c}{" + iv(r.relabelled_ci95_lo, r.relabelled_ci95_hi) + "}"]
+    L.append("(perm., 95\\%) & " + " & ".join(cells) + f" & {iv(ch.ci95_lo, ch.ci95_hi)} \\\\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    write("tab_e2_labels.tex", L)
+    for pol in c.policy.unique():
+        r = c[(c.scope == "overall") & (c.policy == pol)].iloc[0]
+        num[f"L_change_{pol}"] = (r.change_pct, r.ci95_lo, r.ci95_hi)
+    r = g[(g.scope == "graph") & (g.comparison == "E2 vs Index+S")]
+    num["L_indexS_n_within_0.5"] = int((r.gap_relabelled_pct.abs() <= 0.5).sum())
+    num["L_indexS_n_negative"] = int((r.gap_relabelled_pct < 0).sum())
+    num["L_indexS_sorted"] = r.set_index("graph").gap_relabelled_pct.round(2).sort_values().to_dict()
+    for key in ("ws_r0.01", "ca_grqc", "small_sbm"):
+        for cmp_ in comps:
+            q = g[(g.scope == "graph") & (g.graph == key) & (g.comparison == cmp_)].iloc[0]
+            num[f"L_{key}_{cmp_}"] = (q.gap_relabelled_pct, q.relabelled_ci95_lo, q.relabelled_ci95_hi, q.gap_original_pct)
 
 
 if __name__ == "__main__":
@@ -156,6 +233,7 @@ if __name__ == "__main__":
     table_F(num)
     table_R(num)
     table_C(num)
+    table_L(num)
     with open(os.path.join(OUT, "e2_fresh_numbers.txt"), "w") as f:
         for k, v in num.items():
             f.write(f"{k} = {v}\n")

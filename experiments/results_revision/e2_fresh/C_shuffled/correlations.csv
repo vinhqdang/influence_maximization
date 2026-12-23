@@ -1,0 +1,9 @@
+gap,measure,n_graphs,spearman_rho,p
+gap_e2_vs_static_pct,clustering,30,0.5724137931034483,0.0009484922348372654
+gap_e2_vs_static_pct,mean_in_degree,30,-0.16947933436876186,0.37060853821026474
+gap_e2_vs_static_pct,two_hop_jaccard,30,0.8416017797552835,5.6602916824114165e-09
+gap_e2_vs_static_pct,planned_static_deficit_pct,30,0.8589543937708565,1.2482452471230543e-09
+gap_e2_vs_indexS_pct,clustering,30,0.546607341490545,0.0017762317844310916
+gap_e2_vs_indexS_pct,mean_in_degree,30,-0.32346982890779574,0.08121860922202707
+gap_e2_vs_indexS_pct,two_hop_jaccard,30,0.8865406006674084,7.079713950546576e-11
+gap_e2_vs_indexS_pct,planned_static_deficit_pct,30,0.839377085650723,6.781687149523651e-09

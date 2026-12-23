@@ -1,0 +1,13 @@
+comparison,scope,graph,n_jobs,n_graphs,gap_relabelled_pct,relabelled_ci95_lo,relabelled_ci95_hi,gap_original_pct,original_ci95_lo,original_ci95_hi,original_reference,change_pp
+E2 vs E2-static,graph,main_study_fullbudget,2,1,0.0013800248829101136,-9.255687093621571,9.25844714338739,0.5563014437304165,-1.6851575091229618,2.7977603965837945,stored,-0.5549214188475063
+E2 vs E2-static,overall,ALL,2,1,0.0013800248829101136,nan,nan,0.5563014437304165,nan,nan,stored,-0.5549214188475063
+E2 vs E2-static,WS_group,"WS (ws_r0.01, ws_r0.2, ws_r1.0)",0,0,nan,nan,nan,nan,nan,nan,stored,nan
+E2 vs Index+S,graph,main_study_fullbudget,2,1,-0.2906469664356135,-6.936881176822144,6.355587243950918,0.3947547252412483,-2.026463731293605,2.8159731817761013,stored,-0.6854016916768618
+E2 vs Index+S,overall,ALL,2,1,-0.2906469664356135,nan,nan,0.3947547252412483,nan,nan,stored,-0.6854016916768618
+E2 vs Index+S,WS_group,"WS (ws_r0.01, ws_r0.2, ws_r1.0)",0,0,nan,nan,nan,nan,nan,nan,stored,nan
+E2 vs Index,graph,main_study_fullbudget,2,1,0.2803894427335049,-10.68468756312066,11.245466448587669,1.000198384171293,-2.398588069978649,4.398984838321235,stored,-0.719808941437788
+E2 vs Index,overall,ALL,2,1,0.2803894427335049,nan,nan,1.000198384171293,nan,nan,stored,-0.719808941437788
+E2 vs Index,WS_group,"WS (ws_r0.01, ws_r0.2, ws_r1.0)",0,0,nan,nan,nan,nan,nan,nan,stored,nan
+E2 vs CI,graph,main_study_fullbudget,2,1,-0.1728960296538234,-9.778614115885917,9.432822056578269,0.00035574989664195755,-2.2184319344229375,2.2191434342162215,stored,-0.17325177955046533
+E2 vs CI,overall,ALL,2,1,-0.1728960296538234,nan,nan,0.00035574989664195755,nan,nan,stored,-0.17325177955046533
+E2 vs CI,WS_group,"WS (ws_r0.01, ws_r0.2, ws_r1.0)",0,0,nan,nan,nan,nan,nan,nan,stored,nan

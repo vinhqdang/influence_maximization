@@ -35,17 +35,17 @@ large graphs is not.
 per-node index with a one-round spillover correction and the same
 learning is within $0.5\%$ of E2, and it is better on a 60-node graph
 (by $1.7\%$) and on two ego-Facebook graphs (by $0.3\%$).
-E2 made a large difference on two sparse, clustered graphs, where a
-ranking computed once loses $5$--$7\%$. The controlled experiment
-locates the effect more precisely: it is large on lattice-like graphs,
-where the neighbourhoods of nearby candidates overlap ($11$--$42\%$ on
-ring lattices, $2$--$16\%$ with one percent of the edges rewired), and
-below $1\%$ on scale-free graphs with the same clustering coefficient
-but little overlap. The planner's own estimate of the loss tracks it
-(rank correlation $0.86$ over 30 graphs) and can be computed before
-choosing between the two policies. Our pre-stated linear model in
-clustering and degree was not supported, so we do not offer a
-structural rule beyond this. A practitioner who does not
+E2 made a clear difference on one graph, the collaboration network
+ca-GrQc, where a ranking computed once loses about $5\%$, and a smaller
+one on sparse near-lattices ($1$--$4\%$ in the controlled experiment).
+On scale-free graphs it is worth about $0.2\%$ at any clustering
+coefficient. The planner's own estimate of the loss tracks it across
+graphs (rank correlation $0.86$ over 30 graphs). Our pre-stated linear
+model in clustering and degree was not supported, so we do not offer a
+structural rule. The much larger gaps that we first measured on
+lattices came from baselines that broke ties by node label; a
+comparison among deterministic rank-based policies should be repeated
+under a permutation of the labels. A practitioner who does not
 know the structure in advance can use E2 throughout at about twice the
 cost per decision of the index.
 
@@ -111,16 +111,23 @@ lookahead.
   model, or networked restless-bandit
   heuristics~\cite{herlihy2023networked,zhang2025networked}, which assume
   positive externalities. All baselines are our own implementations.
-\item \emph{Structure.} The controlled experiment uses two synthetic
-  families with 500 nodes. Clustering and two-hop overlap move together
-  within the Watts--Strogatz family, so overlap is not isolated as the
-  cause, and the large effects occur on near-lattices that are rare
-  among real social networks; on the real graphs we tested the gain
-  from recomputation exceeded $1\%$ only on ca-GrQc.
+\item \emph{Structure and tie-breaking.} The controlled experiment uses
+  two synthetic families with 500 nodes; clustering and two-hop overlap
+  move together within the Watts--Strogatz family, so no cause is
+  isolated. Its reading rests on runs with permuted node labels that
+  were added after the confirmatory run, with one permutation per graph.
+  The validation trials, the held-out all-graph trials and the harder
+  parameter regimes were not repeated with permuted labels, so their
+  gaps to Index+S on WS $r=0.01$ are overstated, and E2 itself breaks
+  ties by node index, which changes its spread by $1.8\%$ on the
+  smallest graph. On the real graphs the gain from recomputation exceeds
+  $1\%$ only on ca-GrQc, which was measured on eight development jobs.
 \item \emph{Selection rule.} On fresh small instances the greedy passes
-  miss the maximiser of the two-round objective in $29\%$ of instances,
-  mostly through unused budget when it is about two CONVERT actions. An
-  exchange step would address this; we did not add one after seeing the
+  return a set that does not maximise the two-round objective in at
+  least one state in $64\%$ of instances, and their campaign value
+  differs from that of the exact maximiser in $29\%$; the loss is
+  largest when the budget is about two CONVERT actions. An exchange step
+  is a natural remedy that we did not add or test after seeing the
   confirmatory results.
 \item \emph{Reward weights} reweight the objective and do not maximise a
   welfare function; no group is guaranteed a level of reach.
@@ -139,21 +146,22 @@ actions has a closed form, negative without backfire and possibly
 positive with it. A policy that selects actions by two greedy passes on
 these exact gains, with a terminal value from an indexable per-node problem and
 structured pooled learning attains $99.8\%$ of the optimum on 360 fresh
-small instances with known parameters and never less than $97\%$, where
-every other policy has cases below $75\%$; is equivalent within $1\%$ to
+small instances with known parameters and $97.0\%$ at worst, where each
+of the other heuristics has cases below $75\%$; is equivalent within $1\%$ to
 a 64-sample oracle planner on nine graphs at a median of one fifth of
 its runtime; and takes $4$\,s per decision on $10^5$ nodes. With known
 parameters it is above a sampler that recomputes gains after every
-selection and is hundreds of times slower; with learned parameters it
+selection and is 60 to 1{,}800 times slower; with learned parameters it
 is not shown equivalent to that sampler. It does not spread further
 than a relaxation heuristic with the same learning, and its gain over a
-per-node index with the same learning, $0.85\%$ on average over 19
-graphs, is not significant across graphs: it is large on lattice-like
-graphs and negligible elsewhere.
+per-node index with a spillover correction and the same learning is
+$0.6\%$ on average over 19 graphs, $5\%$ on one collaboration network
+and below $1\%$ on sixteen.
 The next steps are learning from state transitions only, tests under
 model misspecification and on field data, a selection rule with an
-exchange step and an analysis of it with backfire, and an experiment
-that separates neighbourhood overlap from clustering.
+exchange step and randomised tie-breaking, an analysis of it with
+backfire, and an experiment that separates neighbourhood overlap from
+clustering.
 
 \backmatter
 
@@ -184,7 +192,8 @@ MF-BWI-Fair and MF-BWI-Fair+S; the results of this paper are under
 \texttt{experiments/results\_revision/e2\_battery} and, for the
 confirmatory experiments, under
 \texttt{experiments/results\_revision/e2\_fresh}, whose protocol was
-added in commit \texttt{e02b197} before those runs. The
+added in commit \texttt{e02b197} and whose addendum on node-label order
+in commit \texttt{ee7d82e}, each before the runs it describes. The
 real networks are public SNAP
 datasets~\cite{snap_egofacebook,snap_emaileucore,snap_cagrqc}.
 

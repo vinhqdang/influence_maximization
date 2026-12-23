@@ -44,8 +44,10 @@ the test on 360 new instances with a design fixed in advance
 (Table~\ref{tab:fresh}). E2 attains $99.84\%$ of the optimum on average
 ($[99.80,99.88]$) and $96.98\%$ in the worst instance; with $n=10$ the
 mean is $99.74\%$. No instance is below $95\%$ for E2, against 14 to 21
-instances for each of the other policies, whose worst cases lie between
-$39\%$ (Index) and $74\%$. The margins in the mean are smaller than on
+instances for each of the other four heuristics, whose worst cases lie
+between $39\%$ (Index) and $74\%$. The $39\%$ arises when the budget
+equals the cost of one CONVERT action: the index policy spends on
+MAINTAIN actions in every round and never converts a node. The margins in the mean are smaller than on
 the first set: $0.91$ points over Index ($[0.48,1.33]$), $0.80$ over
 Index+S ($[0.48,1.12]$) and $1.07$ over CI ($[0.69,1.46]$). What
 distinguishes E2 on these instances is the absence of bad cases more
@@ -57,18 +59,22 @@ replacing the campaign by two rounds and a per-node terminal value, and
 it reaches $1.7\%$ on single instances. E2 loses a further $0.046\%$
 ($[0.017,0.074]$) because the two greedy passes do not always maximise
 $F$: they attain the value of the exact maximiser on 257 of the 360
-instances ($71\%$, against 77 of 80 on the first set) and return a
-maximiser of $F$ in $97.5\%$ of all states and rounds. The selection
+instances ($71\%$) and return a maximiser of $F$ in every state and
+round in 128 of them; averaged over instances, they return a maximiser
+in $97.5\%$ of states and rounds. In 24 instances the greedy policy is
+better over the campaign than the exact maximiser of $F$. The selection
 error is concentrated where the budget is about two CONVERT actions
 ($0.15\%$, with the greedy value matching in $42\%$ of these instances)
 and on stars ($0.13\%$), and is zero within the interval when CONVERT
 and MAINTAIN cost the same or the budget is five or more CONVERT
-actions. The three worst instances show the mechanism: the greedy set
+actions. The paired differences, this decomposition and the inspection of the
+worst cases were added after the runs. In the three worst instances the
+greedy set
 keeps all active nodes with MAINTAIN actions and leaves a remainder too
 small for a CONVERT action, where the optimal set gives up one MAINTAIN
 action to afford it. This is a knapsack packing effect that neither
-greedy order removes; an exchange step would, and we did not add one
-after seeing these results. Both errors grow with the size of the
+greedy order removes. An exchange step is the natural remedy; we did not
+add or test one after seeing these results. Both errors grow with the size of the
 instance (E2 gap $0.06$, $0.22$ and $0.26\%$ for $n=6,8,10$), so the
 figures for ten nodes say little about hundreds.
 
@@ -91,7 +97,9 @@ Against the planners of its own kind the picture is mixed. E2 is $1.91\%$
 above Index+S with the same learning at the job level ($[1.20,2.63]$),
 but the interval over graph means is $[-2.41,6.24]$: the difference is
 $8.1\%$ on WS $r=0.01$, $1.2\%$ on WS $r=0.2$ and within $0.3\%$ on the
-other three graphs. Against
+other three graphs. The figure for WS $r=0.01$ is inflated by the order
+of the node labels (Section~\ref{sec:results-labels}): with permuted
+labels the gap on that graph is $2.2\%$ on the all-graph trial set. Against
 CI with the same learning the difference is $0.13\%$ ($[-0.17,0.44]$
 over graphs). E2 does not spread further than the relaxation heuristic
 it replaces.
@@ -149,10 +157,11 @@ Against the per-node index without the spillover correction, with the
 same learning, E2 is $4.1\%$ ahead over the 19 graphs ($[1.1,7.0]$),
 with $21\%$ on WS $r=0.01$, $19\%$ on ca-GrQc and $9\%$ on WS $r=0.2$. On the
 eight graphs with held-out trials, none of which is one of the two
-clustered graphs, the difference is $-0.03\%$ ($[-0.61,0.55]$). The
-large gain on WS $r=0.01$ is confirmed on held-out trials in
-Section~\ref{sec:results-validation}; the gain on ca-GrQc rests on eight
-development jobs. Against CI (Table~\ref{tab:allgraphs2}) the difference over 19 graphs is $0.09\%$
+clustered graphs, the difference to Index+S is $-0.03\%$ ($[-0.61,0.55]$).
+The figures on the Watts--Strogatz graphs and on \texttt{small\_sbm} in
+this paragraph depend on the order of the node labels and are corrected
+in Section~\ref{sec:results-labels}; the gain on ca-GrQc does not, and
+rests on eight development jobs. Against CI (Table~\ref{tab:allgraphs2}) the difference over 19 graphs is $0.09\%$
 ($[-0.07,0.25]$); CI is $0.65\%$ ahead on ca-GrQc.
 
 The minimum group reach of E2 is $1.31$ percentage points above that of
@@ -170,7 +179,10 @@ E2 does exactly, would be better. Table~\ref{tab:rgr} answers this on
 four graphs. Recomputation adds $0.27\%$ to the 64-sample planner
 ($[0.04,0.50]$ over jobs, $[-0.06,0.60]$ over the four graph means), and
 256 samples add nothing to 64 on the two graphs where we ran them
-($-0.01\%$, $[-0.42,0.40]$ over jobs). With the true parameters E2 is
+($-0.01\%$, $[-0.42,0.40]$ over jobs). Against RGR$_{256}$ on these two
+graphs, E2-true is at $+0.52\%$ ($[-0.11,1.15]$ over jobs) and E2 with
+learned parameters at $-1.21\%$ ($[-2.13,-0.29]$; $-0.31\%$ on the main
+benchmark and $-2.11\%$ on \texttt{small\_sbm}). With the true parameters E2 is
 $0.65\%$ above RGR$_{64}$ ($[0.25,1.06]$ over graphs). With learned
 parameters E2 is $0.59\%$ below it ($[-1.09,-0.08]$ over jobs,
 $[-2.63,1.46]$ over graphs), and equivalence within $\pm1\%$ is not
@@ -198,7 +210,10 @@ probabilities do not depend on degree. \emph{Recomputing the gains}
 after each selection adds $0.87\%$ on average ($[-0.12,1.86]$ over
 graphs), again concentrated: $7.2\%$ on WS $r=0.01$, $5.3\%$ on ca-GrQc,
 $1.5\%$ on WS $r=0.2$, less than $1\%$ elsewhere, and $-2.0\%$ on
-\texttt{small\_sbm}, where the static ranking is better. The chosen set
+\texttt{small\_sbm}, where the static ranking is better. With permuted
+node labels (Section~\ref{sec:results-labels}) the average is $0.78\%$
+($[0.12,1.43]$), with $2.9\%$ on WS $r=0.01$, $5.5\%$ on ca-GrQc and
+$0.2\%$ on \texttt{small\_sbm}. The chosen set
 differs from the statically ranked one in $83\%$ of the decisions.
 \emph{The second greedy pass} decides $1.9\%$ of the decisions on these
 graphs, where the budget is 10 to 40 times the cost of a CONVERT action,
@@ -234,52 +249,97 @@ the prediction. Clustering alone does not identify the two graphs
 either: three ego-Facebook graphs have the same clustering coefficient
 (about $0.55$) and a loss of at most $0.9\%$, and they differ from WS $r=0.01$ and ca-GrQc
 by a mean in-degree of 18 to 29 instead of 6. What the data support is
-therefore limited: a static ranking failed on the two graphs that are
-both sparse and clustered, and the planner's own deficit flags them; with
-two such graphs this is an observation only, and
-Section~\ref{sec:results-topology} tests it on graphs built for the
-purpose.
+therefore limited: a static ranking lost most on the two graphs that are
+both sparse and clustered, and the planner's own deficit flags them. Of
+the two, only ca-GrQc is robust: with permuted node labels the loss on
+WS $r=0.01$ falls from $7.2\%$ to $2.9\%$, and that on ca-GrQc stays at
+$5.5\%$ (Section~\ref{sec:results-labels}). Table~\ref{tab:structure}
+and Fig.~\ref{fig:structure} use the original labels.
+
+\subsection{Node-label order}
+\label{sec:results-labels}
+
+__TAB_labels__
+
+Table~\ref{tab:labels} repeats the all-graph comparison among policies
+with the same learning after a random permutation of the node labels of
+each graph. The spread of E2 changes by $0.13\%$ on average
+($[-0.10,0.36]$ over graphs), so its comparisons with the stored runs of
+the sampling planners are not affected on average; on the 60-node
+\texttt{small\_sbm}, however, E2 itself gains $1.8\%$ ($[0.9,2.7]$)
+under the permutation, so its deficit to the sampling planners on that
+graph is partly a matter of tie-breaking as well. The rank-once
+policies change little except on the near-lattice: on WS $r=0.01$ the
+permutation raises E2-static by $4.8\%$, Index+S by $7.1\%$ and Index
+by $20\%$, and Index by $6.7\%$ on WS $r=0.2$. With the generator's
+labels these policies, which break ties by node index, select adjacent
+nodes whose neighbourhoods overlap; this was a property of our
+implementation of the baselines and not of the graphs.
+
+With permuted labels the gain of E2 over Index+S is $0.63\%$ over the
+19 graphs ($[0.06,1.20]$), smaller than with the original labels and
+with an interval that excludes zero. It is $4.9\%$ on ca-GrQc
+($[4.0,5.7]$), $2.2\%$ on WS $r=0.01$ ($[1.7,2.7]$), $1.3\%$ on the
+random regular graph and at most $0.9\%$ on the other sixteen, of which
+twelve are within $\pm0.5\%$. Over plain Index it is $3.1\%$
+($[0.8,5.3]$), of which $21\%$ on ca-GrQc and $8.5\%$ on email-Eu-core.
+The gain from recomputing the gains is $0.78\%$ ($[0.12,1.43]$), and
+the difference to CI remains indistinguishable from zero ($0.16\%$,
+$[-0.05,0.37]$). These runs use the first four stored trials, which
+include development trials, and one permutation per graph.
 
 \subsection{Controlled topology}
 \label{sec:results-topology}
 
 __TAB_topology__
 
-Table~\ref{tab:topology} varies clustering at a fixed mean degree in
-two ways. In the Watts--Strogatz graphs the loss from a static ranking
-is large on the ring lattices ($42\%$, $23\%$ and $11\%$ for mean
-degree 4, 8 and 16), falls steeply with the first rewired edges ($16\%$,
-$3\%$ and $2\%$ at $r=0.01$) and is at most $1.6\%$ once a fifth of the
-edges are rewired; it is generally smaller at higher degree. The gap to Index+S follows the same pattern. In the Holme--Kim
-graphs, whose clustering coefficient ranges from $0.04$ to $0.75$ at a
-mean degree of 4, the loss never exceeds $0.9\%$ and averages $0.30\%$
-over the 15 graphs ($[0.12,0.49]$); the gap to Index+S averages
-$0.10\%$ ($[-0.02,0.22]$). A high clustering coefficient is therefore
-not sufficient: what the two families differ in is the overlap of
-neighbourhoods at distance two, which is $0.23$--$0.34$ on the lattices
-with $r\le0.01$ and at most $0.18$ in every Holme--Kim graph.
+Table~\ref{tab:topology} varies clustering in two ways, by rewiring a
+ring lattice and by triangle formation in a growing scale-free graph,
+at three mean degrees. In the design fixed in advance, with the
+generator's labels, the loss from a static ranking appeared very large
+on the Watts--Strogatz lattices: $42\%$, $23\%$ and $11\%$ at $r=0$ for
+mean degree 4, 8 and 16. These values are an artefact of label order
+(Section~\ref{sec:setup}). With permuted labels the same graphs give
+$3.7\%$, $1.9\%$ and $1.6\%$, while the spread of E2 changes by less
+than $1\%$ on every graph. We therefore read the table from its
+`permuted' columns; this is a correction made after the confirmatory
+run, and the table shows both.
 
-The analysis fixed in advance gives the following. The hypothesis we
-wrote down, a positive effect of clustering and a negative interaction
-of clustering with the logarithm of the degree in a linear model of the
-120 cell means, has the predicted signs but is not supported: neither
-coefficient is distinguishable from zero with standard errors clustered
-by graph ($p=0.43$ and $p=0.71$; $R^2=0.17$), because the effect is far
-from linear and is carried by the lattices. Over the 30 graphs the rank
-correlation of the loss with the clustering coefficient is $0.57$, with
-the two-hop overlap $0.86$ and with the planner's own static deficit
-$0.86$; the deficit alone explains $72\%$ of the variance of the cell
-means (slope $5.5$, clustered standard error $1.2$). The loss is larger
-with backfire (regression coefficient of $\beta$: $2.0$ points per unit,
-standard error $0.45$) and tends to be larger at the smaller budget
-($4.8\%$ against $2.9\%$ on average, not significant in the
-regression). Two readings are supported: recomputation matters on
-lattice-like graphs, where neighbouring candidates cover nearly the
-same nodes, and little elsewhere; and the static deficit, which the
-planner computes in the observed state at the cost of one extra pass,
-identifies these cases. Clustering and two-hop overlap are strongly
-correlated within the Watts--Strogatz family, so the experiment does not
-isolate the overlap as the cause.
+With permuted labels the loss from a static ranking is between $1.1$
+and $3.7\%$ on the nine Watts--Strogatz graphs with $r\le0.05$, at most
+$1.5\%$ at $r=0.2$ and at most $0.7\%$ for the fully rewired graphs.
+On the 15 Holme--Kim graphs, whose clustering coefficient ranges from
+$0.04$ to $0.75$, it is at most $1.0\%$ and $0.20\%$ on average
+($[0.01,0.40]$). The gap to Index+S follows the same pattern: $0.7$ to
+$3.3\%$ for $r\le0.05$, and $0.22\%$ on average on the Holme--Kim
+graphs ($[0.03,0.40]$).
+
+The analysis fixed in advance gives the following on the permuted
+graphs. The hypothesis we wrote down, a positive effect of clustering
+and a negative interaction of clustering with the logarithm of the
+degree in a linear model of the 120 cell means, is not supported:
+neither coefficient is distinguishable from zero with standard errors
+clustered by graph ($p=0.84$ and $p=0.52$), and the interaction has the
+opposite sign. In that model the loss decreases with degree ($-0.63$
+points per doubling, $p=0.01$) and with the budget ratio ($p=0.03$);
+$R^2=0.34$. Over the 30 graphs the rank correlation of the loss with the
+clustering coefficient is $0.57$, with the two-hop overlap $0.84$ and
+with the planner's own static deficit $0.86$; the deficit alone
+explains $55\%$ of the variance of the cell means (slope $2.6$,
+clustered standard error $0.3$). With the generator's labels the same
+analysis gave the same conclusion on the hypothesis ($p=0.43$ and
+$p=0.71$) and similar rank correlations ($0.57$, $0.86$, $0.86$).
+
+What the experiment supports is modest. Recomputing gains is worth a
+few percent on sparse graphs in which the neighbourhoods of nearby
+nodes overlap, less at higher degree and larger budgets, and about a
+fifth of a percent on scale-free graphs whatever their clustering
+coefficient; the clustering coefficient by itself does not predict it.
+The static deficit, which the planner computes along its own run,
+tracks the loss across graphs. Clustering and two-hop overlap are
+strongly correlated within the Watts--Strogatz family and the two
+families also differ in their degree distributions, so the experiment
+does not isolate a cause.
 
 \subsection{Harder parameter regimes}
 \label{sec:results-stress}
@@ -296,7 +356,9 @@ parameters it is $1.02\%$ ahead ($[0.53,1.52]$): pooling within
 in-degree bins cannot represent a two-point mixture of edge
 probabilities at equal degree. E2 is $2.6$--$4.4\%$ above Index+S in all
 three regimes, a job-level average over a graph where the difference is
-large and one where it is small.
+large and one where it is small. These runs use the generator's
+labels, so the part of this gap that comes from WS $r=0.01$ is
+overstated (Section~\ref{sec:results-labels}).
 
 \subsection{Runtime scaling}
 \label{sec:results-scaling}
