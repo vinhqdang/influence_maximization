@@ -91,6 +91,14 @@ doc = (front + related + model + local + seeding + control + costate + body
        + "\n\\begin{appendices}\n\n" + appendix + "\n" + settings + "\n\\end{appendices}\n\n"
        + "\\bibliography{references}\n\n\\end{document}\n")
 doc = doc.replace("\\ref{app:experiments}", "Appendix~\\ref{app:settings}")
+for _a, _b in [
+    ("Non-progressive variants lose submodularity under threshold\nrules~\\cite{chan2015influence,fazli2011nonprogressive}, keep it under an\nengineered rule~\\cite{golnari2014revisiting},",
+     "Non-progressive variants have been studied under threshold\nrules~\\cite{chan2015influence,fazli2011nonprogressive}, under a rule\ndesigned to keep submodularity~\\cite{golnari2014revisiting},"),
+    ("an action has either sign and depends on the neighbours' states, and the\nsubmodularity used by Zhang and Wang fails\n(Proposition~\\ref{prop:nonsubmodular}).",
+     "an action has either sign and depends on the neighbours' states, and the\nspread is not submodular (Proposition~\\ref{prop:nonsubmodular}), so a\nstructural property of that kind is not available."),
+]:
+    assert _a in doc, _a[:60]
+    doc = doc.replace(_a, _b)
 # sn-jnl wraps tables in threeparttable: inline the table bodies and drop \resizebox
 doc = re.sub(r"\\input\{tables/(\w+)\}", lambda m: (here / f"tables/{m.group(1)}.tex").read_text().rstrip(), doc)
 doc = doc.replace("\\resizebox{\\linewidth}{!}{%\n", "").replace("\\end{tabular}}", "\\end{tabular}")
@@ -113,8 +121,25 @@ doc = re.sub(r"\\begin\{table\}(?:(?!\\end\{table\}).)*?\\scriptsize\n.*?\\end\{
 def _tab(m):
     body = (here / f"tables/tab_e2_{m.group(1)}.tex").read_text()
     body = "\n".join(l for l in body.splitlines() if not l.startswith("%"))
-    for x, y in [(" (\\texttt{ts\\_opt})", ""), ("CI (costate)", "CI"), ("Index (\\texttt{mf})", "Index"), ("Index+S (\\texttt{mf\\_s})", "Index+S"), (" (part V)", ""), (" (part A)", ""), (" (part S)", ""), ("in part V (", "in the held-out validation ("), ("and part A (", "and the all-graph comparison ("), ("), and part A (", "), and the all-graph comparison ("), ("part A (468", "the all-graph comparison (468"), ("part A", "all-graph"), ("Part V", "Validation"), ("Part A, all trials", "All graphs"), ("(part A, all trials)", "(all graphs)"), ("for the 19 graphs of part A", "for the 19 graphs")]:
+    for x, y in [(" (\\texttt{ts\\_opt})", ""), ("CI (costate)", "CI"), ("Index (\\texttt{mf})", "Index"),
+                 ("Index+S (\\texttt{mf\\_s})", "Index+S"), (" (part V)", ""), (" (part A)", ""), (" (part S)", ""),
+                 ("in part V (", "in the held-out validation ("), ("and part A (", "and the all-graph comparison ("),
+                 ("Part V", "Validation"), ("Part A, all trials", "All graphs"), (" (part A, all trials)", " (all graphs)"),
+                 ("for the 19 graphs of part A", "for the 19 graphs"), ("over the part A E2 runs", "over the E2 runs of the all-graph comparison"),
+                 ("Global pooling (E2/global pooling)", "Global pooling"), ("Beta(1,1) learning (E2/Beta(1,1))", "Beta(1,1) estimates"),
+                 ("No recomputation (E2-static)", "No recomputation (E2-static)"),
+                 ("E2 vs E2/global pooling", "E2 vs E2, global pooling"), ("E2 vs E2/Beta(1,1)", "E2 vs E2, Beta(1,1)"),
+                 ("E2 vs CI/\\\\global pooling", "E2 vs CI,\\\\global pooling"),
+                 ("; E2-true vs RG$_{16}$ gives means only", ""), (" E2 is the incremental greedy of part T2.", " E2 uses the local updates of Section~\\ref{sec:complexity}."), ("measured timings come from this battery,", "measured timings come from the runs of this paper,"), ("per run in part V (", "per run in the validation ("), ("The last three rows of each panel", "The last three rows")]:
         body = body.replace(x, y)
+    if m.group(1) == "allgraphs":
+        # two panels -> two floats, so that neither is taller than a page
+        a, b = body.split("\\medskip")
+        a = a.rstrip() + "\n\\end{table}\n"
+        b = ("\\begin{table}[t]\n\\caption{All control graphs, continued: E2 against CI and E2-static with the same "
+             "learning (95\\% $t$-intervals over jobs), and E2-true against RG$_{16}$ (means). Rows and trial sets as in "
+             "Table~\\ref{tab:allgraphs}.}\n\\label{tab:allgraphs2}\n\\scriptsize\n\\setlength{\\tabcolsep}{2pt}\n" + b.lstrip())
+        body = a + "\n" + b
     return body
 doc = re.sub(r"__TAB_(\w+)__", _tab, doc)
 import sys

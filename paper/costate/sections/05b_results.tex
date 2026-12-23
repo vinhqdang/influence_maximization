@@ -52,18 +52,24 @@ is $1.00\%$ above RG$_{64}$ ($[0.62,1.38]$).
 Against the planners of its own kind the picture is mixed. E2 is $1.91\%$
 above Index+S with the same learning at the job level ($[1.20,2.63]$),
 but the interval over graph means is $[-2.41,6.24]$: the difference is
-$8.6\%$ on WS $r=0.01$ and within $1\%$ on the other four graphs. Against
+$8.1\%$ on WS $r=0.01$, $1.2\%$ on WS $r=0.2$ and within $0.3\%$ on the
+other three graphs. Against
 CI with the same learning the difference is $0.13\%$ ($[-0.17,0.44]$
 over graphs). E2 does not spread further than the relaxation heuristic
 it replaces.
 
-A run of 31 decisions on these 500-node graphs took $0.65$\,s for E2,
+A run of 31 decisions on these graphs (four with 500 nodes and the
+120-node main benchmark) took $0.65$\,s for E2,
 $0.41$\,s for CI, $0.29$\,s for Index+S and $5.4$\,s for RG$_{16}$ on
 the same estimates, measured in one batch (Table~\ref{tab:runtime}).
 The stored RG$_{16}$ and RG$_{64}$ runs took $6.0$\,s and $23.4$\,s in
-an earlier batch on the same machine, so E2 needs roughly one thirtieth
-of the time of the planner it is equivalent to; the ratio is
-approximate.
+an earlier batch on the same machine. E2 thus needs one eighth of the
+time of the 16-sample planner timed in the same batch. Against the
+stored RG$_{64}$ runs of the nine graphs of
+Section~\ref{sec:results-allgraphs} the ratio of runtimes ranges from
+$2.4$ (the 60-node graph) to $119$, with a median of $5.2$; these ratios
+mix batches and are rough, and they are small on small graphs, where the
+vectorised sampler is fast.
 
 \subsection{All 19 graphs}
 \label{sec:results-allgraphs}
@@ -85,26 +91,30 @@ graphs $[0.86,1.70]$); it is ahead on 17 graphs and significantly so on
 14. Over the nine graphs with a stored RG$_{64}$ run it is $0.19\%$
 behind ($[-0.62,0.25]$) and equivalent within $\pm1\%$ ($p=0.001$). The
 average hides a pattern: E2 is ahead of RG$_{64}$ on the main benchmark
-and \texttt{large\_sbm}, level on two other synthetic graphs, and behind
+and \texttt{large\_sbm}, within $\pm0.2\%$ on two other synthetic graphs, and behind
 by $0.3$--$0.6\%$ on the three ego-Facebook graphs and the email network
 and by $1.1\%$ on the 60-node \texttt{small\_sbm}. On the eight graphs
 with held-out trials the gap to RG$_{64}$ is $-0.38\%$
-($[-0.94,0.18]$, $p=0.018$) and the gap to RG$_{16}$ is $+0.79\%$
-($[-0.04,1.62]$). With the true parameters E2 is $1.99\%$ above
+($[-0.94,0.18]$ over graphs, $p=0.018$; $-0.28\%$, $[-0.45,-0.11]$, over
+jobs) and the gap to RG$_{16}$ is $+0.79\%$ ($[-0.04,1.62]$). With the true parameters E2 is $1.99\%$ above
 RG$_{16}$ on average and above RG$_{64}$ on the nine graphs by $0.80\%$
 ($[0.53,1.08]$); what E2 loses to RG$_{64}$ on the dense real graphs it
 loses to learning.
 
 Against Index+S with the same learning, E2 is $0.85\%$ ahead on average,
 with an interval over graphs of $[-0.24,1.93]$. The gain is $8.8\%$ on
-WS $r=0.01$ and $4.5\%$ on ca-GrQc, between $0.6$ and $1.0\%$ on five
-other graphs, and within $\pm0.5\%$ on eleven; on the 60-node
-\texttt{small\_sbm} E2 is $1.7\%$ behind. On the
+WS $r=0.01$ and $4.5\%$ on ca-GrQc, between $0.6$ and $1.1\%$ on five
+other graphs, and within $\pm0.5\%$ on eleven, among them two
+ego-Facebook graphs where E2 is $0.3\%$ behind, significantly at the
+job level; on the 60-node \texttt{small\_sbm} E2 is $1.7\%$ behind.
+Against the per-node index without the spillover correction, with the
+same learning, E2 is $4.1\%$ ahead over the 19 graphs ($[1.1,7.0]$),
+with $21\%$ on WS $r=0.01$, $19\%$ on ca-GrQc and $9\%$ on WS $r=0.2$. On the
 eight graphs with held-out trials, none of which is one of the two
 clustered graphs, the difference is $-0.03\%$ ($[-0.61,0.55]$). The
 large gain on WS $r=0.01$ is confirmed on held-out trials in
 Section~\ref{sec:results-validation}; the gain on ca-GrQc rests on eight
-development jobs. Against CI the difference over 19 graphs is $0.09\%$
+development jobs. Against CI (Table~\ref{tab:allgraphs2}) the difference over 19 graphs is $0.09\%$
 ($[-0.07,0.25]$); CI is $0.65\%$ ahead on ca-GrQc.
 
 The minimum group reach of E2 is $1.31$ percentage points above that of
@@ -159,7 +169,7 @@ correlation is $0.33$ ($p=0.17$), and among the other 17 graphs the
 realised differences are within about $\pm2\%$ and are not ordered by
 the prediction. Clustering alone does not identify the two graphs
 either: three ego-Facebook graphs have the same clustering coefficient
-(about $0.55$) and no loss, and they differ from WS $r=0.01$ and ca-GrQc
+(about $0.55$) and a loss of at most $0.9\%$, and they differ from WS $r=0.01$ and ca-GrQc
 by a mean in-degree of 18 to 29 instead of 6. What the data support is
 therefore limited: a static ranking failed on the two graphs that are
 both sparse and clustered, and the planner's own deficit flags them; we
@@ -206,7 +216,7 @@ $2.5$\,s with an exponent of $1.17$. Of the $4.1$\,s, $1.7$\,s is the
 estimation step, which the two policies share, and $2.5$\,s the
 planner. With the budget fixed at 100 the decision takes $2.6$\,s at
 $n=10^5$. These times are for the local updates of
-Section~\ref{sec:terminal}; recomputing all gains after every selection
+Section~\ref{sec:complexity}; recomputing all gains after every selection
 took $9.4$\,s at $n=3\times10^4$ and about $125$\,s at $n=10^5$. The
 exponents are fitted to five sizes of one graph family in an
 interpreted implementation and should be read as rough.

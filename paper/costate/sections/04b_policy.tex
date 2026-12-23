@@ -76,9 +76,9 @@ and cancelling $\gamma V^{(R-1)}_0$ inside each maximum gives
 $V^{(R)}_1-V^{(R)}_0=\mathcal T\big(V^{(R-1)}_1-V^{(R-1)}_0\big)$, and
 the iterates converge to the unique fixed point by contraction. For
 $\lambda>0$, dividing $\zeta=\mathcal T(\zeta)$ by $\lambda$ and writing
-$z=\zeta/\lambda$ gives
-$z-\max\{\gamma(1-b)z,\gamma z-c_M\}+\max\{\gamma az,\gamma z-c_C\}=w/\lambda$,
-that is, $H(z)=w/\lambda$. For $\lambda=0$ both maxima equal
+$y=\zeta/\lambda$ gives
+$y-\max\{\gamma(1-b)y,\gamma y-c_M\}+\max\{\gamma ay,\gamma y-c_C\}=w/\lambda$,
+that is, $H(y)=w/\lambda$. For $\lambda=0$ both maxima equal
 $\gamma \zeta$ at any $\zeta\ge0$, so $\zeta^\star=w$.
 \end{proof}
 
@@ -96,6 +96,9 @@ many later rounds. The terminal value is a heuristic closure: it is
 computed with the neighbours frozen at the observed state and a price
 fixed for the rest of the campaign. Its effect is measured in
 Sections~\ref{sec:results-dp} and~\ref{sec:results-design}.
+
+\subsection{Algorithm and complexity}
+\label{sec:complexity}
 
 \begin{algorithm}[t]
 \caption{Exact two-round policy (E2), one round}
@@ -119,7 +122,7 @@ Sections~\ref{sec:results-dp} and~\ref{sec:results-design}.
 \end{algorithmic}
 \end{algorithm}
 
-\textbf{Complexity.} Evaluating all gains costs $O(n+|E|)$, and a pass
+Algorithm~\ref{alg:e2} summarises one round. Evaluating all gains costs $O(n+|E|)$, and a pass
 selects at most $B/c_M$ actions. Recomputing all gains after every
 selection would cost $O\big((B/c_M)(n+|E|)\big)$ per round, which is
 quadratic when the budget grows with the network. It is not needed:
@@ -130,8 +133,10 @@ out-neighbours and of their in-neighbours only. The implementation
 updates the products by one multiplication each and recomputes $g_u$ for
 these nodes, which gives the same selections as a full recomputation
 (they agreed on all 324 random instances of our test suite) at a cost
-per selection proportional to the size of the two-hop neighbourhood of
-$v$ plus $O(n)$ for the maximum. A round further needs one sort for the
+per selection proportional to the number of arcs incident to these
+nodes plus $O(n)$ for the maximum. Ties within a pass go to the node
+with the lowest index, and a tie in $F$ between the passes to the ratio
+pass. A round further needs one sort for the
 price, $O(Rn)$ for the terminal value with at most 60 applications of
 $\mathcal T$, and the estimates of Section~\ref{sec:learning}. Measured
 times are in Section~\ref{sec:results-scaling}.
@@ -186,7 +191,7 @@ successes on edge $(u,v)$,
 a moment estimate: the expected number of backfire successes is
 $\beta\sum n^-_{uv}p^+_{uv}$. The recovery probabilities are pooled over
 all nodes by Eq.~(\ref{eq:eb}). The estimates are recomputed every round
-at a cost of $O(|E|)$ per grid value and bin. Pooling without the two
+at a cost of $O(|E|)$ per grid value. Pooling without the two
 pieces of structure is one of the variants in
 Section~\ref{sec:results-design}.
 

@@ -6,9 +6,9 @@
 \begin{letter}{The Editor-in-Chief\\Social Network Analysis and Mining}
 \opening{Dear Editor,}
 
-I submit the manuscript ``A costate index policy for budgeted sequential
-influence control with lapse and backfire'' for consideration as a
-research article.
+I submit the manuscript ``Exact two-round planning for budgeted
+sequential influence control with lapse and backfire'' for consideration
+as a research article.
 
 The paper studies how to allocate a per-round intervention budget on a
 social network when adopters lapse and an active contact can either
@@ -16,30 +16,31 @@ persuade or backfire. In this setting the effect of an action on a
 person's neighbours can be negative and depends on their states, and the
 spread is not submodular, so seed-selection guarantees do not apply.
 
-The contribution is a new decision policy. Each round it relaxes the
-actions to probabilities, propagates a mean-field model of the network
-over a short lookahead, and scores every node by a costate, the exact
-derivative of the lookahead objective with respect to that node's
-activation, obtained in one backward pass over the edges. The lookahead
-is closed by a terminal value from a per-node priced problem that the
-paper proves indexable with a closed-form index, actions are committed
-in stages, and the unknown rates are learned online with empirical-Bayes
-pooling. To my knowledge, per-node costate scores have not been used for
-budgeted control on an explicit network with sign-changing externalities;
-earlier optimal-control work on spreading uses compartment-level
-continuous controls, and model-predictive restless-bandit policies assume
-independent arms.
+The main result is that the expected weighted spread two rounds ahead
+can be computed exactly on any graph, without sampling or a mean-field
+closure, in time linear in the number of nodes and arcs. The objective
+is multilinear in the first-round actions, so its gradient gives the
+exact marginal gain of every action, and the mixed second derivative
+gives the interaction of two actions in closed form: actions are
+substitutes without backfire, where a greedy rule has a constant-factor
+guarantee for the per-round problem, and can be complements with it. On
+this basis the paper builds a simple policy: two greedy passes on exact
+gains, a terminal value from a per-node priced problem that is proved
+indexable, and online learning with structured empirical-Bayes pooling.
 
-The evaluation covers 19 synthetic and real networks and reports losses
-as well as gains. The policy, while learning, is 0.9\% above a 16-sample
-repeated-greedy planner that knows the true parameters, and it removes
-the 6--8\% losses of a per-node index policy with a spillover correction
-on two clustered graphs; against that policy with the same learning its
-average gain (0.8\%) is not significant. It is level with a 64-sample
-oracle planner on five synthetic graphs at about one fiftieth of the
-runtime, and 1.4--2.0\% behind it on five small or dense graphs. All results are
-simulated; the limits are stated in the paper. Code and raw results are
-public.
+The evaluation reports losses as well as gains. With known parameters
+the policy attains 99.9\% of the optimum on 80 instances small enough
+for dynamic programming, against 97.1\% for a per-node index policy.
+With learned parameters it is 1.3\% above a 16-sample repeated-greedy
+planner that knows the true parameters on 19 networks and equivalent
+within 1\% to a 64-sample one on the nine networks where that planner
+was run, at a median of one fifth of its runtime; a decision takes 4\,s
+on $10^5$ nodes. Its average gain over an index policy with a spillover
+correction and the same learning (0.85\%) is not significant across
+graphs and comes from two sparse, clustered networks, and it does not
+spread further than a relaxation heuristic with the same learning. All
+results are simulated; the limits are stated in the paper. Code and raw
+results are public.
 
 The manuscript is original, has not been published, and is not under
 consideration elsewhere. I am the sole author and have no competing

@@ -55,7 +55,12 @@ the same budget. Each candidate action (CONVERT if inactive, MAINTAIN if
 active) is scored by its Monte Carlo gain in active nodes after a
 two-round lookahead, per unit cost, with a fixed number of
 common-random-number samples, and candidates are funded in decreasing order of this ratio
-until the estimated ratio is no longer positive. RG$_{16}$ and RG$_{64}$
+until the estimated ratio is no longer positive. The scores are computed
+once per round, each for a single action added to no others, and are
+not recomputed after a selection: RG is a sampled planner with a static
+ranking within the round, not a greedy algorithm that re-evaluates
+marginal gains, which would cost a factor of the number of selections
+more. RG$_{16}$ and RG$_{64}$
 use the \emph{true} parameters with 16 and 64 samples and serve as
 oracle references. RG$_{16}$ is the reference against which gaps were
 stored for all 19 graphs, but it is a weak one: its 16-sample scores are
@@ -86,7 +91,7 @@ discount is $\gamma=0.9$ and the welfare exponent is $\alpha=0$
 number of active nodes (spread), the minimum over groups of the
 time-averaged reach fraction (min-group reach), and wall-clock time on 4
 virtual CPUs (Intel Xeon, 2.3\,GHz), 15\,GB RAM, no GPU, Python 3.13 and
-NumPy 2.5, one thread per process and at most two processes. For a
+NumPy 2.5, one thread per process and three processes. For a
 method $X$ and a reference $Y$ the gap is $(X-Y)/Y$ in spread, computed
 per job, where a job is one graph, one value of $\beta$ and one trial,
 and $X$ and $Y$ share the trial's parameters and random seeds. We report
@@ -95,7 +100,7 @@ the per-graph means when pooling graphs, since the graph is then the
 independent unit. An interval that contains zero is not evidence that
 two methods are equivalent; where we claim equivalence we use two
 one-sided tests on the graph means with a margin of $\pm1\%$ of the
-spread, fixed before the runs. No correction is made for the number of
+spread; the margin is our choice and was not preregistered. No correction is made for the number of
 comparisons.
 
 \textbf{Configuration and its selection.} E2 has no numerical design
@@ -112,7 +117,10 @@ earlier on trials 0--3 of the same five synthetic graphs.
 
 \textbf{Experiments.} (i) \emph{Held-out validation}: the five
 synthetic pilot graphs, $\beta\in\{0,0.3\}$, trials 4--11, which were
-not used in any design decision for E2 (80 jobs); the RG runs of these
+not used in the pilots that fixed the form of E2 (80 jobs). They are not
+untouched: the same trials had been used earlier to validate CI, and
+those results (CI not distinguishable from RG$_{64}$, and a gain over Index+S on WS
+$r=0.01$ only) were known when E2 was designed; the RG runs of these
 jobs are stored from an earlier batch on the same machine. (ii)
 \emph{All graphs}: the 19 control graphs with the stored $\beta$ sweeps,
 against stored runs of RG$_{16}$ and, on nine graphs, RG$_{64}$. There

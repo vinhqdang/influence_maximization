@@ -715,7 +715,7 @@ def build_tab_dp() -> list[str]:
         body.append(row(cells))
     caption = (
         "Exact-optimum comparison on tiny instances (n=6: 40 instances; n=8: 40 instances; "
-        "$T=6$, $B=5$). Percent of the optimal value of the two-round objective, mean and worst "
+        "$T=6$, $B=5$). Percent of the optimal value of the six-round problem, mean and worst "
         "over instances."
     )
     header = [

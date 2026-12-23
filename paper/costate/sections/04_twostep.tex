@@ -218,20 +218,32 @@ By Proposition~\ref{prop:interaction}, $F$ is monotone submodular. Let
 $Z_i$ be the greedy set after $i$ additions and $C_i$ its cost, and
 consider the steps before the first time the best-ratio action does not
 fit. The standard argument for a knapsack constraint~\cite{khuller1999budgeted}
-gives $F^\star-F(Z_i)\le(1-c_i/B)\,(F^\star-F(Z_{i-1}))$ for the optimum
-$F^\star$, hence $F(Z_i)-F(\emptyset)\ge(1-e^{-C_i/B})(F^\star-F(\emptyset))$. If the greedy rule stops
+gives $F^\star-F(Z_i)\le(1-c_i/B)\,(F^\star-F(Z_{i-1}))$, where $c_i$ is
+the cost of the $i$-th added action and $F^\star$ the optimum, hence $F(Z_i)-F(\emptyset)\ge(1-e^{-C_i/B})(F^\star-F(\emptyset))$. If the greedy rule stops
 because no action has a positive gain, $Z_i$ is optimal by
 submodularity. Otherwise the best-ratio action does not fit at some
 step, at which point $C_i>B-c_{\max}$; later additions do not decrease
-$F$.
+$F$. Since $F(\emptyset)\ge0$, the bound for $F-F(\emptyset)$ implies the
+stated one.
 \end{proof}
-With the costs and budgets of the experiments, $c_{\max}/B\le0.1$ and
-the factor is at least $0.59$. The factor cannot be improved beyond
-$1-1/e$ in polynomial time unless P${}={}$NP, by the reduction of
-Remark~\ref{thm:hardness} applied to $F$ from the all-inactive state:
-with edge probability 1 and $q=0$, converting set-nodes activates the
-covered element-nodes in the second round. The guarantee concerns the
-two-round objective under the planner's parameters at $\beta=0$. It says
-nothing about the value of the campaign, and with backfire the greedy
-rule has no guarantee; Section~\ref{sec:results-dp} measures the gap to
+On the 19 graphs of the control experiments the budget is at least ten
+CONVERT actions, $c_{\max}/B\le0.1$, and the factor is at least $0.59$; on
+the small instances of Section~\ref{sec:results-dp}, where $B=c_{\max}$,
+the bound is void. The factor cannot be improved beyond
+$1-1/e$ in polynomial time unless P${}={}$NP when the terminal weights
+are positive. To see this, take a max-$k$-cover instance, a set-node for
+every set and $M$ element-nodes for every element, an arc with
+$p^+=1$ from a set-node to the nodes of its elements, $q=0$, uniform
+$w$ and $\omega>0$, all nodes inactive, and a budget of $k$ CONVERT
+actions. Any $k$ actions contribute the same amount in the first round
+and keep $k$ nodes active in the second, so $F$ equals
+$\gamma\omega M$ times the number of elements covered by the converted
+set-nodes, up to a term of order $k$ that does not grow with $M$.
+
+Three limits of the guarantee should be explicit. It concerns the
+two-round objective under the planner's parameters, not the value of
+the campaign. It requires $\hat p^-\equiv0$: the estimator of
+Section~\ref{sec:learning} always returns $\hat\beta>0$, so the
+guarantee covers the policy as run only when the absence of backfire is
+known and imposed. And with backfire the greedy rule has no guarantee; Section~\ref{sec:results-dp} measures the gap to
 the optimal policy on small instances.

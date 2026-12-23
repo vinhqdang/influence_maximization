@@ -176,7 +176,7 @@ arXiv preprint arXiv:1106.3826
 %%% 10
 \bibitem[\protect\citeauthoryear{Lou et~al.}{2014}]{lou2014modeling}
 \begin{botherref}
-\oauthor{\bsnm{Lou}, \binits{Y.}},
+\oauthor{\bsnm{Lou}, \binits{V.Y.}},
 \oauthor{\bsnm{Bhagat}, \binits{S.}},
 \oauthor{\bsnm{Lakshmanan}, \binits{L.V.S.}},
 \oauthor{\bsnm{Vaswani}, \binits{S.}}:
@@ -189,11 +189,11 @@ arXiv preprint arXiv:1408.6466
 %%% 11
 \bibitem[\protect\citeauthoryear{Hui et~al.}{2024}]{hui2024nonprogressive}
 \begin{botherref}
-\oauthor{\bsnm{Hui}, \binits{B.}},
-\oauthor{\bsnm{Wang}, \binits{D.}},
+\oauthor{\bsnm{Hui}, \binits{Y.}},
+\oauthor{\bsnm{Wang}, \binits{S.}},
 \oauthor{\bsnm{Chekol}, \binits{M.W.}},
 \oauthor{\bsnm{Rudinac}, \binits{S.}},
-\oauthor{\bsnm{Zwetsloot}, \binits{I.}}:
+\oauthor{\bsnm{Zwetsloot}, \binits{I.M.}}:
 Non-Progressive Influence Maximization in Dynamic Social Networks.
 arXiv preprint arXiv:2412.07402
 (2024)
@@ -359,18 +359,20 @@ In: \bbtitle{Proceedings of the 2011 SIAM International Conference on Data
 \endbibitem
 
 %%% 22
-\bibitem[\protect\citeauthoryear{Li et~al.}{2014}]{li2014influence}
-\begin{barticle}
+\bibitem[\protect\citeauthoryear{Li et~al.}{2013}]{li2014influence}
+\begin{bchapter}
 \bauthor{\bsnm{Li}, \binits{Y.}},
 \bauthor{\bsnm{Chen}, \binits{W.}},
 \bauthor{\bsnm{Wang}, \binits{Y.}},
 \bauthor{\bsnm{Zhang}, \binits{Z.-L.}}:
-\batitle{Influence diffusion dynamics and influence maximization in social
+\bctitle{Influence diffusion dynamics and influence maximization in social
   networks with friend and foe relationships}.
-\bjtitle{PLOS ONE}
-(\byear{2014})
-\doiurl{10.1371/journal.pone.0102199}
-\end{barticle}
+In: \bbtitle{Proceedings of the Sixth ACM International Conference on Web
+  Search and Data Mining (WSDM)},
+pp. \bfpage{657}--\blpage{666}
+(\byear{2013}).
+\doiurl{10.1145/2433396.2433478}
+\end{bchapter}
 \endbibitem
 
 %%% 23
@@ -402,8 +404,8 @@ Journal of the ACM
 %%% 25
 \bibitem[\protect\citeauthoryear{Chan and Ning}{2015}]{chan2015influence}
 \begin{botherref}
-\oauthor{\bsnm{Chan}, \binits{H.-L.}},
-\oauthor{\bsnm{Ning}, \binits{Y.}}:
+\oauthor{\bsnm{Chan}, \binits{T.-H.H.}},
+\oauthor{\bsnm{Ning}, \binits{L.}}:
 Influence Maximization Under the Non-Progressive Linear Threshold Model.
 arXiv preprint arXiv:1504.00427
 (2015)
@@ -414,7 +416,7 @@ arXiv preprint arXiv:1504.00427
 \bibitem[\protect\citeauthoryear{Golnari et~al.}{2015}]{golnari2014revisiting}
 \begin{bchapter}
 \bauthor{\bsnm{Golnari}, \binits{G.}},
-\bauthor{\bsnm{Asiaee}, \binits{T.}},
+\bauthor{\bsnm{Asiaee}, \binits{A.}},
 \bauthor{\bsnm{Banerjee}, \binits{A.}},
 \bauthor{\bsnm{Zhang}, \binits{Z.-L.}}:
 \bctitle{Revisiting non-progressive influence models: Scalable influence
@@ -427,16 +429,18 @@ In: \bbtitle{Proceedings of the 31st Conference on Uncertainty in Artificial
 
 %%% 27
 \bibitem[\protect\citeauthoryear{Lu et~al.}{2015}]{lu2015competition}
-\begin{bchapter}
-\bauthor{\bsnm{Lu}, \binits{Z.}},
+\begin{barticle}
+\bauthor{\bsnm{Lu}, \binits{W.}},
 \bauthor{\bsnm{Chen}, \binits{W.}},
 \bauthor{\bsnm{Lakshmanan}, \binits{L.V.S.}}:
-\bctitle{From competition to complementarity: Comparative influence diffusion
+\batitle{From competition to complementarity: Comparative influence diffusion
   and maximization}.
-In: \bbtitle{Proceedings of the VLDB Endowment},
-vol. \bseriesno{9}
+\bjtitle{Proceedings of the VLDB Endowment}
+\bvolume{9}(\bissue{2}),
+\bfpage{60}--\blpage{71}
 (\byear{2015})
-\end{bchapter}
+\doiurl{10.14778/2850578.2850581}
+\end{barticle}
 \endbibitem
 
 %%% 28
@@ -565,11 +569,12 @@ Journal of Artificial Intelligence Research
   et~al.}{2021}]{rahmattalabi2021fair}
 \begin{bchapter}
 \bauthor{\bsnm{Rahmattalabi}, \binits{A.}},
+\bauthor{\bsnm{Jabbari}, \binits{S.}},
+\bauthor{\bsnm{Lakkaraju}, \binits{H.}},
 \bauthor{\bsnm{Vayanos}, \binits{P.}},
-\bauthor{\bsnm{Fulginiti}, \binits{A.}},
+\bauthor{\bsnm{Izenberg}, \binits{M.}},
+\bauthor{\bsnm{Brown}, \binits{R.}},
 \bauthor{\bsnm{Rice}, \binits{E.}},
-\bauthor{\bsnm{Wilder}, \binits{B.}},
-\bauthor{\bsnm{Yadav}, \binits{A.}},
 \bauthor{\bsnm{Tambe}, \binits{M.}}:
 \bctitle{Fair influence maximization: A welfare optimization approach}.
 In: \bbtitle{Proceedings of the 35th AAAI Conference on Artificial Intelligence
