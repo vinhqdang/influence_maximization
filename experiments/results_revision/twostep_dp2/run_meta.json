@@ -1,0 +1,18 @@
+{
+  "n_instances": 80,
+  "T": 6,
+  "B": 5,
+  "gamma": 0.9,
+  "alpha_fair": 1.0,
+  "policies": [
+    "ts_greedy",
+    "ts_ls",
+    "ts_opt",
+    "ts_opt_w"
+  ],
+  "tie_tolerance": 1e-12,
+  "workers": 2,
+  "total_sec": 36.470996141433716,
+  "max_abs_diff_V_star_vs_stored": 0.0,
+  "worst_instance_ts_greedy_pct": 72.13760542431206
+}

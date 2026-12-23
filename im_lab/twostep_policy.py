@@ -206,24 +206,104 @@ def objective_and_grads_joint(ga, X, A, J, C, M, pp, pm, qv, w, gamma_plan, w_te
 
 # ----------------------------------------------------------------- policies
 
+TS_TERMINAL_MODES = TERMINAL_MODES + ("finite",)
+FINITE_MAX_APPLICATIONS = 60
+LOCAL_SEARCH_ROUNDS = 3
+
+
+def finite_omega(w, a, b, lam, gamma, c_C, c_M, R):
+    """Terminal weights for terminal="finite": omega = max(Tmap^min(R, 60)(0), 0), elementwise,
+    with the index-gap map
+
+        Tmap(z) = w + max(g (1-b) z, g z - lam c_M) - max(g a z, g z - lam c_C),   g = gamma,
+
+    where a = p01, b = p10 and lam are the per-node kernels and budget price at the observed
+    state, exactly as in index_gap(). Tmap(0) = w, so R = 1 gives w and R = 0 gives 0. Tmap is
+    a contraction with modulus gamma, so |Tmap^R(0) - D| <= gamma^R max|D| for the index-gap
+    fixed point D; the cap at 60 applications is therefore a bound of 0.9^60 ~ 0.002 relative
+    to the fixed point when gamma = 0.9.
+    """
+    w = np.asarray(w, dtype=float)
+    g = float(gamma)
+    z = np.zeros_like(w)
+    for _ in range(min(int(R), FINITE_MAX_APPLICATIONS)):
+        z = w + np.maximum(g * (1.0 - b) * z, g * z - lam * c_M) - np.maximum(g * a * z, g * z - lam * c_C)
+    return np.maximum(z, 0.0)
+
+
+SELECT_MODES = ("ratio", "gain", "best2", "best3")
+SELECT_TIE = 1e-12
+_SELECT_CANDIDATES = {
+    "ratio": ("ratio",),
+    "gain": ("gain",),
+    "best2": ("ratio", "gain"),
+    "best3": ("ratio", "gain", "convert"),
+}
+
+
+def _order(cand, gain, cost, mode):
+    """Candidate order for one greedy step. "gain": largest gain first; otherwise gain/cost.
+    The sort is stable on the ascending node indices in cand, so ties go to the lowest index."""
+    if mode == "gain":
+        return cand[np.argsort(-gain[cand], kind="stable")]
+    return cand[np.argsort(-(gain[cand] / cost[cand]), kind="stable")]
+
+
 class TwoStepPolicy(MFBWIFair):
     """Greedy on the exact two-round objective (see module docstring).
 
-    terminal: "index_gap" (omega = max(index-gap fixed point, 0), as CostatePolicy) or
-    "none" (omega = w). recompute_every = k: after each recomputation of the gains, the
-    k best feasible candidates are taken in ratio order (skipping ones that no longer
-    fit); k = 1 recomputes after every addition.
+    terminal:
+      "index_gap"  omega = max(index-gap fixed point, 0), as CostatePolicy;
+      "none"       omega = w;
+      "finite"     omega = max(Tmap^R(0), 0) with R = total_rounds - 1 - k for the decision with
+                   0-based call index k, Tmap^R capped at FINITE_MAX_APPLICATIONS applications
+                   (see finite_omega). Needs total_rounds. See the convention below.
+    select (candidate rule for the first-round set; every decision appends the name of the
+    winning candidate to select_log):
+      "ratio"  greedy on gain / cost (default, the original rule);
+      "gain"   greedy on gain: among nodes not in Z with positive gain whose cost fits the
+               remaining budget, the largest gain (ties: lowest index);
+      "best2"  "ratio" and "gain" greedy from the empty set; the set with the larger exact F
+               wins, ties go to "ratio";
+      "best3"  best2 plus "convert", the ratio greedy restricted to inactive nodes until no
+               CONVERT fits, then the unrestricted ratio greedy on the remaining budget. The
+               best of the three by F wins; ties go to the earlier of ratio, gain, convert.
+    recompute_every = k: after each recomputation of the gains, the k best feasible candidates
+    are taken in ratio order (skipping ones that no longer fit); k = 1 recomputes after every
+    addition. recompute_every=None: one gradient evaluation at the empty set, then candidates
+    are taken in ratio order of those initial gains, skipping those that do not fit. The same
+    rule applies inside every greedy of select.
+    local_search=True: after each greedy set is complete, up to LOCAL_SEARCH_ROUNDS times remove
+    the selected node with the smallest (removal loss)/cost, refill greedily in the same mode,
+    and keep the new set only if F increases by more than 1e-12. Applies to every candidate.
+
+    Counting convention for terminal="finite" (one fixed convention, independent of any
+    evaluation harness). The policy is called N = total_rounds times, with call index
+    k = 0, ..., N-1. The decision with call index k uses round-1 weight w (its round-1 state is
+    always counted) and terminal weight omega = max(Tmap^R(0), 0) with R = N - 1 - k later
+    rounds, so R = N-1 at the first call and R = 0 at the last. Calls with k >= N spend nothing.
     """
 
     def __init__(self, G, budget, alpha_fair, terminal: str = "index_gap",
-                 recompute_every: int = 1, **kwargs):
+                 recompute_every=1, total_rounds=None, local_search: bool = False,
+                 select: str = "ratio", **kwargs):
         super().__init__(G, budget=budget, alpha_fair=alpha_fair, **kwargs)
-        if terminal not in TERMINAL_MODES:
-            raise ValueError(f"terminal must be one of {TERMINAL_MODES}, got {terminal!r}")
-        if int(recompute_every) < 1:
-            raise ValueError(f"recompute_every must be >= 1, got {recompute_every!r}")
+        if terminal not in TS_TERMINAL_MODES:
+            raise ValueError(f"terminal must be one of {TS_TERMINAL_MODES}, got {terminal!r}")
+        if recompute_every is not None and int(recompute_every) < 1:
+            raise ValueError(f"recompute_every must be None or >= 1, got {recompute_every!r}")
+        if terminal == "finite":
+            if total_rounds is None or int(total_rounds) < 1:
+                raise ValueError("terminal='finite' needs total_rounds >= 1")
+        if select not in SELECT_MODES:
+            raise ValueError(f"select must be one of {SELECT_MODES}, got {select!r}")
         self.terminal = terminal
-        self.recompute_every = int(recompute_every)
+        self.recompute_every = None if recompute_every is None else int(recompute_every)
+        self.total_rounds = None if total_rounds is None else int(total_rounds)
+        self.local_search = bool(local_search)
+        self.select = select
+        self.select_log = []
+        self._decision_index = 0
 
     def _weights(self, state: dict) -> np.ndarray:
         """Per-node welfare weights w, exactly as CostatePolicy.choose_actions computes them."""
@@ -247,27 +327,41 @@ class TwoStepPolicy(MFBWIFair):
         D_gap = index_gap(w_arr, p01_s, p10_s, lam_t, self.gamma, _C_COST, _M_COST)
         return np.maximum(D_gap, 0.0)
 
-    def choose_actions(self, state: dict, rng: np.random.Generator = None) -> dict:
-        ga = self._ga
-        p_plus_hat, p_minus_hat, q_hat = self.posterior_means()
-        pp = ga.edge_vec(p_plus_hat)
-        pm = ga.edge_vec(p_minus_hat)
-        qv = ga.node_vec(q_hat)
-        s = ga.node_vec(state)
-        w_arr = self._weights(state)
-        omega = self._omega(ga, s, w_arr, pp, pm, qv)
+    def _omega_finite(self, ga, s, w_arr, pp, pm, qv, R) -> np.ndarray:
+        p01_s, p10_s = _field_probs(ga, s, pp, pm, qv)
+        lam_t = solve_lambda_closed_form(
+            s, p01_s, p10_s, w_arr, self.budget, self.gamma, _C_COST, _M_COST,
+            return_indices=True,
+        )[0]
+        return finite_omega(w_arr, p01_s, p10_s, lam_t, self.gamma, _C_COST, _M_COST, R)
 
-        is_active = s > 0.5
-        cost = np.where(is_active, _M_COST, _C_COST)
-        selected = np.zeros(ga.n, dtype=bool)
-        spend = 0.0
+    def _fill(self, ga, s, selected, spend, pp, pm, qv, w1, omega, cost, mode="ratio", allowed=None):
+        """Greedy fill from (selected, spend) under the first-round weights w1 and omega.
+        mode "ratio" orders candidates by gain/cost, "gain" by gain. allowed: optional boolean
+        mask; only nodes with allowed True can be added."""
+        selected = selected.copy()
+        if self.recompute_every is None:
+            gain = _gain_and_candidates(ga, s, selected, pp, pm, qv, w1, omega, self.gamma)
+            ok = (~selected) & (gain > 0.0) & (cost <= self.budget - spend + 1e-9)
+            if allowed is not None:
+                ok = ok & allowed
+            cand = np.nonzero(ok)[0]
+            order = _order(cand, gain, cost, mode)
+            for i in order.tolist():
+                if spend + cost[i] <= self.budget + 1e-9:
+                    selected[i] = True
+                    spend += float(cost[i])
+            return selected, spend
         while True:
-            gain = _gain_and_candidates(ga, s, selected, pp, pm, qv, w_arr, omega, self.gamma)
+            gain = _gain_and_candidates(ga, s, selected, pp, pm, qv, w1, omega, self.gamma)
             remaining = self.budget - spend
-            cand = np.nonzero((~selected) & (gain > 0.0) & (cost <= remaining + 1e-9))[0]
+            ok = (~selected) & (gain > 0.0) & (cost <= remaining + 1e-9)
+            if allowed is not None:
+                ok = ok & allowed
+            cand = np.nonzero(ok)[0]
             if cand.size == 0:
                 break
-            order = cand[np.argsort(-(gain[cand] / cost[cand]), kind="stable")]
+            order = _order(cand, gain, cost, mode)
             taken = 0
             for i in order.tolist():
                 if taken >= self.recompute_every:
@@ -276,6 +370,116 @@ class TwoStepPolicy(MFBWIFair):
                     selected[i] = True
                     spend += float(cost[i])
                     taken += 1
+        return selected, spend
+
+    def _objective(self, ga, s, selected, pp, pm, qv, w1, omega):
+        x1 = first_round_probs(ga, s, selected, pp, pm, qv)
+        F, _x2 = twostep_objective(ga, s, x1, pp, pm, qv, w1, omega, self.gamma)
+        return F
+
+    def _local_search(self, ga, s, selected, spend, pp, pm, qv, w1, omega, cost, mode="ratio"):
+        F_cur = self._objective(ga, s, selected, pp, pm, qv, w1, omega)
+        for _ in range(LOCAL_SEARCH_ROUNDS):
+            idx = np.nonzero(selected)[0]
+            if idx.size == 0:
+                break
+            best_v, best_ratio = None, np.inf
+            for v in idx.tolist():
+                Zm = selected.copy()
+                Zm[v] = False
+                x1m = first_round_probs(ga, s, Zm, pp, pm, qv)
+                gm = twostep_grad(ga, s, x1m, pp, pm, qv, w1, omega, self.gamma)
+                loss = gm[v] * (1.0 - x1m[v])          # F(Z) - F(Z \ v) for v in Z
+                ratio = loss / cost[v]
+                if ratio < best_ratio:
+                    best_v, best_ratio = v, ratio
+            Zc = selected.copy()
+            Zc[best_v] = False
+            Zn, spend_n = self._fill(ga, s, Zc, spend - float(cost[best_v]), pp, pm, qv, w1, omega,
+                                     cost, mode)
+            F_new = self._objective(ga, s, Zn, pp, pm, qv, w1, omega)
+            if F_new > F_cur + 1e-12:
+                selected, spend, F_cur = Zn, spend_n, F_new
+            else:
+                break
+        return selected, spend
+
+    def _run_greedy(self, ga, s, is_active, cost, pp, pm, qv, w1, omega, mode="ratio", allowed=None):
+        selected, spend = self._fill(ga, s, np.zeros(ga.n, dtype=bool), 0.0, pp, pm, qv, w1, omega,
+                                     cost, mode, allowed)
+        if self.local_search:
+            selected, spend = self._local_search(ga, s, selected, spend, pp, pm, qv, w1, omega,
+                                                 cost, mode)
+        return selected, spend
+
+    def _convert_first(self, ga, s, is_active, cost, pp, pm, qv, w1, omega):
+        """Ratio greedy over inactive nodes only (CONVERT) until none fits, then the unrestricted
+        ratio greedy on the remaining budget."""
+        selected, spend = self._fill(ga, s, np.zeros(ga.n, dtype=bool), 0.0, pp, pm, qv, w1, omega,
+                                     cost, "ratio", allowed=~is_active)
+        selected, spend = self._fill(ga, s, selected, spend, pp, pm, qv, w1, omega, cost, "ratio")
+        if self.local_search:
+            selected, spend = self._local_search(ga, s, selected, spend, pp, pm, qv, w1, omega,
+                                                 cost, "ratio")
+        return selected, spend
+
+    def _candidates(self, ga, s, is_active, cost, pp, pm, qv, w1, omega):
+        """[(name, selected, spend)] for the candidate rules of self.select, in tie-break order."""
+        out = []
+        for name in _SELECT_CANDIDATES[self.select]:
+            if name == "convert":
+                sel, spend = self._convert_first(ga, s, is_active, cost, pp, pm, qv, w1, omega)
+            else:
+                sel, spend = self._run_greedy(ga, s, is_active, cost, pp, pm, qv, w1, omega,
+                                              mode=name)
+            out.append((name, sel, spend))
+        return out
+
+    def _pick(self, cands, ga, s, pp, pm, qv, w1, omega):
+        """The candidate with the largest exact F; a later candidate must beat the current best
+        by more than SELECT_TIE, so ties keep the earlier one. A single candidate is returned
+        without evaluating F."""
+        if len(cands) == 1:
+            return cands[0]
+        best, best_F = None, -np.inf
+        for cand in cands:
+            F = self._objective(ga, s, cand[1], pp, pm, qv, w1, omega)
+            if best is None or F > best_F + SELECT_TIE:
+                best, best_F = cand, F
+        return best
+
+    def choose_actions(self, state: dict, rng: np.random.Generator = None) -> dict:
+        ga = self._ga
+        p_plus_hat, p_minus_hat, q_hat = self.posterior_means()
+        pp = ga.edge_vec(p_plus_hat)
+        pm = ga.edge_vec(p_minus_hat)
+        qv = ga.node_vec(q_hat)
+        s = ga.node_vec(state)
+        w_arr = self._weights(state)
+        k = self._decision_index
+        self._decision_index += 1
+
+        is_active = s > 0.5
+        cost = np.where(is_active, _M_COST, _C_COST)
+        n = ga.n
+        if self.terminal == "finite":
+            N = self.total_rounds
+            if k >= N:
+                # calls beyond the N counted decisions spend nothing
+                omega = np.zeros(n)
+                w1 = np.zeros(n)
+                cands = [("idle", np.zeros(n, dtype=bool), 0.0)]
+            else:
+                R = N - k - 1
+                omega = self._omega_finite(ga, s, w_arr, pp, pm, qv, R)
+                w1 = w_arr
+                cands = self._candidates(ga, s, is_active, cost, pp, pm, qv, w1, omega)
+        else:
+            omega = self._omega(ga, s, w_arr, pp, pm, qv)
+            w1 = w_arr
+            cands = self._candidates(ga, s, is_active, cost, pp, pm, qv, w1, omega)
+        name, selected, spend = self._pick(cands, ga, s, pp, pm, qv, w1, omega)
+        self.select_log.append(name)
 
         assert spend <= self.budget + 1e-9, "TwoStepPolicy budget invariant violated"
 
@@ -292,6 +496,7 @@ class TwoStepPolicy(MFBWIFair):
         self.group_spend_log.append(spend_by_group)
         self.lambda_star_log.append(0.0)
         return actions
+
 
 
 class CostateJointPolicy(CostatePolicy):

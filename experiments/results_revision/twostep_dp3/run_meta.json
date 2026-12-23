@@ -1,0 +1,17 @@
+{
+  "n_instances": 80,
+  "T": 6,
+  "B": 5,
+  "gamma": 0.9,
+  "alpha_fair": 1.0,
+  "selects": [
+    "ratio",
+    "gain",
+    "best2",
+    "best3"
+  ],
+  "workers": 2,
+  "total_sec": 31.350795030593872,
+  "max_abs_diff_V_star_vs_dp2": 0.0,
+  "max_abs_diff_ratio_vs_stored_ts_greedy": 0.0
+}
