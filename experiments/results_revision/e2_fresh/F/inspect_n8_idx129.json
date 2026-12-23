@@ -1,0 +1,611 @@
+{
+ "n": 8,
+ "idx": 129,
+ "family": "star",
+ "p_opt": "0.3",
+ "q_opt": "0.4",
+ "beta": 0.6,
+ "cC": 5,
+ "cM": 1,
+ "B": 10,
+ "T": 10,
+ "init": [
+  2,
+  3
+ ],
+ "V_star": 71.17671762172844,
+ "V_E2": 69.21922482283524,
+ "gap_E2": 1.957492798893199,
+ "performance_difference_sum": 1.9574927988931954,
+ "occupancy_weighted_surrogate_part": 0.7646856379557221,
+ "occupancy_weighted_selection_part": 1.192807160937473,
+ "n_mismatch_decisions_on_E2_trajectory": 70,
+ "n_decisions_with_loss": 71,
+ "top_decisions": [
+  {
+   "round": 0,
+   "state_active": [
+    2,
+    3
+   ],
+   "mass_under_E2": 1.0,
+   "regret_vs_Vstar": 0.7646856379557221,
+   "loss_contribution": 0.7646856379557221,
+   "E2_pick": "gain",
+   "E2_set": [
+    0,
+    1
+   ],
+   "ratio_only_set": [
+    0,
+    2,
+    3
+   ],
+   "gain_only_set": [
+    0,
+    1
+   ],
+   "Fopt_set": [
+    0,
+    1
+   ],
+   "F_matched": true,
+   "Q_star_E2_set": 70.41203198377272,
+   "Q_star_Fopt_set": 70.41203198377272,
+   "V_star_state": 71.17671762172844,
+   "surrogate_part": 0.7646856379557221,
+   "selection_part": 0.0,
+   "E2_leftover_budget": 0.0
+  },
+  {
+   "round": 3,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "mass_under_E2": 0.17672013071999995,
+   "regret_vs_Vstar": 1.0138696320335896,
+   "loss_contribution": 0.1791711739060142,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "gain_only_set": [
+    6,
+    7
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 53.64343451693427,
+   "Q_star_Fopt_set": 54.65730414896786,
+   "V_star_state": 54.65730414896786,
+   "surrogate_part": 0.0,
+   "selection_part": 1.0138696320335896,
+   "E2_leftover_budget": 4.0
+  },
+  {
+   "round": 4,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "mass_under_E2": 0.11543439404783995,
+   "regret_vs_Vstar": 1.0119423210776048,
+   "loss_contribution": 0.11681294864495802,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "gain_only_set": [
+    6,
+    7
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 45.647387905232854,
+   "Q_star_Fopt_set": 46.65933022631046,
+   "V_star_state": 46.65933022631046,
+   "surrogate_part": 0.0,
+   "selection_part": 1.0119423210776048,
+   "E2_leftover_budget": 4.0
+  },
+  {
+   "round": 3,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "mass_under_E2": 0.08959264271999998,
+   "regret_vs_Vstar": 1.0138696320335896,
+   "loss_contribution": 0.09083525970744323,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "gain_only_set": [
+    5,
+    7
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 53.64343451693427,
+   "Q_star_Fopt_set": 54.65730414896786,
+   "V_star_state": 54.65730414896786,
+   "surrogate_part": 0.0,
+   "selection_part": 1.0138696320335896,
+   "E2_leftover_budget": 4.0
+  },
+  {
+   "round": 3,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "mass_under_E2": 0.08959264271999998,
+   "regret_vs_Vstar": 1.0138696320335896,
+   "loss_contribution": 0.09083525970744323,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "gain_only_set": [
+    5,
+    6
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 53.64343451693427,
+   "Q_star_Fopt_set": 54.65730414896786,
+   "V_star_state": 54.65730414896786,
+   "surrogate_part": 0.0,
+   "selection_part": 1.0138696320335896,
+   "E2_leftover_budget": 4.0
+  },
+  {
+   "round": 2,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "mass_under_E2": 0.07620479999999999,
+   "regret_vs_Vstar": 1.0145634755189832,
+   "loss_contribution": 0.077314606739229,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "gain_only_set": [
+    6,
+    7
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 61.64201132561925,
+   "Q_star_Fopt_set": 62.656574801138234,
+   "V_star_state": 62.656574801138234,
+   "surrogate_part": 0.0,
+   "selection_part": 1.0145634755189832,
+   "E2_leftover_budget": 4.0
+  },
+  {
+   "round": 2,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "mass_under_E2": 0.07620479999999999,
+   "regret_vs_Vstar": 1.0145634755189832,
+   "loss_contribution": 0.077314606739229,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "gain_only_set": [
+    5,
+    7
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 61.64201132561925,
+   "Q_star_Fopt_set": 62.656574801138234,
+   "V_star_state": 62.656574801138234,
+   "surrogate_part": 0.0,
+   "selection_part": 1.0145634755189832,
+   "E2_leftover_budget": 4.0
+  },
+  {
+   "round": 2,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "mass_under_E2": 0.07620479999999999,
+   "regret_vs_Vstar": 1.0145634755189832,
+   "loss_contribution": 0.077314606739229,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "gain_only_set": [
+    5,
+    6
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 61.64201132561925,
+   "Q_star_Fopt_set": 62.656574801138234,
+   "V_star_state": 62.656574801138234,
+   "surrogate_part": 0.0,
+   "selection_part": 1.0145634755189832,
+   "E2_leftover_budget": 4.0
+  },
+  {
+   "round": 5,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "mass_under_E2": 0.05764800999999997,
+   "regret_vs_Vstar": 1.0065903155055196,
+   "loss_contribution": 0.05802792857416532,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "gain_only_set": [
+    6,
+    7
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 37.658367942571886,
+   "Q_star_Fopt_set": 38.664958258077405,
+   "V_star_state": 38.664958258077405,
+   "surrogate_part": 0.0,
+   "selection_part": 1.0065903155055196,
+   "E2_leftover_budget": 4.0
+  },
+  {
+   "round": 4,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "mass_under_E2": 0.04814236610063998,
+   "regret_vs_Vstar": 1.0119423210776048,
+   "loss_contribution": 0.04871729769404942,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    6
+   ],
+   "gain_only_set": [
+    5,
+    7
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 45.647387905232854,
+   "Q_star_Fopt_set": 46.65933022631046,
+   "V_star_state": 46.65933022631046,
+   "surrogate_part": 0.0,
+   "selection_part": 1.0119423210776048,
+   "E2_leftover_budget": 4.0
+  },
+  {
+   "round": 4,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "mass_under_E2": 0.04814236610063998,
+   "regret_vs_Vstar": 1.0119423210776048,
+   "loss_contribution": 0.04871729769404942,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    7
+   ],
+   "gain_only_set": [
+    5,
+    6
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 45.647387905232854,
+   "Q_star_Fopt_set": 46.65933022631046,
+   "V_star_state": 46.65933022631046,
+   "surrogate_part": 0.0,
+   "selection_part": 1.0119423210776048,
+   "E2_leftover_budget": 4.0
+  },
+  {
+   "round": 6,
+   "state_active": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "mass_under_E2": 0.028247524899999984,
+   "regret_vs_Vstar": 0.9917469570205775,
+   "loss_contribution": 0.028014396862937975,
+   "E2_pick": "ratio",
+   "E2_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "ratio_only_set": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "gain_only_set": [
+    6,
+    7
+   ],
+   "Fopt_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "F_matched": false,
+   "Q_star_E2_set": 29.688841557559904,
+   "Q_star_Fopt_set": 30.68058851458048,
+   "V_star_state": 30.68058851458048,
+   "surrogate_part": 0.0,
+   "selection_part": 0.9917469570205775,
+   "E2_leftover_budget": 4.0
+  }
+ ]
+}

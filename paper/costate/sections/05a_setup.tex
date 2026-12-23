@@ -146,3 +146,29 @@ clustering coefficient, the mean in-degree and the mean Jaccard overlap
 of the in-neighbourhoods of nodes at distance at most two, against the
 loss from not recomputing gains.
 
+\textbf{Confirmatory experiments.} Three further experiments were
+designed after E2 was frozen and after the results of (i)--(vi) were
+known. Their instances, policies, outcomes, analyses and fallback rules
+were written down and committed to the public repository before any of
+them was run (file \texttt{PROTOCOL.md} in
+\texttt{experiments/results\_revision/e2\_fresh}), and nothing was
+changed afterwards. (vii) \emph{Fresh exact optimum}: 360 new instances
+with $n\in\{6,8,10\}$ and, drawn independently for each instance, one of
+five graph families (directed random graphs of two densities, a star, a
+ring with chords, and a graph in which all nodes point to two shared
+targets), $\beta\in\{0,0.3,0.6,0.9\}$, homogeneous or heterogeneous $p$
+and $q$, costs $(c_C,c_M)\in\{(5,1),(3,1),(2,1),(1,1)\}$, budget
+$B\in\{3,5,7,10\}$ with $c_C\le B$, and horizon $T\in\{6,10\}$. (viii)
+\emph{Sampling greedy with recomputed gains} (RGR$_S$): the sampler of
+RG with the true parameters, in which the gains of all remaining
+candidates are re-estimated, on the same $S$ samples, after every
+selection; on the main benchmark, \texttt{small\_sbm}, ego-Facebook 686
+and WS $r=0.01$, $\beta\in\{0,0.3\}$, trials 4--7, with E2, E2-true and
+RG$_{64}$ re-run in the same batch. (ix) \emph{Controlled topology}: 30
+graphs with $n=500$, Watts--Strogatz with mean degree
+$k\in\{4,8,16\}$ and rewiring $r\in\{0,0.01,0.05,0.2,1\}$, and
+Holme--Kim graphs~\cite{holme2002growing} with $m\in\{2,4,8\}$ and
+triangle probability in $\{0,0.25,0.5,0.75,1\}$, which vary clustering
+at a fixed mean degree in two different ways; $\beta\in\{0,0.3\}$,
+$B\in\{50,100\}$, five trials (600 jobs).
+

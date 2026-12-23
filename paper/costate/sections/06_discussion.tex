@@ -11,9 +11,10 @@ expectation two rounds ahead needs neither: it is a multilinear
 polynomial in the first-round actions that is evaluated, with all its
 marginal gains, in one pass over the arcs. On the instances where the
 optimum is known, an exact maximiser of this two-round objective with a
-per-node terminal value loses $0.1\%$, and the two greedy passes found
-such a maximiser in 77 of 80 cases, although they are not guaranteed
-to. We do not know how far this carries. The instances are tiny,
+per-node terminal value loses $0.1\%$, on the instances used in design
+and on 360 fresh ones. The two greedy passes are not guaranteed to find
+such a maximiser; they attained its value in $71\%$ of the fresh
+instances and lost $0.05\%$ on average by missing it. We do not know how far this carries. The instances are tiny,
 and the result says that a short exact lookahead with a priced
 continuation is a good surrogate there, not that it is one on large
 graphs, where no optimum is available and the evidence is the comparison
@@ -35,10 +36,16 @@ per-node index with a one-round spillover correction and the same
 learning is within $0.5\%$ of E2, and it is better on a 60-node graph
 (by $1.7\%$) and on two ego-Facebook graphs (by $0.3\%$).
 E2 made a large difference on two sparse, clustered graphs, where a
-ranking computed once loses $5$--$7\%$. The planner's own estimate of
-that loss is large on exactly these two graphs, so it can be computed
-before choosing between the two policies; with two graphs this is an
-observation, not a validated diagnostic. A practitioner who does not
+ranking computed once loses $5$--$7\%$. The controlled experiment
+locates the effect more precisely: it is large on lattice-like graphs,
+where the neighbourhoods of nearby candidates overlap ($11$--$42\%$ on
+ring lattices, $2$--$16\%$ with one percent of the edges rewired), and
+below $1\%$ on scale-free graphs with the same clustering coefficient
+but little overlap. The planner's own estimate of the loss tracks it
+(rank correlation $0.86$ over 30 graphs) and can be computed before
+choosing between the two policies. Our pre-stated linear model in
+clustering and degree was not supported, so we do not offer a
+structural rule beyond this. A practitioner who does not
 know the structure in advance can use E2 throughout at about twice the
 cost per decision of the index.
 
@@ -95,18 +102,26 @@ lookahead.
   in earlier batches, so runtime ratios against them are rough.
   Equivalence with RG$_{64}$ is claimed within $\pm1\%$ on nine graphs,
   with a margin we chose and did not preregister,
-  and does not hold in the regime with heterogeneous edges. RG ranks
-  candidates once per round; a sampling greedy that re-evaluates
-  marginal gains after each selection would be a stronger and much
-  slower reference, and we did not run it. We did not
-  run samplers with more than 64 samples, dynamic message
+  and does not hold in the regime with heterogeneous edges. The sampling
+  greedy that recomputes gains was run on four graphs only; with learned
+  parameters E2 is not shown equivalent to it and is $2.5\%$ behind on
+  the smallest graph. We did not
+  run dynamic message
   passing~\cite{lokhov2017optimal}, which is defined for a progressive
   model, or networked restless-bandit
   heuristics~\cite{herlihy2023networked,zhang2025networked}, which assume
   positive externalities. All baselines are our own implementations.
-\item \emph{Structure.} The link between the loss of a static ranking
-  and graph structure rests on two graphs; we did not vary clustering,
-  degree and neighbourhood overlap independently.
+\item \emph{Structure.} The controlled experiment uses two synthetic
+  families with 500 nodes. Clustering and two-hop overlap move together
+  within the Watts--Strogatz family, so overlap is not isolated as the
+  cause, and the large effects occur on near-lattices that are rare
+  among real social networks; on the real graphs we tested the gain
+  from recomputation exceeded $1\%$ only on ca-GrQc.
+\item \emph{Selection rule.} On fresh small instances the greedy passes
+  miss the maximiser of the two-round objective in $29\%$ of instances,
+  mostly through unused budget when it is about two CONVERT actions. An
+  exchange step would address this; we did not add one after seeing the
+  confirmatory results.
 \item \emph{Reward weights} reweight the objective and do not maximise a
   welfare function; no group is guaranteed a level of reach.
 \end{itemize}
@@ -123,18 +138,22 @@ exact marginal gains, and the sign of the interaction between two
 actions has a closed form, negative without backfire and possibly
 positive with it. A policy that selects actions by two greedy passes on
 these exact gains, with a terminal value from an indexable per-node problem and
-structured pooled learning attains $99.9\%$ of the optimum on 80 small
-instances with known parameters, which also served to choose its
-selection rule, is equivalent within $1\%$ to a 64-sample oracle
-planner on nine graphs at a median of one fifth of its runtime, and takes $4$\,s
-per decision on $10^5$ nodes. It does not spread further than a
-relaxation heuristic with the same learning, and its gain over a
-per-node index with the same learning, $0.85\%$ on average, is not
-significant across graphs and comes from two sparse, clustered ones.
+structured pooled learning attains $99.8\%$ of the optimum on 360 fresh
+small instances with known parameters and never less than $97\%$, where
+every other policy has cases below $75\%$; is equivalent within $1\%$ to
+a 64-sample oracle planner on nine graphs at a median of one fifth of
+its runtime; and takes $4$\,s per decision on $10^5$ nodes. With known
+parameters it is above a sampler that recomputes gains after every
+selection and is hundreds of times slower; with learned parameters it
+is not shown equivalent to that sampler. It does not spread further
+than a relaxation heuristic with the same learning, and its gain over a
+per-node index with the same learning, $0.85\%$ on average over 19
+graphs, is not significant across graphs: it is large on lattice-like
+graphs and negligible elsewhere.
 The next steps are learning from state transitions only, tests under
-model misspecification and on field data, a controlled study of which
-graph structures require recomputed gains, and an analysis of the
-selection rule with backfire.
+model misspecification and on field data, a selection rule with an
+exchange step and an analysis of it with backfire, and an experiment
+that separates neighbourhood overlap from clustering.
 
 \backmatter
 
@@ -162,7 +181,10 @@ to reproduce the tables and figures are available at
 repository E2 is the class \texttt{TwoStepPolicy}, CI is
 \texttt{CostatePolicy}, and the per-node index policies are named
 MF-BWI-Fair and MF-BWI-Fair+S; the results of this paper are under
-\texttt{experiments/results\_revision/e2\_battery}. The
+\texttt{experiments/results\_revision/e2\_battery} and, for the
+confirmatory experiments, under
+\texttt{experiments/results\_revision/e2\_fresh}, whose protocol was
+added in commit \texttt{e02b197} before those runs. The
 real networks are public SNAP
 datasets~\cite{snap_egofacebook,snap_emaileucore,snap_cagrqc}.
 

@@ -1,6 +1,6 @@
 %% BioMed_Central_Bib_Style_v1.01
 
-\begin{thebibliography}{65}
+\begin{thebibliography}{66}
 % BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
 \ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
 \ifx \binits  \undefined \def \binits#1{#1}\fi
@@ -979,6 +979,20 @@ pp. \bfpage{555}--\blpage{564}
 \endbibitem
 
 %%% 63
+\bibitem[\protect\citeauthoryear{Holme and Kim}{2002}]{holme2002growing}
+\begin{barticle}
+\bauthor{\bsnm{Holme}, \binits{P.}},
+\bauthor{\bsnm{Kim}, \binits{B.J.}}:
+\batitle{Growing scale-free networks with tunable clustering}.
+\bjtitle{Physical Review E}
+\bvolume{65}(\bissue{2}),
+\bfpage{026107}
+(\byear{2002})
+\doiurl{10.1103/PhysRevE.65.026107}
+\end{barticle}
+\endbibitem
+
+%%% 64
 \bibitem[\protect\citeauthoryear{Leskovec and Krevl}{2014a}]{snap_egofacebook}
 \begin{botherref}
 \oauthor{\bsnm{Leskovec}, \binits{J.}},
@@ -990,7 +1004,7 @@ Stanford Large Network Dataset Collection,
 \end{botherref}
 \endbibitem
 
-%%% 64
+%%% 65
 \bibitem[\protect\citeauthoryear{Leskovec and Krevl}{2014b}]{snap_emaileucore}
 \begin{botherref}
 \oauthor{\bsnm{Leskovec}, \binits{J.}},
@@ -1002,7 +1016,7 @@ Stanford Large Network Dataset Collection,
 \end{botherref}
 \endbibitem
 
-%%% 65
+%%% 66
 \bibitem[\protect\citeauthoryear{Leskovec and Krevl}{2014c}]{snap_cagrqc}
 \begin{botherref}
 \oauthor{\bsnm{Leskovec}, \binits{J.}},

@@ -1,0 +1,29 @@
+{
+  "protocol": "experiments/results_revision/e2_fresh/PROTOCOL.md section F",
+  "seed_base": 20261224,
+  "n_instances": 360,
+  "n_counts": {
+    "6": 150,
+    "8": 150,
+    "10": 60
+  },
+  "fallback": {
+    "rule": "n=10 is replaced by n=9 if either of the first two n=10 instances takes more than 20 minutes (1200 s) on one core",
+    "timings_seconds": {
+      "n10_idx0": 38.62979745864868,
+      "n10_idx1": 25.52099633216858
+    },
+    "time_limit_seconds": 1200,
+    "fallback_to_n9": false,
+    "n_big": 10
+  },
+  "gamma": 0.9,
+  "alpha_fair": 1.0,
+  "tol_rel": 1e-09,
+  "workers": 2,
+  "omp_num_threads": "1",
+  "total_seconds_this_invocation": 0.05584907531738281,
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "networkx": "3.6"
+}

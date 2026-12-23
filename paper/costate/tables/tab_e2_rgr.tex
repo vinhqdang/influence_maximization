@@ -1,0 +1,20 @@
+\begin{table}[t]
+\caption{Sampling greedy with recomputed gains (RGR$_{64}$, true parameters): paired difference in time-averaged spread, percent, with 95\% $t$-intervals over eight jobs per graph ($\beta\in\{0,0.3\}$, trials 4--7), and seconds per run measured in one batch. The last row gives the mean over the four graph means with its $t$-interval. The design was fixed before the runs.}
+\label{tab:rgr}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccccrrr}
+\toprule
+ & \shortstack{E2 vs\\RGR$_{64}$} & \shortstack{E2-true vs\\RGR$_{64}$} & \shortstack{RGR$_{64}$ vs\\RG$_{64}$} & \shortstack{E2 vs\\RG$_{64}$} & \multicolumn{3}{c}{Seconds per run} \\
+\cmidrule(lr){6-8}
+Graph &  &  &  &  & E2 & RG$_{64}$ & RGR$_{64}$ \\
+\midrule
+main & \begin{tabular}[t]{@{}c@{}}$+0.04$\\{}[$-0.76$, 0.85]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.67$\\{}[$-0.05$, 1.39]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.34$\\{}[$-0.21$, 0.89]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.39$\\{}[$-0.62$, 1.40]\end{tabular} & 0.43 & 1.2 & 66 \\
+\texttt{small\_sbm} & \begin{tabular}[t]{@{}c@{}}$-2.49$\\{}[$-3.43$, $-1.55$]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.33$\\{}[$-0.16$, 0.82]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.42$\\{}[$-0.04$, 0.89]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-2.07$\\{}[$-3.35$, $-0.80$]\end{tabular} & 0.20 & 0.4 & 13 \\
+ego-Fb.\ 686 & \begin{tabular}[t]{@{}c@{}}$-0.17$\\{}[$-0.65$, 0.30]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.96$\\{}[0.43, 1.48]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.04$\\{}[$-0.30$, 0.22]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.21$\\{}[$-0.58$, 0.16]\end{tabular} & 1.15 & 4.8 & 242 \\
+WS $r=0.01$ & \begin{tabular}[t]{@{}c@{}}$+0.28$\\{}[$-0.33$, 0.88]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.65$\\{}[$-0.26$, 1.55]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.36$\\{}[$-0.38$, 1.10]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.64$\\{}[$-0.40$, 1.67]\end{tabular} & 0.68 & 25.5 & 1221 \\
+\midrule
+Four graphs & \begin{tabular}[t]{@{}c@{}}$-0.59$\\{}[$-2.63$, 1.46]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.65$\\{}[0.25, 1.06]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.27$\\{}[$-0.06$, 0.60]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.32$\\{}[$-2.27$, 1.63]\end{tabular} &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,2 @@
+graph,family,k,m,r,p_tri,n_nodes,n_arcs,clustering,mean_in_degree,two_hop_jaccard,n_groups
+ws_k4_r0,WS,4,,0.0,,500,2000,0.5,4.0,0.23809523809523808,4

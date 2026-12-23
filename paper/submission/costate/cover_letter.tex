@@ -6,7 +6,7 @@
 \begin{letter}{The Editor-in-Chief\\Social Network Analysis and Mining}
 \opening{Dear Editor,}
 
-I submit the manuscript ``Exact two-round planning for budgeted
+I submit the manuscript ``Exact two-round marginal planning for budgeted
 sequential influence control with lapse and backfire'' for consideration
 as a research article.
 
@@ -25,20 +25,26 @@ gives the interaction of two actions in closed form: actions are
 substitutes without backfire, where a greedy rule has a constant-factor
 guarantee for the per-round problem, and can be complements with it. On
 this basis the paper builds a simple policy: two greedy passes on exact
-gains, a terminal value from a per-node priced problem that is proved
+gains with local updates, a terminal value from a per-node priced problem that is proved
 indexable, and online learning with structured empirical-Bayes pooling.
 
-The evaluation reports losses as well as gains. With known parameters
-the policy attains 99.9\% of the optimum on 80 instances small enough
-for dynamic programming, against 97.1\% for a per-node index policy.
+The evaluation reports losses as well as gains, and its three
+confirmatory experiments follow a protocol committed to the public
+repository before they were run. With known parameters the policy
+attains 99.8\% of the optimum on 360 fresh instances small enough for
+dynamic programming and never less than 97\%, where a per-node index
+policy falls to 39\%.
 With learned parameters it is 1.3\% above a 16-sample repeated-greedy
 planner that knows the true parameters on 19 networks and equivalent
 within 1\% to a 64-sample one on the nine networks where that planner
 was run, at a median of one fifth of its runtime; a decision takes 4\,s
-on $10^5$ nodes. Its average gain over an index policy with a spillover
-correction and the same learning (0.85\%) is not significant across
-graphs and comes from two sparse, clustered networks, and it does not
-spread further than a relaxation heuristic with the same learning. All
+on $10^5$ nodes. Against a sampler that recomputes gains after every
+selection it is ahead with known parameters and not shown equivalent
+with learned ones. Its average gain over an index policy with a
+spillover correction and the same learning (0.85\%) is not significant
+across graphs; a controlled experiment shows that it is large on
+lattice-like networks and negligible elsewhere. It does not spread
+further than a relaxation heuristic with the same learning. All
 results are simulated; the limits are stated in the paper. Code and raw
 results are public.
 

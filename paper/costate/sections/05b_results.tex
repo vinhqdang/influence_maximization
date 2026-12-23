@@ -34,6 +34,44 @@ fixed-point one. These instances have six to eight nodes, a budget of
 one CONVERT action and known parameters; they test the planning step,
 not learning, and they are part of the development data.
 
+\subsection{Fresh instances}
+\label{sec:results-fresh}
+
+__TAB_fresh__
+
+Because the 80 instances above informed the selection rule, we repeated
+the test on 360 new instances with a design fixed in advance
+(Table~\ref{tab:fresh}). E2 attains $99.84\%$ of the optimum on average
+($[99.80,99.88]$) and $96.98\%$ in the worst instance; with $n=10$ the
+mean is $99.74\%$. No instance is below $95\%$ for E2, against 14 to 21
+instances for each of the other policies, whose worst cases lie between
+$39\%$ (Index) and $74\%$. The margins in the mean are smaller than on
+the first set: $0.91$ points over Index ($[0.48,1.33]$), $0.80$ over
+Index+S ($[0.48,1.12]$) and $1.07$ over CI ($[0.69,1.46]$). What
+distinguishes E2 on these instances is the absence of bad cases more
+than the average.
+
+The gap of E2 splits into two parts. The exact maximiser of $F$ loses
+$0.113\%$ of the optimum ($[0.086,0.140]$): this is the error of
+replacing the campaign by two rounds and a per-node terminal value, and
+it reaches $1.7\%$ on single instances. E2 loses a further $0.046\%$
+($[0.017,0.074]$) because the two greedy passes do not always maximise
+$F$: they attain the value of the exact maximiser on 257 of the 360
+instances ($71\%$, against 77 of 80 on the first set) and return a
+maximiser of $F$ in $97.5\%$ of all states and rounds. The selection
+error is concentrated where the budget is about two CONVERT actions
+($0.15\%$, with the greedy value matching in $42\%$ of these instances)
+and on stars ($0.13\%$), and is zero within the interval when CONVERT
+and MAINTAIN cost the same or the budget is five or more CONVERT
+actions. The three worst instances show the mechanism: the greedy set
+keeps all active nodes with MAINTAIN actions and leaves a remainder too
+small for a CONVERT action, where the optimal set gives up one MAINTAIN
+action to afford it. This is a knapsack packing effect that neither
+greedy order removes; an exchange step would, and we did not add one
+after seeing these results. Both errors grow with the size of the
+instance (E2 gap $0.06$, $0.22$ and $0.26\%$ for $n=6,8,10$), so the
+figures for ten nodes say little about hundreds.
+
 \subsection{Held-out validation}
 \label{sec:results-validation}
 
@@ -121,6 +159,31 @@ The minimum group reach of E2 is $1.31$ percentage points above that of
 RG$_{16}$ ($[1.18,1.45]$ over jobs), which uses no reward weights, and
 $0.35$ points above that of Index+S ($[0.19,0.51]$).
 
+\subsection{A sampler that recomputes gains}
+\label{sec:results-rgr}
+
+__TAB_rgr__
+
+RG ranks the candidates once per round, so the comparisons above leave
+open whether a sampler that recomputes gains after each selection, as
+E2 does exactly, would be better. Table~\ref{tab:rgr} answers this on
+four graphs. Recomputation adds $0.27\%$ to the 64-sample planner
+($[0.04,0.50]$ over jobs, $[-0.06,0.60]$ over the four graph means), and
+256 samples add nothing to 64 on the two graphs where we ran them
+($-0.01\%$, $[-0.42,0.40]$ over jobs). With the true parameters E2 is
+$0.65\%$ above RGR$_{64}$ ($[0.25,1.06]$ over graphs). With learned
+parameters E2 is $0.59\%$ below it ($[-1.09,-0.08]$ over jobs,
+$[-2.63,1.46]$ over graphs), and equivalence within $\pm1\%$ is not
+established ($p=0.28$): E2 is within $0.3\%$ of RGR$_{64}$ on three
+graphs and $2.5\%$ behind on the 60-node \texttt{small\_sbm}
+($[-3.43,-1.55]$), where it is also behind RG$_{64}$. The loss on that
+graph is a learning loss, since E2-true is ahead there. In this batch a
+run of RGR$_{64}$ took between 63 and 1{,}800 times as long as a run of
+E2 ($12.6$\,s against $0.20$\,s on the smallest graph, $1{,}221$\,s
+against $0.68$\,s on WS $r=0.01$), and RG$_{64}$ between 2 and 37 times
+as long. The batch shared the machine with another experiment, so the
+times are rough, but all policies were timed under the same load.
+
 \subsection{What each element contributes}
 \label{sec:results-design}
 
@@ -172,9 +235,51 @@ either: three ego-Facebook graphs have the same clustering coefficient
 (about $0.55$) and a loss of at most $0.9\%$, and they differ from WS $r=0.01$ and ca-GrQc
 by a mean in-degree of 18 to 29 instead of 6. What the data support is
 therefore limited: a static ranking failed on the two graphs that are
-both sparse and clustered, and the planner's own deficit flags them; we
-have two such graphs and no controlled experiment that varies clustering
-and degree separately.
+both sparse and clustered, and the planner's own deficit flags them; with
+two such graphs this is an observation only, and
+Section~\ref{sec:results-topology} tests it on graphs built for the
+purpose.
+
+\subsection{Controlled topology}
+\label{sec:results-topology}
+
+__TAB_topology__
+
+Table~\ref{tab:topology} varies clustering at a fixed mean degree in
+two ways. In the Watts--Strogatz graphs the loss from a static ranking
+is large on the ring lattices ($42\%$, $23\%$ and $11\%$ for mean
+degree 4, 8 and 16), falls steeply with the first rewired edges ($16\%$,
+$3\%$ and $2\%$ at $r=0.01$) and is at most $1.6\%$ once a fifth of the
+edges are rewired; it is generally smaller at higher degree. The gap to Index+S follows the same pattern. In the Holme--Kim
+graphs, whose clustering coefficient ranges from $0.04$ to $0.75$ at a
+mean degree of 4, the loss never exceeds $0.9\%$ and averages $0.30\%$
+over the 15 graphs ($[0.12,0.49]$); the gap to Index+S averages
+$0.10\%$ ($[-0.02,0.22]$). A high clustering coefficient is therefore
+not sufficient: what the two families differ in is the overlap of
+neighbourhoods at distance two, which is $0.23$--$0.34$ on the lattices
+with $r\le0.01$ and at most $0.18$ in every Holme--Kim graph.
+
+The analysis fixed in advance gives the following. The hypothesis we
+wrote down, a positive effect of clustering and a negative interaction
+of clustering with the logarithm of the degree in a linear model of the
+120 cell means, has the predicted signs but is not supported: neither
+coefficient is distinguishable from zero with standard errors clustered
+by graph ($p=0.43$ and $p=0.71$; $R^2=0.17$), because the effect is far
+from linear and is carried by the lattices. Over the 30 graphs the rank
+correlation of the loss with the clustering coefficient is $0.57$, with
+the two-hop overlap $0.86$ and with the planner's own static deficit
+$0.86$; the deficit alone explains $72\%$ of the variance of the cell
+means (slope $5.5$, clustered standard error $1.2$). The loss is larger
+with backfire (regression coefficient of $\beta$: $2.0$ points per unit,
+standard error $0.45$) and tends to be larger at the smaller budget
+($4.8\%$ against $2.9\%$ on average, not significant in the
+regression). Two readings are supported: recomputation matters on
+lattice-like graphs, where neighbouring candidates cover nearly the
+same nodes, and little elsewhere; and the static deficit, which the
+planner computes in the observed state at the cost of one extra pass,
+identifies these cases. Clustering and two-hop overlap are strongly
+correlated within the Watts--Strogatz family, so the experiment does not
+isolate the overlap as the cause.
 
 \subsection{Harder parameter regimes}
 \label{sec:results-stress}

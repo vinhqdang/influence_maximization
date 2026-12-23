@@ -1,0 +1,10 @@
+{
+  "rule": "n=10 is replaced by n=9 if either of the first two n=10 instances takes more than 20 minutes (1200 s) on one core",
+  "timings_seconds": {
+    "n10_idx0": 38.62979745864868,
+    "n10_idx1": 25.52099633216858
+  },
+  "time_limit_seconds": 1200,
+  "fallback_to_n9": false,
+  "n_big": 10
+}

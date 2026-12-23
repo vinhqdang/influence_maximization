@@ -38,7 +38,7 @@
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread is not submodular. We show that the expected weighted spread two rounds ahead is nevertheless computed exactly in linear time, without sampling or a mean-field closure. It is multilinear in the first-round actions, so its gradient gives the exact marginal gains, and the interaction between two actions has a closed form: actions are substitutes without backfire, where greedy selection has a constant-factor guarantee, and can be complements with it. The resulting policy selects actions by two complementary greedy passes on the exact gains, values later rounds through an indexable per-node priced problem, and learns the unknown rates online with structured pooling. On 80 instances small enough for dynamic programming it attains, with known parameters, 99.9\% of the optimum, against 97.1\% for a per-node index policy. In simulations with learned parameters it is 1.3\% above a 16-sample planner that knows the true parameters on 19 networks, and equivalent within 1\% to a 64-sample one on nine networks, at a median of one fifth of its runtime. Its average gain over an index policy with a spillover correction and the same learning, 0.85\%, is not significant across graphs and comes from two sparse, clustered networks; it does not spread further than a relaxation heuristic with the same learning. A decision takes 4\,s on $10^5$ nodes.}
+\abstract{A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread is not submodular. We show that the expected weighted spread two rounds ahead is nevertheless computed exactly on any graph in linear time, without sampling or a mean-field closure. It is multilinear in the first-round actions, so its gradient gives the exact marginal gain of every action, and the interaction between two actions has a closed form: actions are substitutes without backfire, where greedy selection has a constant-factor guarantee, and can be complements with it. The resulting policy selects actions by two complementary greedy passes on the exact gains, updated locally after each selection, values later rounds through an indexable per-node problem, and learns the unknown rates online. On 360 fresh instances small enough for dynamic programming it attains 99.8\% of the optimum on average and at least 97\%, where a per-node index policy falls to 39\%. In simulations on 19 networks it matches a 64-sample planner that knows the true parameters within 1\% at a median of one fifth of the runtime. Its gain over an index policy with a spillover correction is large on lattice-like networks and negligible elsewhere.}
 
 \keywords{Influence maximization, Sequential resource allocation, Non-progressive spreading, Backfire, Multilinear objective, Restless bandits, Empirical Bayes}
 
@@ -154,29 +154,32 @@ contributions are as follows.
   empirical-Bayes pooling within in-degree bins and a shared backfire
   factor.
 \item \textbf{An evaluation that separates planning from learning}
-  (Sections~\ref{sec:setup} and~\ref{sec:results}). On 80 instances with
-  a computable optimum the policy attains $99.93\%$ of it on average and
-  $99.1\%$ at worst with known parameters; a per-node index policy
-  attains $97.1\%$ and $86.7\%$. These instances were also used to
-  choose the selection rule. On 19 synthetic and real networks, with
-  learned parameters, it is $1.3\%$ above a 16-sample repeated-greedy
-  planner that knows the true parameters (95\% interval over graphs
-  $[0.9,1.7]$) and equivalent within $\pm1\%$ to a 64-sample one on the
-  nine graphs where that planner was run ($-0.2\%$, $[-0.6,0.2]$), and
-  is 2 to over 100 times faster (median 5). On trials kept out of the
-  pilots it is $0.4\%$ above the 64-sample planner on the five
-  validation graphs ($[0.2,0.7]$) and $0.4\%$ below it on the eight
-  graphs of the all-graph comparison that have such trials
-  ($[-0.9,0.2]$; the two sets share one graph). Against a per-node index policy with a
-  spillover correction and the same learning its gain is $0.85\%$
-  ($[-0.2,1.9]$): $9\%$ and $4\%$ on two sparse, clustered graphs, where
-  a ranking computed once fails, between $-1.7\%$ and $+1.0\%$ on the
-  others, and none on those eight graphs, which include neither
-  clustered graph. Its spread is not distinguishable from that of a relaxation
-  heuristic that we designed earlier and keep as a baseline ($+0.1\%$,
-  $[-0.1,0.3]$). It is $0.3$--$0.6\%$ behind the 64-sample planner on
-  dense real graphs and $1.6\%$ behind under strongly heterogeneous
-  parameters, where the planner with the true parameters is ahead.
+  (Sections~\ref{sec:setup} and~\ref{sec:results}). \emph{Planning.} On
+  360 fresh instances with a computable optimum, generated under a
+  protocol fixed before the runs, the policy with known parameters
+  attains $99.84\%$ of the optimum on average and $97.0\%$ at worst; a
+  per-node index policy attains $98.9\%$ and $39\%$. The two-round
+  surrogate accounts for $0.11$ points of the gap and the greedy
+  selection for $0.05$. \emph{Learning.} On 19 synthetic and real
+  networks, with learned parameters, the policy is $1.3\%$ above a
+  16-sample repeated-greedy planner that knows the true parameters (95\%
+  interval over graphs $[0.9,1.7]$) and equivalent within $\pm1\%$ to a
+  64-sample one on the nine graphs where that planner was run ($-0.2\%$,
+  $[-0.6,0.2]$), 2 to over 100 times faster (median 5). Against a
+  sampler that recomputes gains after every selection, run on four
+  graphs, it is $0.65\%$ ahead with known parameters and $0.6\%$ behind
+  with learned ones ($[-2.6,1.5]$ over graphs; equivalence not
+  established), at less than one sixtieth of the runtime. It is
+  $0.3$--$0.6\%$ behind the 64-sample planner on dense real graphs and
+  $1.6\%$ behind under strongly heterogeneous parameters.
+  \emph{Where planning matters.} Against a per-node index policy with a
+  spillover correction and the same learning the gain is $0.85\%$ over
+  the 19 graphs ($[-0.2,1.9]$), concentrated on two graphs. A controlled
+  experiment on 30 graphs shows why: the gain is $11$--$45\%$ on ring
+  lattices, falls quickly with rewiring, and is $0.1\%$ on scale-free
+  graphs of equal clustering. The spread of the policy is not
+  distinguishable from that of a relaxation heuristic that we designed
+  earlier and keep as a baseline ($+0.1\%$, $[-0.1,0.3]$).
 \item \textbf{Properties of the model}
   (Section~\ref{sec:theory}). The probability that an active node
   switches off in one round rises with its number of active neighbours

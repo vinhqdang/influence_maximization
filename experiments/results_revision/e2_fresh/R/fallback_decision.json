@@ -1,0 +1,11 @@
+{
+  "ws_rgr64_runtime_s": 980.9112987579999,
+  "limit_s": 5400,
+  "fallback_used": false,
+  "ws_trials": [
+    4,
+    5,
+    6,
+    7
+  ]
+}

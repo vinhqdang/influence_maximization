@@ -1,0 +1,22 @@
+{
+  "mc_transition_n6_idx0_family_er03": 0.008108400611430366,
+  "mc_transition_n6_idx1_family_ring_chords": 0.0036453599999999864,
+  "mc_transition_n6_idx2_family_shared_target": 0.0048000000000000265,
+  "mc_transition_max_abs_err": 0.008108400611430366,
+  "contraction_vs_bruteforce_max_abs_err": 3.3306690738754696e-16,
+  "old_instance_transition_rows_max_abs_diff": 0.0,
+  "old_instance_feasible_sets_equal": true,
+  "old_instance_V_star_ours": 31.870343121364254,
+  "old_instance_V_star_DP": 31.87034312136425,
+  "old_instance_V_star_abs_diff": 3.552713678800501e-15,
+  "old_instance_e2_ours": 31.87013286858106,
+  "old_instance_index_ours": 31.870013233373548,
+  "old_instance_e2_stored_e2battery_D": 31.87013286858105,
+  "old_instance_e2_abs_diff": 1.0658141036401503e-14,
+  "old_instance_Vstar_stored_e2battery_D": 31.87034312136425,
+  "old_instance_index_stored_exact_dp": 31.87001323337354,
+  "old_instance_index_abs_diff": 7.105427357601002e-15,
+  "batch_F_vs_planner_objective_max_rel_err": 3.7160270353403096e-16,
+  "batch_F_vs_planner_objective_n_sets": 1861,
+  "default_cost_patch_is_identity": true
+}
