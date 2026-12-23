@@ -53,7 +53,7 @@ ci_eb vs rg16 +0.88 [0.27, 1.49] (19 graphs); vs rg64 -0.75 [-1.56, 0.06] (9 gra
 vs stored MF-BWI-Fair+S +2.67 [1.40, 3.94]; ci_true vs rg16 +1.96 [1.49, 2.43].
 Min-group reach: +0.99 pp [0.26, 1.72] vs rg16, +2.38 pp [1.45, 3.30] vs MF-BWI-Fair+S.
 
-- Ahead of rg16 on 15 of 19 graphs, including ws_r0.01 (+1.18; stored MF-BWI-Fair+S -8.04) and
+- Ahead of rg16 on 14 of 19 graphs, including ws_r0.01 (+1.18; stored MF-BWI-Fair+S -8.04) and
   ca-GrQc (+0.88; stored -6.33).
 - Behind rg16 on small_sbm (-0.38), real_facebook_686 (-0.47), real_facebook_348 (-0.96),
   real_facebook_3437 (-1.55) and email-Eu-core (-1.70); behind rg64 by 1.4-2.0% on those five.

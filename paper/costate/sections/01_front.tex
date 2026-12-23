@@ -1,0 +1,214 @@
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage[title]{appendix}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\emergencystretch=2em
+
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{thmstylethree}
+\newtheorem{definition}{Definition}
+\theoremstyle{thmstyletwo}
+\newtheorem{remark}{Remark}
+
+\newcommand{\eqdef}{:=}
+\newsavebox{\widetabbox}
+\raggedbottom
+
+\begin{document}
+
+\title[Costate index control of influence with lapse and backfire]{A costate index policy for budgeted sequential influence control with lapse and backfire}
+
+\author*[1]{\fnm{Quang-Vinh} \sur{Dang}}\email{vinh.dq4@buv.edu.vn}
+
+\affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
+
+\abstract{Organisations that run sustained campaigns must decide each round whom in a social network to contact on a limited budget. We study this problem for a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire. An action on one person changes the prospects of that person's neighbours, in either direction, and the spread is not submodular. We propose a costate index policy. Each round it relaxes the actions to probabilities, propagates a mean-field model of the network over a short lookahead, and scores every node by a costate, the derivative of the lookahead objective with respect to that node's activation. The lookahead is closed by a terminal value from a per-node priced problem that we prove indexable. Actions are committed in stages between which the costates are recomputed, and the unknown transmission, backfire and lapse rates are learned online with empirical-Bayes pooling. In simulations on 19 networks the policy is 0.9\% above a 16-sample repeated-greedy planner that knows the true parameters, and it removes the 6\% and 8\% losses of a per-node index policy with a one-round spillover correction on two clustered graphs; against that policy with the same pooled learning the average gain, 0.8\%, is not significant and comes from those two graphs. Against a 64-sample planner it is level on five synthetic graphs in fresh trials, at about one fiftieth of the runtime, and 0.7\% behind on average over nine graphs. A decision takes 4\,s on $10^5$ nodes.}
+
+\keywords{Influence maximization, Sequential resource allocation, Mean-field control, Costate, Restless bandits, Backfire, Non-progressive spreading}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+Public-health programmes, product communities and information campaigns
+share a recurring decision problem. They must keep a behaviour alive in
+a population over a long period, people who adopt it drop it again, and
+in every round there is only a limited budget of contacts, reminders or
+incentives to spend. The organiser therefore has to decide, round after
+round, whom to contact: which non-adopters to try to convert and which
+adopters to help stay. In a vaccination-reminder or peer-support
+programme, for example, converting corresponds to an outreach visit and
+maintaining to a cheaper reminder. A decision method for this task has
+to model how people influence one another through their social network,
+learn the strength of that influence from what it observes, and choose
+an allocation quickly enough to be rerun every round.
+
+Most influence-maximization methods rest on three assumptions. The first
+is that adoption is permanent. The classical formulation of Kempe,
+Kleinberg and Tardos (KKT)~\cite{kempe2003maximizing} uses the
+independent-cascade and linear-threshold models, in which an activated
+node stays active, and asks for a one-off choice of seed nodes. Because
+the expected spread is then monotone and submodular, the KKT greedy
+algorithm is within a factor $1-1/e$ of the
+optimum~\cite{nemhauser1978analysis}, and later algorithms make it scale
+to large
+graphs~\cite{leskovec2007cost,chen2009efficient,borgs2014maximizing,tang2015influence};
+adaptive variants re-select seeds as the cascade is
+observed~\cite{golovin2011adaptive,tong2017adaptive}, but adoption is
+still permanent. The second assumption, shared by the non-progressive
+models that relax the
+first~\cite{fazli2011nonprogressive,lou2014modeling,hui2024nonprogressive},
+by SIS-type epidemic
+models~\cite{pastorsatorras2001epidemic,pastorsatorras2015epidemic} and
+by models of complex contagion~\cite{centola2007complex,centola2010spread},
+is that influence only helps: every additional active contact makes a
+person more likely to adopt or to stay active. The third is that the
+value of acting on a person can be scored largely on its own. Restless
+bandit index policies for health outreach~\cite{killian2021beyond,mate2022field}
+model each beneficiary as an independent arm, and networked variants couple
+arms only through positive
+externalities~\cite{ou2022networked,herlihy2023networked,zhang2025networked}.
+
+Each assumption fails in a way that matters for the allocation decision.
+People drop behaviours, so a one-off seed set says nothing about how to
+keep reinforcing a behaviour. Influence does not only help:
+persuasion can backfire, exposure to an over-zealous adopter can provoke
+reactance, and negative opinions are known to emerge and propagate in
+social networks~\cite{chen2011influence,li2014influence}. An active
+contact is then both a source of re-activation and a source of
+deactivation, and the spread is no longer submodular, so the KKT greedy
+guarantee does not apply. Finally, when a person's state depends on
+their neighbours' states, acting on one person changes the neighbours'
+prospects. With backfire this spillover can be negative, it depends on
+the neighbours' current states, and it is largest where neighbours share
+neighbours, that is, on clustered networks.
+
+The third failure is the one that separates the available controllers.
+A per-node index policy solves a small decision problem for each node
+with its neighbours frozen and ranks nodes by the resulting index; it is
+fast, but it does not see what an action does to the rest of the
+network. In our experiments such a policy, even with a one-round
+correction for its effect on neighbours, loses $6$--$8\%$ of the spread
+on sparse, highly clustered graphs. A repeated-greedy planner that
+simulates the network for every candidate action sees the coupling but
+needs many Monte Carlo samples per candidate and was 3 to 50 times
+slower in our runs. This paper proposes a controller between the two. It
+keeps a single score per node, like an index policy, but the score is a
+\emph{costate} of a mean-field model of the whole network: the
+derivative of a short-lookahead objective with respect to that node's
+activation probability. It accounts for the node's effect on the nodes
+it can reach within the lookahead, with its sign, costs one backward
+pass over the edges, and is recomputed as the round's actions are
+committed, so that the score of a node reflects the actions already
+chosen around it.
+
+In our model each active contact of a person can persuade them (with
+probability $p$) or turn them off (backfire, with probability $\beta
+p$), an active person also lapses on their own (probability $q$), and a
+successful persuasion overrides both lapse and backfire. In each round
+the controller may pay to convert an inactive node or to maintain an
+active one, within a budget, without knowing $p$, $\beta$ or $q$. Our
+contributions are as follows.
+
+\begin{enumerate}
+\item \textbf{A costate index policy} (Section~\ref{sec:costate}). Each
+  round the policy relaxes the binary actions to probabilities and
+  writes the controlled process as a deterministic mean-field map that
+  is exact for the first round. A forward pass predicts the activation
+  probabilities over $H$ rounds, and a backward (adjoint) pass returns
+  for every node the exact derivative of the lookahead objective with
+  respect to its activation and to its two actions, in $O(H(n+|E|))$
+  time. A few Frank--Wolfe iterations with a fractional-knapsack step
+  refine the first-round controls, and the round's actions are then
+  committed in stages, with the costates recomputed after each stage so
+  that later choices account for earlier ones.
+\item \textbf{A terminal value from an indexable per-node problem}
+  (Sections~\ref{sec:index-short} and~\ref{sec:terminal}). A short
+  lookahead ignores what an active node is worth later. We close it with
+  the value difference between the active and the inactive state in a
+  two-state, three-action per-node problem under a budget price. We
+  prove that this per-node problem is indexable and give its index in
+  closed form (Theorem~\ref{thm:indexability}), and we show that the
+  terminal value is the unique fixed point of a contraction
+  (Proposition~\ref{prop:terminal}). The per-node index policy of that
+  problem, with and without a one-round spillover correction, serves as
+  a baseline.
+\item \textbf{Online learning with empirical-Bayes pooling}
+  (Section~\ref{sec:learning}). With independent priors per edge, the
+  first rounds are planned on estimates that are far from the truth. We
+  pool the edges and the nodes through a beta-binomial model whose
+  strength is chosen by marginal likelihood. This is a standard
+  technique; what we add is the measurement that, in this problem,
+  learning and not planning limits the controller on graphs of realistic
+  size: with the true parameters the planner is ahead of both oracle
+  references on every graph of 60 nodes or more except one.
+\item \textbf{An evaluation on 19 synthetic and real networks}
+  (Sections~\ref{sec:setup} and~\ref{sec:results}) against
+  repeated-greedy planners with 16 and 64 Monte Carlo samples that know
+  the true parameters, the same planners on learned parameters, and the
+  per-node index policies. Averaged over graphs, the policy is $0.9\%$
+  above the 16-sample planner (95\% interval over graphs $[0.3,1.5]$),
+  which is a weak reference, and $2.7\%$ above the index policy with
+  spillover correction ($[1.4,3.9]$). Most of the latter gain is due to
+  the pooled learning: against the index policy with the same learning
+  the gain is $0.8\%$ ($[-0.5,2.1]$), and it comes from two sparse,
+  clustered graphs, on which the index policies lose $6$--$8\%$ and the
+  costate policy does not. Against the 64-sample planner the policy is
+  level on five synthetic graphs in fresh trials ($+0.3\%$, interval
+  over graphs $[-0.1,0.6]$) at about $1/50$ of the runtime; over the
+  nine graphs with a stored 64-sample run it is $0.7\%$ behind
+  ($[-1.6,0.1]$), and $1.4$--$2.0\%$ behind on a 60-node graph, three
+  ego-Facebook graphs and an email network. It is $1.7\%$ above repeated
+  greedy given the same learned parameters. On 80 graphs small enough for exact dynamic programming it
+  attains $96.5\%$ of the optimum on average with known parameters,
+  which is level with the per-node index policy; its worst case there
+  ($72\%$) is lower than that policy's ($87\%$).
+\item \textbf{Properties of the model that constrain the design}
+  (Section~\ref{sec:theory}). The probability that an active node
+  switches off in one round rises with its number of active neighbours
+  to a single peak whenever $q$ is below about $\beta/(1+\beta)$
+  (Proposition~\ref{prop:local}), and with backfire the cumulative
+  spread is not submodular (Proposition~\ref{prop:nonsubmodular}).
+\end{enumerate}
+
+\textbf{Scope.} All results are obtained in simulation, on real and
+synthetic graph topologies, with dynamics that follow the model the
+controller assumes; we have no field data. The costate policy has no
+approximation guarantee for the coupled problem: the mean-field model is
+a closure, the lookahead objective is not concave, and the staged commit
+is a rounding heuristic. In the configuration we evaluate the lookahead is two
+rounds, so the costate reaches one hop, as the one-round spillover
+correction does. Adjoint methods, Frank--Wolfe and
+empirical-Bayes shrinkage are established tools; the contribution is
+their combination into a per-node score for a networked control problem
+with sign-changing externalities and a discrete per-round budget, the
+terminal value that connects it to an indexable per-node problem, and a
+measured account of where it works and where it does not. Limits are
+listed in Section~\ref{sec:limits}.
+
+The paper is organised as follows. Section~\ref{sec:related} reviews
+related work. Section~\ref{sec:theory} defines the model and the control
+problem and states the properties used in the design.
+Section~\ref{sec:costate} describes the costate index policy and
+Section~\ref{sec:baselines} the baselines. Section~\ref{sec:setup}
+describes the experimental design, Section~\ref{sec:results} reports the
+results, Section~\ref{sec:discussion} discusses implications and
+limitations, and Section~\ref{sec:conclusion} concludes.
+Appendix~\ref{sec:index} derives the closed-form index.

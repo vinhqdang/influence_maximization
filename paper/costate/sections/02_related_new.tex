@@ -1,0 +1,29 @@
+
+\textbf{Optimal control of spreading and model-predictive index policies.}
+Optimal control of epidemic and information-spreading models with
+Pontryagin's principle and forward--backward sweeps is well
+established~\cite{lenhart2007optimal,nowzari2016analysis}; Kandhway and
+Kuri~\cite{kandhway2017using}, for example, combine node centrality with
+optimal control to maximise information diffusion, with continuous
+controls applied to groups of nodes. Such formulations use continuous
+control efforts and influence that only helps. For restless bandits, Gast and
+Narasimha~\cite{gast2025model} show that a model-predictive policy that
+re-solves a finite-horizon linear relaxation every round is
+asymptotically optimal for statistically identical, independent arms,
+without requiring indexability. Terminal costs that summarise the tail of the horizon are
+standard in model-predictive control~\cite{mayne2000constrained}. Our
+policy also re-solves a relaxation every round, but the arms are coupled
+through an explicit graph, the relaxed dynamics are nonlinear, the
+externalities change sign, and the relaxed solution must be rounded to a
+discrete set of actions under a per-round budget; the costate is used
+as a per-node score, and the terminal cost comes from an indexable
+per-node problem. Continuous relaxations with rounding are also the
+basis of approximation algorithms for submodular
+maximisation~\cite{calinescu2011maximizing}, and Frank--Wolfe methods
+have guarantees for monotone continuous
+DR-submodular objectives~\cite{bian2017guaranteed}; our objective has
+neither property (Proposition~\ref{prop:nonsubmodular}), and we claim no
+guarantee. We searched for work that scores individual nodes of an
+explicit network by the costate of a mean-field model under a discrete
+per-round budget with signed externalities and found none; the search
+was not a systematic review.

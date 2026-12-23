@@ -129,3 +129,20 @@
 - **Manuscript ID:** TKDE-2026-09-3435
 - **Decision:** reject, 13 December 2026. R1 and R2 recommended major revision; R3 recommended reject.
 - The concerns were addressed in the revision. `paper/submission/change_log.md` maps each concern (T1–T8, E1–E5) to the change made.
+
+## 7. New manuscript around the costate index policy (prepared December 2026, not yet submitted)
+
+- **Status:** prepared 2026-12-23; not submitted. Target: Social Network Analysis and Mining (Springer); alternative: Journal of Combinatorial Optimization (Springer). The same Springer Nature LaTeX package serves both.
+- **To check before submitting:** the publishing model and fees of the target journal. The Springer journal pages could not be read automatically (they redirect to a sign-in page), so whether publication without open access is free of charge is not confirmed for either journal.
+- **Why a new manuscript:** after the ESWA desk rejection (section 6) the contribution itself was changed. The main contribution is now a new policy (costate index policy); the earlier per-node index policies (MF-BWI-Fair, MF-BWI-Fair+S) are baselines, called "Index" and "Index+S" in the text.
+- **Title:** A costate index policy for budgeted sequential influence control with lapse and backfire
+- **Manuscript:** `paper/costate/costate_index_control.pdf` (33 pages, abstract 250 words, 7 keywords), source `paper/costate/costate_index_control.tex`, class `sn-jnl.cls` with `sn-mathphys-num.bst`, `paper/costate/references.bib`, figures in `paper/costate/figures/`.
+- **How it is built:** `python3 paper/costate/assemble.py` writes the `.tex` from `paper/costate/sections/*.tex` (new text) and blocks reused from `paper/eswa/backfire_influence_control.tex` (model, local response, non-submodularity, indexability theorem and its proof). Tables and figures come from `python3 experiments/make_costate_paper_assets.py`, which reads the stored result files only. Edit the sections, not the assembled file.
+- **Cover letter:** `paper/submission/costate/cover_letter.pdf` (addressed to Social Network Analysis and Mining).
+- **Content relative to the ESWA version:**
+  - New: relaxed mean-field control problem, costate recursion with exact gradients (proposition), terminal value from the per-node priced problem (proposition linking it to the index theorem), Frank-Wolfe refinement, staged commit, empirical-Bayes pooled learning, and all results of `experiments/results_revision/costate_*`.
+  - Kept: model, non-monotone local response, non-submodularity counterexample, hardness remark, indexability theorem with closed-form index and proof.
+  - Removed: sandwich bound and certificate, structural analysis, one-shot and IMM comparisons, misspecification tests, one-factor study, worked example.
+- **Claims the data support (see `experiments/results_revision/costate_validation/README.md`):** +0.88% [0.27, 1.49] versus RG16 over 19 graphs; +2.67% [1.40, 3.94] versus Index+S; level with RG64 on five synthetic graphs in fresh trials (+0.26% [0.00, 0.53]) at about 1/48 of the runtime; 1.4-2.0% behind RG64 on five small or dense graphs; +1.74% versus repeated greedy on the same pooled estimates; 96.5% of the exact optimum (worst case 72%); 4.1 s per decision at 100,000 nodes.
+- **Internal review (2026-12-23):** an independent check confirmed the costate gradients by finite differences (error 5e-9), the terminal-value identities and the code-to-text match. It corrected: 14 (not 15) of 19 graphs ahead of RG16; the gain over the index policy with the same pooled learning, +0.78% [-0.50, 2.05], is not significant and is now stated wherever +2.7% appears; with H = 2 the costate reaches one hop only; graph-level intervals added to the validation; the scaling time excludes the pooled-estimate grid search (about 0.5 s more); RG uses no fairness weights; claims without archived data removed.
+- **Known weaknesses stated in the paper:** simulation only; no approximation guarantee; the gain over Index+S with pooled learning is concentrated on the two clustered graphs; losses under strongly heterogeneous parameters; configuration selected on five synthetic graphs.

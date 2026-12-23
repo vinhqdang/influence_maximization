@@ -1,0 +1,509 @@
+\section{Baselines}
+\label{sec:baselines}
+
+\textbf{Per-node index policy (Index).} Each round, every node is
+treated as the two-state arm of Section~\ref{sec:index-short}, with
+natural transition probabilities $a_v=\phi_v(s)$ and $b_v=1-\sigma_v(s)$
+computed from the observed states of its in-neighbours and the current
+estimates, and reward weight $w_v$. Nodes are sorted by the closed-form
+index $\lambda^\star_v$ of Theorem~\ref{thm:indexability} and funded in
+that order, each node whose action still fits in the remaining budget
+being selected. This is the Lagrangian index template of Killian et
+al.~\cite{killian2021beyond} with arms whose transition probabilities
+are recomputed every round from a network model. It costs
+$O(|E|+n\log n)$ per round.
+
+\textbf{Index with spillover correction (Index+S).} The index sees no
+value in a node whose main effect is on its neighbours. Let
+$\Delta_{vj}$ be the change in the probability that out-neighbour $j$ is
+active in the next round when $v$ is active rather than inactive, with
+the other in-neighbours of $j$ at their observed states. Index+S
+replaces the reward weight by
+\begin{equation}
+\label{eq:spill}
+w^{\mathrm{eff}}_v=\max\Big\{0,\;w_v+\gamma\sum_{j\in N_{\mathrm{out}}(v)}w_j\,\Delta_{vj}\Big\}
+\end{equation}
+and is otherwise the Index policy. $\Delta_{vj}$ is the finite
+difference, at the observed state, of the quantity whose derivative
+appears in the last term of the costate recursion,
+Eq.~(\ref{eq:costate}). With the two-round lookahead we evaluate, both
+policies therefore see one hop. They differ in how the neighbour effect
+is used: Index+S adds it once, at the observed state, to the reward of a
+decoupled problem, whereas the costate policy evaluates it along the
+predicted trajectory, makes it part of the score itself, and recomputes
+it as actions are committed. By default both index policies learn with
+independent $\mathrm{Beta}(1,1)$ priors per edge and node; we also run
+Index+S with the pooled estimates of Section~\ref{sec:learning}
+(Index+S/EB), which separates the effect of learning from that of
+planning.
+
+\textbf{Repeated greedy (RG).} RG re-selects actions every round under
+the same budget. Each candidate action (CONVERT if inactive, MAINTAIN if
+active) is scored by its Monte Carlo gain in active nodes after a
+two-round lookahead, per unit cost, with a fixed number of
+common-random-number samples, and candidates are funded in decreasing order of this ratio
+until the estimated ratio is no longer positive. RG$_{16}$ and RG$_{64}$
+use the \emph{true} parameters with 16 and 64 samples and serve as
+oracle references. RG$_{16}$ is the reference against which gaps were
+stored for all 19 graphs, but it is a weak one: its 16-sample scores are
+noisy and it spends about 95 of 100 budget units on average, and
+RG$_{64}$ is $1.1\%$ above it. RG maximises the number of active nodes and
+uses no fairness weights, whereas the costate and index policies
+maximise the weighted objective with $\alpha=0$; we compare all of them
+on the unweighted spread, which favours RG if anything, and the
+min-group reach comparison with RG is not like for like. RG$_{16}$-est runs the same planner on
+$\mathrm{Beta}(1,1)$ estimates and RG$_{16}$-est/EB on the pooled
+estimates; these are the deployable planners of the same kind. A three-
+or four-round lookahead did not improve RG in a pilot.
+
+\section{Experimental design}
+\label{sec:setup}
+
+__GRAPHS_PARAGRAPH__
+
+__GRAPHS_TABLE__
+
+\textbf{Budget, horizon and metrics.} The per-round budget is $B=100$ on
+the main benchmark, the real graphs and the $n=500$ families, and is
+scaled with size on the other synthetic graphs
+(Appendix~\ref{app:settings}); the campaign lasts $T=30$ rounds, CONVERT
+costs $c_C=5$ and MAINTAIN $c_M=1$, and all nodes start inactive. The
+discount is $\gamma=0.9$ and the welfare exponent is $\alpha=0$
+(proportional fairness) unless stated. Metrics are the time-averaged
+number of active nodes (spread), the minimum over groups of the
+time-averaged reach fraction (min-group reach), and wall-clock time on 4
+virtual CPUs (Intel Xeon, 2.3\,GHz), 15\,GB RAM, no GPU, Python 3.13 and
+NumPy 2.5, one thread per process and at most two processes. For a
+method $X$ and a reference $Y$ the gap is $(X-Y)/Y$ in spread, computed
+per job, where a job is one graph, one value of $\beta$ and one trial,
+and $X$ and $Y$ share the trial's parameters and random seeds. We report
+the mean gap with a 95\% $t$-interval over jobs within a graph, and over
+the per-graph means when pooling graphs, since the graph is then the
+independent unit.
+
+\textbf{Configuration and its selection.} The costate policy has four
+design parameters. They were chosen in two pilot runs on trials 0--3 of
+five graphs (ER, WS $r=0.2$, WS $r=0.01$, CM $\nu=2.5$ and the main
+benchmark) from about twelve variants, with $\mathrm{Beta}(1,1)$
+learning, and then frozen: lookahead $H=2$, $K=6$ Frank--Wolfe
+iterations on the first-step controls only, $L=10$ commit stages, and
+the terminal value of Section~\ref{sec:terminal}. Pooled learning was
+added after the pilots. Everything reported below uses this one
+configuration.
+
+\textbf{Experiments.} (i) \emph{Validation on fresh trials}: the five
+pilot graphs, $\beta\in\{0,0.3\}$, trials 4--11, which no earlier run
+had used (80 jobs), with all planners run in the same batch. (ii)
+\emph{All graphs}: the 19 control graphs with the stored $\beta$ sweeps
+and the first four stored trials (two trials and four $\beta$ values on
+ca-GrQc), 336 jobs, against stored runs of RG$_{16}$, RG$_{64}$ (nine
+graphs) and the index policies; a reproduction check re-ran the Index
+policy through the same harness and matched all 38 stored rows it was
+compared with. On the five pilot graphs these trials
+overlap with the selection data; the other 14 graphs played no part in
+it. (iii)
+\emph{Harder parameter regimes} on ER and WS $r=0.01$, 24 jobs
+each (trials 4--9): lapse rates drawn per node from $\{0.01,0.05,0.15\}$ with
+probabilities $(0.4,0.4,0.2)$; weighted-cascade probabilities
+$p_{uv}=\min\{0.95,1.5/d_v\}$; and a two-point mixture in which each
+edge probability is multiplied by $0.25$ or $1.75$, combined with the
+heterogeneous lapse rates. (iv) \emph{Exact optimum}: 80 graphs of six
+and eight nodes ($T=6$, $B=5$), where the optimal policy is computed by
+dynamic programming and every policy is evaluated exactly, with known
+parameters and $\alpha=1$. (v) \emph{Scaling}: seconds per decision on
+Barab\'asi--Albert graphs of $10^2$ to $10^5$ nodes.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Validation on fresh trials}
+\label{sec:results-validation}
+
+\begin{table}[t]
+\caption{Fresh-trial validation (trials 4--11, $\beta\in\{0,0.3\}$, 16
+jobs per graph). Paired gap in time-averaged spread, percent, with 95\%
+$t$-interval over jobs. CI: costate index policy with pooled learning;
+CI-true: the same planner with the true parameters. RG$_{64}$ knows the
+true parameters.}
+\label{tab:validation}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccccc}
+\toprule
+Graph & CI vs RG$_{64}$ & CI vs RG$_{16}$-est/EB & CI vs Index+S & CI vs Index+S/EB & CI-true vs RG$_{64}$ \\
+\midrule
+\input{tables/tab_validation}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:validation} gives the comparison on trials that played no
+part in choosing the configuration. Three results stand out.
+
+\emph{Level with the 64-sample oracle planner.} The costate policy, which learns the parameters online, is $+0.26\%$
+from RG$_{64}$, which knows them. The interval over the five per-graph
+means is $[-0.08,0.61]$ and the interval over the 80 jobs
+$[0.00,0.53]$; the per-graph intervals include zero except on CM
+$\nu=2.5$, where the lower end is $0.01$. We read this as a tie on these
+five graphs, which are the graphs the configuration was chosen on.
+Per run the costate policy takes $0.49$\,s on average, RG$_{16}$
+$6.0$\,s and RG$_{64}$ $23.4$\,s, a ratio of about 48 to RG$_{64}$.
+
+\emph{Ahead of the same kind of planner on the same estimates.}
+Against RG$_{16}$-est/EB, which uses the same pooled estimates, the
+costate policy is $+1.74\%$ $[1.49,2.00]$ and positive on every graph,
+at one eleventh of the runtime on average (one third on the 120-node
+benchmark, one thirteenth on the 500-node graphs). Against
+RG$_{16}$-est with $\mathrm{Beta}(1,1)$ estimates the gap is $+3.6\%$
+$[3.2,4.0]$.
+
+\emph{The gain over the index policy has two sources.} Against Index+S
+the gain is $+4.1\%$ (interval over the five graph means $[0.2,8.0]$),
+and $+9.5\%$ on the most clustered graph. Giving
+Index+S the pooled estimates removes the gain on four of the five graphs
+(intervals include zero) and leaves $+8.1\%$ on WS $r=0.01$; over the
+five graph means the gain against Index+S/EB is $+1.6\%$ with interval
+$[-2.9,6.1]$, since it rests on one graph. Pooled
+learning is therefore what lifts both controllers on the less clustered
+graphs, and the costate policy is what repairs the clustered one.
+
+With the true parameters the planner is $+1.02\%$ above RG$_{64}$
+(interval over jobs $[0.74,1.29]$) and above it on every graph.
+
+\subsection{All 19 graphs}
+\label{sec:results-all}
+
+\begin{table}[t]
+\caption{All control graphs. Gap in time-averaged spread relative to
+RG$_{16}$ with true parameters (percent; 95\% $t$-interval over jobs for
+the costate policy) and, for the costate policy, relative to RG$_{64}$
+where it was stored. The last row is the mean over graphs with a 95\%
+$t$-interval over the per-graph means (nine graphs for RG$_{64}$). Time
+is seconds per run of the costate policy.}
+\label{tab:allgraphs}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrcccccr}
+\toprule
+ & & \multicolumn{2}{c}{CI} & CI-true & Index+S & Index+S/EB & \\
+Graph & $n$ & vs RG$_{16}$ & vs RG$_{64}$ & vs RG$_{16}$ & vs RG$_{16}$ & vs RG$_{16}$ & Time \\
+\midrule
+\input{tables/tab_allgraphs}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig_gap_by_graph.pdf}
+\caption{Gap to RG$_{16}$ with true parameters on the 19 control graphs.
+Bars are 95\% $t$-intervals over jobs for the costate policy.}
+\label{fig:gap-by-graph}
+\end{figure}
+
+Table~\ref{tab:allgraphs} and Figure~\ref{fig:gap-by-graph} report the
+frozen configuration on every control graph. Averaged over graphs, the
+costate policy is $+0.88\%$ $[0.27,1.49]$ from RG$_{16}$ and is ahead of
+it on 14 of 19 graphs. It is $+2.67\%$ $[1.40,3.94]$ above Index+S and
+$+0.78\%$ $[-0.50,2.05]$ above Index+S/EB, so that most of the gain over
+Index+S is due to the pooled learning. Its min-group reach is $0.99$
+percentage points above RG$_{16}$'s ($[0.26,1.72]$), which does not use
+fairness weights, and $2.38$ above Index+S's ($[1.45,3.30]$). On the
+five pilot graphs this table is in-sample for the configuration.
+
+\emph{Clustered graphs.} The two graphs on which the index policies fail
+are WS $r=0.01$ and the ca-GrQc co-authorship network, both sparse with
+clustering above $0.5$: Index+S is $8.0\%$ and $6.3\%$ behind RG$_{16}$
+there, and pooled learning does not help it ($6.8\%$ and $6.1\%$). The
+costate policy is $1.2\%$ and $0.9\%$ ahead of RG$_{16}$ on these
+graphs. On the other 17 graphs the costate policy and Index+S/EB are
+close: the paired difference averages $-0.1\%$ and ranges from $-2.3\%$
+(\texttt{small\_sbm}) to $+0.8\%$. This agrees with the validation: once learning is pooled, the
+costate policy makes a difference on these two graphs and none on
+average elsewhere. The ego-Facebook graphs and email-Eu-core are also
+clustered, but dense, and there the two policies are level, so
+clustering alone does not predict the gain.
+
+\emph{Small and dense graphs.} The costate policy is behind RG$_{16}$ on
+\texttt{small\_sbm} ($-0.4\%$), the three ego-Facebook graphs ($-0.5\%$,
+$-1.0\%$, $-1.6\%$) and email-Eu-core ($-1.7\%$), and behind RG$_{64}$
+by $1.4$--$2.0\%$ on these five; over the nine graphs with a stored
+RG$_{64}$ the mean gap is $-0.75\%$ $[-1.56,0.06]$. With the true
+parameters the same planner is ahead of RG$_{16}$ on all five, so the
+loss arises in learning. A possible reason on the real graphs is that
+the edge probabilities follow the weighted-cascade convention and span a
+wide range, while pooling shrinks them towards a common rate; this does
+not explain \texttt{small\_sbm}, whose probabilities are uniform, and we
+did not test it. Index+S/EB is slightly ahead of the costate policy on
+two of the ego-Facebook graphs. On ca-GrQc the planner with the true
+parameters ($-0.6\%$) is below the learning policy ($+0.9\%$) on eight
+jobs; we have no explanation for this.
+
+\subsection{Harder parameter regimes}
+\label{sec:results-stress}
+
+\begin{table}[t]
+\caption{Parameter regimes that depart from the homogeneous generator
+(ER and WS $r=0.01$, $\beta\in\{0,0.3\}$, trials 4--9). Paired gap,
+percent, with 95\% $t$-interval over jobs.}
+\label{tab:stress}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccr}
+\toprule
+Regime & CI vs RG$_{64}$ & CI vs RG$_{16}$-est/EB & CI-true vs RG$_{64}$ & Jobs \\
+\midrule
+\input{tables/tab_stress}
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the validation runs every node has the same lapse rate and the edge
+probabilities are drawn from a narrow range, which favours pooling.
+Table~\ref{tab:stress} removes these conditions. With heterogeneous
+lapse rates, and with weighted-cascade probabilities, the costate policy
+stays level with RG$_{64}$. When edge probabilities and lapse rates are
+both strongly heterogeneous it falls $1.9\%$ behind
+($[-2.35,-1.42]$), although the planner with the true parameters is
+still ahead ($+0.8\%$). A single concentration per parameter type cannot
+represent a two-point mixture, which may be the reason. An earlier run
+with the edge mixture alone, on 16 jobs and without RG$_{64}$, gave
+$-0.5\%$ $[-0.9,-0.1]$ against RG$_{16}$. In every regime the costate policy is ahead of repeated greedy
+on the same pooled estimates. Covariates or a mixture prior in the
+learning step are the obvious remedy and are not tested here.
+
+\subsection{Distance to the exact optimum}
+\label{sec:results-dp}
+
+\begin{table}[t]
+\caption{Percent of the exact optimum on 80 graphs of six and eight
+nodes ($T=6$, $B=5$, known parameters, $\alpha=1$), and the paired
+difference between the costate policy and each other method in
+percentage points with a 95\% $t$-interval.}
+\label{tab:dp}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Method & Mean & Worst case & Costate minus method \\
+\midrule
+\input{tables/tab_dp}
+\bottomrule
+\end{tabular}
+\end{table}
+
+On instances small enough for dynamic programming
+(Table~\ref{tab:dp}), the costate policy attains $96.5\%$ of the optimal
+value on average. This is statistically level with the two index
+policies and $5.1$ points above RG$_{16}$. Its worst case, $72\%$, is
+below that of the Index policy ($87\%$). On a graph of six nodes the
+mean-field closure is crude and the budget of five units buys one
+CONVERT, so a single wrong first action is costly; we did not isolate
+the cause. The costate policy is
+therefore no improvement on very small graphs, and none of the
+controllers has an approximation guarantee.
+
+\subsection{Design choices}
+\label{sec:results-design}
+
+\begin{table}[t]
+\caption{Pilot runs used to choose the configuration (trials 0--3,
+$\mathrm{Beta}(1,1)$ learning; 8 jobs per graph, 40 pooled). Mean gap to
+RG$_{16}$ with true parameters, percent. The first row is the
+configuration that was frozen; the others change one element.}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccccc}
+\toprule
+Variant & Pooled & WS $r=0.01$ & WS $r=0.2$ & ER & CM $\nu=2.5$ & Main \\
+\midrule
+__ABLATION_ROWS__
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ablation} shows the pilot runs from which the
+configuration was chosen; these are selection data, and the differences
+between neighbouring variants are small relative to their noise. Three
+observations guided the choice. A lookahead of one round is not enough:
+with $H=1$ the policy coincided with the Index policy on 35 of 40 jobs
+and inherits its $17\%$ loss on the most clustered graph, so the costate
+of a one-step lookahead carries little more than the per-node index.
+Two rounds recover the loss and a third adds nothing. The staging
+matters as much: with $L=25$ the loss on that graph ($8.7\%$) is that of
+Index+S ($7.9\%$). The gain on clustered graphs is thus a joint effect of
+the one-hop costate and its recomputation during the commit, and these
+runs do not separate the two further. Twenty-five commit
+stages were worse than ten in the pilot; the stage increment is then
+below the cost of a CONVERT, which may bias the walk towards MAINTAIN
+actions. The
+terminal value, optimising the later controls and halving the terminal
+weight each change the pooled gap by less than half a point; the number
+of Frank--Wolfe iterations was not varied at $H=2$. All pilot variants
+used $\mathrm{Beta}(1,1)$ learning and were behind RG$_{16}$, whereas
+the planner with the true parameters is ahead of it on the same graphs
+(Section~\ref{sec:results-validation}); this is what points to learning
+as the bottleneck.
+
+\subsection{Runtime scaling}
+\label{sec:results-scaling}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_scaling.pdf}
+\caption{Seconds per decision on Barab\'asi--Albert graphs (single
+process). The index policies' times are stored medians from an earlier
+run on the same machine.}
+\label{fig:scaling}
+\end{figure}
+
+A decision of the costate policy takes
+$4.1$\,s on a graph of $10^5$ nodes and about $6\cdot10^5$ arcs, and its
+runtime grows as $n^{1.17}$ over $10^3$--$10^5$ nodes
+(Figure~\ref{fig:scaling}). The timing uses a tracker without
+observations, so it excludes the grid search for the pooled estimates,
+which took a further $0.5$\,s on counts of that size in a separate
+measurement. The index policies take $2.0$\,s at that
+size, so the costate policy costs about twice as much per decision as a
+per-node index. RG was not run at this scale; on the 4{,}158-node
+ca-GrQc graph one run of RG$_{16}$ took about 20 minutes against 4\,s
+for the costate policy, with the RG time measured in an earlier batch
+under different load.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications}
+\label{sec:implications}
+
+\textbf{Where the costate policy is needed.} On most of the graphs we
+tested, a per-node index with a one-round spillover correction and good
+parameter estimates is as good as the costate policy. The costate policy
+made a difference on two sparse, highly clustered graphs, a
+lattice-like small-world graph and a co-authorship network, where the
+index policies lose $6$--$8\%$ whatever the learning. Our conjecture is
+that there the actions of a round interact strongly, because neighbours
+share neighbours, and that a score fixed before any action is chosen
+misses this; two graphs do not establish it. A practitioner who
+does not know the structure of the network in advance can use the
+costate policy throughout at about twice the cost per decision.
+
+\textbf{Learning limits the controller.} With the true parameters the
+costate planner was ahead of RG$_{16}$ on 18 of the 19 graphs (all but
+ca-GrQc) and of RG$_{64}$ wherever it was run. With learned parameters it loses $1$--$2\%$ on dense real
+graphs and under strongly heterogeneous parameters. Effort spent on
+estimation, for example through prior knowledge of the rates or
+covariates of the edges, therefore looks more promising than a longer
+lookahead, which did not help in the pilot.
+
+\textbf{Sampling against differentiation.} Repeated greedy estimates the
+value of each candidate action by simulation and needs many samples for
+the estimates to be ordered correctly: going from 16 to 64 samples
+gains $1.1\%$ and quadruples the time. The costate pass gives the
+derivative for all nodes at once without sampling noise, at the price
+of the mean-field closure. On the graphs of 120 nodes or more the
+exchange was favourable in our runs. On graphs of six to eight nodes the
+costate policy is still above RG$_{16}$ but gains nothing over the
+per-node index.
+
+\subsection{Limitations}
+\label{sec:limits}
+\begin{itemize}
+\item \emph{Evidence.} All results are simulated on real and synthetic
+  topologies with known graphs and group labels; we have no field data,
+  and the 5:1 cost ratio is assumed. The dynamics follow the model the
+  controller assumes. Departures from it (duration-dependent lapse,
+  dose-dependent backfire, unobserved trials, a misspecified graph)
+  were not tested for the costate policy.
+\item \emph{Observation model.} Every drawn trial is observed. When only
+  adoption states are recorded, the parameters must be estimated
+  indirectly and the learning step would have to change.
+\item \emph{Selection.} The configuration was chosen on five synthetic
+  graphs; the fresh-trial validation uses the same five graphs with new
+  trials, and the other 14 graphs test transfer. One further variant of
+  the commit step was tried on the validation trials after the
+  configuration was frozen and was not adopted. The tie with RG$_{64}$
+  is established on those five graphs only. The stored RG runs on
+  the 19 graphs were timed in other batches, so runtime ratios against
+  them are rough; the ratios in Section~\ref{sec:results-validation}
+  come from a single batch.
+\item \emph{Comparators.} RG$_{16}$ and RG$_{64}$ know the true
+  parameters. We claim that the costate policy is level with RG$_{64}$
+  on the synthetic graphs at a fraction of its runtime, and behind it on
+  five small or dense graphs, not that it is better. Networked
+  restless-bandit methods~\cite{herlihy2023networked,zhang2025networked}
+  assume positive externalities and were not run. All baselines are our
+  own implementations.
+\item \emph{Reach of the score.} With $H=2$ the costate sees one hop,
+  like the spillover correction; longer lookaheads did not help in the
+  pilot. Against the index policy with the same learning the average
+  gain over 19 graphs is not significant ($+0.8\%$, $[-0.5,2.1]$) and
+  comes from two graphs.
+\item \emph{No guarantee.} The mean-field map is a closure, the
+  lookahead objective is not concave, and the staged commit is a
+  heuristic rounding. The policy attains $96.5\%$ of the optimum on
+  average on very small graphs and $72\%$ at worst
+  (Table~\ref{tab:dp}). Whether backfire worsens the $1-1/e$ hardness
+  of the one-shot problem is open.
+\item \emph{Fairness} is a reweighting of rewards, and no group is
+  guaranteed a level of reach. RG uses no fairness weights, so its
+  min-group reach is not a like-for-like reference.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+When adopters lapse and active contacts can backfire, the effect of an
+action on the rest of the network changes sign with the neighbours'
+states, the spread is not submodular, and a per-node index loses up to
+$8\%$ on clustered graphs. The costate index policy scores each node by
+the derivative of a short mean-field lookahead with respect to its
+activation, closes the lookahead with a terminal value from an indexable
+per-node problem, commits actions in stages, and learns the rates with
+pooled estimates. On 19 graphs it is $0.9\%$ above a 16-sample oracle
+planner on average and removes the corrected index policy's worst
+cases; against that policy with the same pooled learning its average
+gain, $0.8\%$, is not significant and comes from two clustered graphs.
+It is level with a 64-sample oracle planner on five synthetic graphs at
+about one fiftieth of the runtime, $0.7\%$ behind it on average over
+nine graphs, and $1.4$--$2.0\%$ behind on five small or dense graphs,
+where the planner with the true parameters is ahead. Better parameter learning,
+tests under model misspecification and field data, and an approximation
+analysis of the mean-field relaxation are the next steps.
+
+\backmatter
+
+\bmhead{Acknowledgements}
+Not applicable.
+
+\section*{Declarations}
+
+\bmhead{Funding}
+This research did not receive any specific grant from funding agencies
+in the public, commercial, or not-for-profit sectors.
+
+\bmhead{Competing interests}
+The author has no competing interests to declare that are relevant to
+the content of this article.
+
+\bmhead{Ethics approval and consent to participate}
+Not applicable. The study uses simulations and public, anonymised
+network datasets.
+
+\bmhead{Data and code availability}
+All code, experiment drivers, raw result files and figure scripts needed
+to reproduce the tables and figures are available at
+\url{https://github.com/vinhqdang/influence_maximization}. In the
+repository the costate policy is the class \texttt{CostatePolicy} and
+the per-node index policies are named MF-BWI-Fair and MF-BWI-Fair+S. The
+real networks are public SNAP
+datasets~\cite{snap_egofacebook,snap_emaileucore,snap_cagrqc}.
+
+\bmhead{Author contribution}
+Quang-Vinh Dang is the sole author and is responsible for the
+conception, methodology, analysis, software, experiments and writing.
+
+\bmhead{Use of AI tools}
+AI tools were used to support coding and writing. All ideas in this work
+are the author's own. The author reviewed all AI-assisted output and
+takes full responsibility for the content of this article.
