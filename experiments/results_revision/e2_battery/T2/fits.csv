@@ -1,0 +1,10 @@
+series,exponent,n_points,n_min,n_max,note
+e2_inc_end_to_end_median_s,1.2104907735087684,5,1000,100000,this run
+e2_inc_planner_median_s,1.2239129596786635,5,1000,100000,this run
+e2_inc_estimator_median_s,1.2032889705389995,5,1000,100000,this run
+e2_full_end_to_end_median_s,1.8163827799046153,4,1000,30000,this run
+e2_full_planner_median_s,1.9266552481481785,4,1000,30000,this run
+mfs_db_end_to_end_median_s,1.1741007199248763,5,1000,100000,this run
+mfs_db_planner_median_s,1.1173870671195325,5,1000,100000,this run
+mfs_db_estimator_median_s,1.207065059123866,5,1000,100000,this run
+"stored T e2_end_to_end_median_s (non-incremental, part T)",1.9072075704965037,5,1000,100000,"stored run, for reference"

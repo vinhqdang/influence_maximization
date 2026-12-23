@@ -272,3 +272,77 @@ The single-graph and graph-level intervals above say the same.
   policy matches it on 77 of 80 instances to within 1e-6 percentage points; the largest difference is
   0.002 pp. So the best-2 greedy is essentially optimal for the two-round objective on these instances,
   and the 0.025 pp gap between e2 (finite) and e2 (index-gap) is a terminal-convention effect.
+
+
+## T2: incremental greedy, scaling
+
+Code: `im_lab/twostep_policy.py` (`TwoStepPolicy(incremental=True)`; default `False`, no behaviour
+change), `tests/test_twostep_incremental.py`, `experiments/run_e2_incremental_v12.py`,
+`experiments/run_e2_scaling.py`. Outputs: `T2/times.csv`, `T2/fits.csv`, `T2/profile_n100000.txt`,
+`V12_incremental/comparison.csv`, `V12_incremental/summary.txt`. Machine as above, one process,
+`OMP_NUM_THREADS=1`. Protocol as part T (Barabasi-Albert m = 3, budget max(20, n // 20), median of 5
+calls, same seeds). The existing (non-incremental) e2 is timed for n <= 30000 only.
+
+Equality checks:
+- Action sets: 324 random instances (20-200 nodes with hubs; beta in {0, 0.3, 0.7}; random states;
+  budgets 5-60; terminal none / index_gap / finite; select ratio / gain / best2; pp = 1 on about 5% of
+  edges to exercise the from-scratch fallback). The incremental and existing paths return identical
+  action sets on all 324. Exact-tie cases: 0. The from-scratch fallback ran 468 times in the
+  gradient tests.
+- Maintained gradient: at the end of 120 incremental passes (60 graphs, ratio and gain), the
+  maintained g equals `twostep_grad` at the final x1 for every unselected node, with maximum absolute
+  difference 4.4e-16. Final x1 equals `first_round_probs` exactly.
+- Part V, first 12 jobs (er, beta 0 trials 4-11 and beta 0.3 trials 4-7), e2 only: with
+  `incremental=True`, time_avg_spread and min_group_reach equal the stored e2 rows of `V/jobs.csv` in
+  12/12 jobs (exact equality). The control with `incremental=False` also matches 12/12.
+- First decision at every n <= 30000 of T2: the incremental and existing paths return identical actions.
+
+Timing (seconds per decision, median of 5):
+
+| n | m | budget | e2 incr. end to end | e2 incr. planner | e2 incr. estimator | e2 existing end to end | e2 existing planner | mfs_db end to end | mfs_db planner | mfs_db estimator | same first action set |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:--:|
+| 100 | 582 | 20 | 0.0028 | 0.0018 | 0.0006 | 0.0023 | 0.0014 | 0.0016 | 0.0006 | 0.0009 | yes |
+| 300 | 1,782 | 20 | 0.0051 | 0.0030 | 0.0019 | 0.0048 | 0.0030 | 0.0036 | 0.0016 | 0.0021 | yes |
+| 1,000 | 5,982 | 50 | 0.0159 | 0.0091 | 0.0070 | 0.0196 | 0.0125 | 0.0112 | 0.0042 | 0.0070 | yes |
+| 3,000 | 17,982 | 150 | 0.0566 | 0.0322 | 0.0234 | 0.1053 | 0.0819 | 0.0371 | 0.0138 | 0.0234 | yes |
+| 10,000 | 59,982 | 500 | 0.2434 | 0.1468 | 0.1056 | 0.9585 | 0.8605 | 0.1528 | 0.0554 | 0.1007 | yes |
+| 30,000 | 179,982 | 1500 | 0.9398 | 0.5583 | 0.3962 | 9.3942 | 8.6569 | 0.5593 | 0.1820 | 0.3809 | yes |
+| 100,000 | 599,982 | 5000 | 4.1298 | 2.4973 | 1.7277 |  |  | 2.4907 | 0.7137 | 1.8019 | not run |
+
+Fixed budget B = 100 at n = 100,000 (median of 5): e2 incremental end to end 2.606 s (min 2.512, max 2.641); mfs_db end to end 2.492 s.
+
+Log-log exponents over n >= 1000 (`T2/fits.csv`; the existing path has 4 points, n <= 30000):
+
+| series | log-log exponent | points | n range |
+|---|---:|---:|---|
+| e2_inc_end_to_end_median_s | 1.210 | 5 | 1000-100000 |
+| e2_inc_planner_median_s | 1.224 | 5 | 1000-100000 |
+| e2_inc_estimator_median_s | 1.203 | 5 | 1000-100000 |
+| e2_full_end_to_end_median_s | 1.816 | 4 | 1000-30000 |
+| e2_full_planner_median_s | 1.927 | 4 | 1000-30000 |
+| mfs_db_end_to_end_median_s | 1.174 | 5 | 1000-100000 |
+| mfs_db_planner_median_s | 1.117 | 5 | 1000-100000 |
+| mfs_db_estimator_median_s | 1.207 | 5 | 1000-100000 |
+| stored T e2_end_to_end_median_s (non-incremental, part T) | 1.907 | 5 | 1000-100000 |
+
+At n = 100,000, the decision takes about 4.1 s end to end, against about 125 s for the existing path in
+part T (stored). At n = 30,000 the speed-up is about 10x (0.94 s against 9.4 s). The exponents of the
+incremental e2 (1.21 to 1.22) are close to those of mfs_db (1.17 to 1.21). The exponents are fitted on
+five points, so they are rough; they are well below 2, so the O(n) argmax per selection does not
+show up as a quadratic term in this range.
+
+Where the time goes at n = 100,000 (cProfile, one e2 incremental decision, budget 5000, first call of the
+timing protocol; the profiler adds overhead, so the total is 6.1 s against 4.1 s unprofiled):
+- `eb_pooling._estimates` (posterior means, EB pooling by degree bin): 3.49 s cumulative, of which
+  `_tracker_counts` 1.31 s. This is the largest share and is outside `im_lab/twostep_policy.py`.
+- `_incremental_greedy` (two passes, ratio and gain): 1.89 s cumulative, of which `_grad_nodes` 1.15 s
+  over 2180 calls (about 1090 selections per pass).
+- `mf_bwi_fair.edge_vec` (dict to array conversion, 2 calls): 0.31 s.
+- The full profile is in `T2/profile_n100000.txt`.
+
+Surprises: (1) at n = 100,000 the estimator alone (1.7 s) is now the largest single component of the
+decision and is as expensive as the whole mfs_db estimator (1.8 s). The planner alone is still 2.5 s,
+of which the two greedy passes are about 1.9 s in the profile; the rest is array conversion and set-up.
+A faster estimator (outside `twostep_policy.py`) is the next target. (2) The fixed-budget row (B = 100)
+takes 2.6 s, of which 1.7 s is the estimator (measured alone at the same n); the greedy has at most 100
+selections there, so the remaining 0.9 s is the O(n) set-up of the planner.

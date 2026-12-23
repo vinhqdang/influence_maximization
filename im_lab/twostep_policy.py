@@ -38,6 +38,8 @@ costate_policy.py stays unchanged.
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import numpy as np
 
 from .actions import Action
@@ -249,6 +251,158 @@ def _order(cand, gain, cost, mode):
     return cand[np.argsort(-(gain[cand] / cost[cand]), kind="stable")]
 
 
+# ----------------------------------------------------------------- incremental greedy
+
+class _Adjacency(NamedTuple):
+    out_ptr: np.ndarray   # CSR by source: out-edges of u are out_eid[out_ptr[u]:out_ptr[u+1]]
+    out_eid: np.ndarray
+    in_ptr: np.ndarray    # CSR by destination: in-edges of v are in_eid[in_ptr[v]:in_ptr[v+1]]
+    in_eid: np.ndarray
+
+
+def _adjacency(ga) -> _Adjacency:
+    """CSR layouts of the edge arrays, built once per policy object. Within each node the edges
+    keep their original order (stable sort), so a per-node np.bincount adds the same terms in the
+    same order as the full bincount in twostep_grad."""
+    n = ga.n
+    out_eid = np.argsort(ga.src, kind="stable").astype(np.intp)
+    in_eid = np.argsort(ga.dst, kind="stable").astype(np.intp)
+    out_ptr = np.zeros(n + 1, dtype=np.intp)
+    np.cumsum(np.bincount(ga.src, minlength=n), out=out_ptr[1:])
+    in_ptr = np.zeros(n + 1, dtype=np.intp)
+    np.cumsum(np.bincount(ga.dst, minlength=n), out=in_ptr[1:])
+    return _Adjacency(out_ptr, out_eid, in_ptr, in_eid)
+
+
+def _ranges(ptr, nodes):
+    """Positions in a CSR layout of all entries of nodes (node by node), and for each position the
+    local index (0..len(nodes)-1) of the node it belongs to."""
+    starts = ptr[nodes]
+    lens = ptr[nodes + 1] - starts
+    local = np.repeat(np.arange(nodes.size, dtype=np.intp), lens)
+    offs = np.arange(int(lens.sum()), dtype=np.intp) - np.repeat(np.cumsum(lens) - lens, lens)
+    return starts[local] + offs, local
+
+
+def _node_prod_in(adj, ga, v, x, p):
+    """prod over in-edges (u -> v) of (1 - p_uv x_u), from scratch with the same operations as
+    _prod_in (a per-node sum of logs in edge order)."""
+    e = adj.in_eid[adj.in_ptr[v]:adj.in_ptr[v + 1]]
+    with np.errstate(divide="ignore"):
+        logs = np.log1p(-np.clip(p[e] * x[ga.src[e]], 0.0, 1.0))
+    return float(np.exp(np.bincount(np.zeros(e.size, dtype=np.intp), weights=logs, minlength=1)[0]))
+
+
+def _grad_nodes(adj, ga, U, x1, A, J, pp, r, qv, w, omega, gamma):
+    """twostep_grad restricted to the nodes U (an index array), from the current A, J and x1.
+    Same expressions as twostep_grad, with the out-edge sums taken per node in edge order."""
+    xU = x1[U]
+    A_U = A[U]
+    J_U = J[U]
+    phi = 1.0 - A_U
+    sig = 1.0 - A_U + (1.0 - qv[U]) * J_U
+    pos, local = _ranges(adj.out_ptr, U)
+    e = adj.out_eid[pos]
+    j = ga.dst[e]
+    x_src = xU[local]
+    den1 = np.maximum(1.0 - pp[e] * x_src, _EPS)
+    den2 = np.maximum(1.0 - r[e] * x_src, _EPS)
+    dphi_e = pp[e] * A[j] / den1
+    dsig_e = dphi_e - (1.0 - qv[j]) * r[e] * J[j] / den2
+    x_d = x1[j]
+    contrib = omega[j] * (x_d * dsig_e + (1.0 - x_d) * dphi_e)
+    back = np.bincount(local, weights=contrib, minlength=U.size)
+    return w[U] + gamma * (omega[U] * (sig - phi) + back)
+
+
+def _incremental_greedy(adj, ga, s, selected, spend, budget, cost, allowed, mode,
+                        pp, pm, qv, w1, omega, gamma):
+    """Greedy fill with recompute_every = 1 and incrementally maintained gains.
+
+    Same selection rule as TwoStepPolicy._fill with recompute_every=1: among the nodes not selected,
+    with positive gain, allowed, and cost within the remaining budget, the largest gain/cost (mode
+    "ratio") or gain (mode "gain"), lowest index on ties.
+
+    After selecting v (x1_v goes from xi to 1), A_j and J_j of the out-neighbours j of v are
+    multiplied by (1 - p_vj)/(1 - p_vj xi) (and the r analogue); a product is recomputed from scratch
+    when a numerator or denominator is below 1e-12. Only the gains of U = in(v) ∪ out(v) ∪
+    in(out(v)) minus v can change, and they are recomputed exactly. Candidates whose cost exceeds the
+    remaining budget are masked when the remaining budget drops below each cost value.
+
+    Returns (selected, spend, g, x1): g is the maintained gradient and x1 the final round-1 vector.
+    """
+    selected = np.array(selected, dtype=bool, copy=True)
+    r = _joint_rate(pp, pm)
+    x1 = first_round_probs(ga, s, selected, pp, pm, qv)
+    g = twostep_grad(ga, s, x1, pp, pm, qv, w1, omega, gamma)
+    A = _prod_in(ga, x1, pp)
+    J = _prod_in(ga, x1, r)
+    gain = g * (1.0 - x1)
+    ratio = mode != "gain"
+
+    base_ok = ~selected
+    if allowed is not None:
+        base_ok = base_ok & np.asarray(allowed, dtype=bool)
+    cost_ok = cost <= (budget - spend) + 1e-9
+    key = gain / cost if ratio else gain.copy()
+    score = np.where(base_ok & cost_ok & (gain > 0.0), key, -np.inf)
+
+    pending = sorted({float(c) for c in cost.tolist()}, reverse=True)
+    level_nodes = {c: np.nonzero(cost == c)[0] for c in pending}
+
+    def mask_costs(remaining):
+        while pending and pending[0] > remaining + 1e-9:
+            c = pending.pop(0)
+            idx = level_nodes[c]
+            cost_ok[idx] = False
+            score[idx] = -np.inf
+
+    mask_costs(budget - spend)
+    while True:
+        best = int(np.argmax(score))
+        if score[best] == -np.inf:
+            break
+        if spend + float(cost[best]) > budget + 1e-9:
+            score[best] = -np.inf
+            continue
+        selected[best] = True
+        spend += float(cost[best])
+        xi = float(x1[best])
+        x1[best] = 1.0
+        base_ok[best] = False
+        score[best] = -np.inf
+
+        oe = adj.out_eid[_ranges(adj.out_ptr, np.array([best], dtype=np.intp))[0]]
+        js = ga.dst[oe]
+        if js.size:
+            pe = pp[oe]
+            re_ = r[oe]
+            numA, denA = 1.0 - pe, 1.0 - pe * xi
+            numJ, denJ = 1.0 - re_, 1.0 - re_ * xi
+            okA = (numA >= _EPS) & (denA >= _EPS)
+            okJ = (numJ >= _EPS) & (denJ >= _EPS)
+            A[js[okA]] *= numA[okA] / denA[okA]
+            J[js[okJ]] *= numJ[okJ] / denJ[okJ]
+            for j in js[~okA].tolist():
+                A[j] = _node_prod_in(adj, ga, j, x1, pp)
+            for j in js[~okJ].tolist():
+                J[j] = _node_prod_in(adj, ga, j, x1, r)
+
+        in_v = ga.src[adj.in_eid[_ranges(adj.in_ptr, np.array([best], dtype=np.intp))[0]]]
+        in_j = ga.src[adj.in_eid[_ranges(adj.in_ptr, js)[0]]]
+        U = np.unique(np.concatenate([in_v, js, in_j]))
+        U = U[U != best]
+        if U.size:
+            gU = _grad_nodes(adj, ga, U, x1, A, J, pp, r, qv, w1, omega, gamma)
+            g[U] = gU
+            gainU = gU * (1.0 - x1[U])
+            gain[U] = gainU
+            keyU = gainU / cost[U] if ratio else gainU
+            score[U] = np.where(base_ok[U] & cost_ok[U] & (gainU > 0.0), keyU, -np.inf)
+        mask_costs(budget - spend)
+    return selected, spend, g, x1
+
+
 class TwoStepPolicy(MFBWIFair):
     """Greedy on the exact two-round objective (see module docstring).
 
@@ -286,7 +440,7 @@ class TwoStepPolicy(MFBWIFair):
 
     def __init__(self, G, budget, alpha_fair, terminal: str = "index_gap",
                  recompute_every=1, total_rounds=None, local_search: bool = False,
-                 select: str = "ratio", **kwargs):
+                 select: str = "ratio", incremental: bool = False, **kwargs):
         super().__init__(G, budget=budget, alpha_fair=alpha_fair, **kwargs)
         if terminal not in TS_TERMINAL_MODES:
             raise ValueError(f"terminal must be one of {TS_TERMINAL_MODES}, got {terminal!r}")
@@ -302,6 +456,9 @@ class TwoStepPolicy(MFBWIFair):
         self.total_rounds = None if total_rounds is None else int(total_rounds)
         self.local_search = bool(local_search)
         self.select = select
+        self.incremental = bool(incremental)
+        # CSR layouts are built once per policy object (only the incremental path uses them)
+        self._adj = _adjacency(self._ga) if self.incremental else None
         self.select_log = []
         self._decision_index = 0
 
@@ -339,6 +496,11 @@ class TwoStepPolicy(MFBWIFair):
         """Greedy fill from (selected, spend) under the first-round weights w1 and omega.
         mode "ratio" orders candidates by gain/cost, "gain" by gain. allowed: optional boolean
         mask; only nodes with allowed True can be added."""
+        if self.incremental and self.recompute_every == 1:
+            selected, spend, _g, _x1 = _incremental_greedy(
+                self._adj, ga, s, selected, spend, self.budget, cost, allowed, mode,
+                pp, pm, qv, w1, omega, self.gamma)
+            return selected, spend
         selected = selected.copy()
         if self.recompute_every is None:
             gain = _gain_and_candidates(ga, s, selected, pp, pm, qv, w1, omega, self.gamma)

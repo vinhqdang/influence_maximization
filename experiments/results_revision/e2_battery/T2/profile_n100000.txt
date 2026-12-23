@@ -1,0 +1,40 @@
+=== cProfile, one e2 (incremental) decision, n=100000, budget=5000, top 10 by cumulative ===
+         5951977 function calls in 6.124 seconds
+
+   Ordered by: cumulative time
+   List reduced from 137 to 10 due to restriction <10>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.008    0.008    6.124    6.124 /home/user/influence_maximization/im_lab/twostep_policy.py:613(choose_actions)
+        1    0.036    0.036    3.525    3.525 /home/user/influence_maximization/im_lab/eb_pooling.py:242(posterior_means)
+        1    0.951    0.951    3.488    3.488 /home/user/influence_maximization/im_lab/eb_pooling.py:177(_estimates)
+        1    0.000    0.000    1.890    1.890 /home/user/influence_maximization/im_lab/twostep_policy.py:588(_candidates)
+        2    0.000    0.000    1.890    0.945 /home/user/influence_maximization/im_lab/twostep_policy.py:569(_run_greedy)
+        2    0.000    0.000    1.890    0.945 /home/user/influence_maximization/im_lab/twostep_policy.py:495(_fill)
+        2    0.237    0.119    1.890    0.945 /home/user/influence_maximization/im_lab/twostep_policy.py:318(_incremental_greedy)
+        3    0.713    0.238    1.314    0.438 /home/user/influence_maximization/im_lab/eb_pooling.py:124(_tracker_counts)
+     2180    1.034    0.000    1.154    0.001 /home/user/influence_maximization/im_lab/twostep_policy.py:296(_grad_nodes)
+   599982    0.274    0.000    0.631    0.000 /usr/local/lib/python3.13/site-packages/networkx/classes/reportviews.py:428(__call__)
+
+
+
+=== cProfile, one e2 (incremental) decision, n=100000, budget=5000, top 10 by tottime ===
+         5951977 function calls in 6.124 seconds
+
+   Ordered by: internal time
+   List reduced from 137 to 10 due to restriction <10>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     2180    1.034    0.000    1.154    0.001 /home/user/influence_maximization/im_lab/twostep_policy.py:296(_grad_nodes)
+        1    0.951    0.951    3.488    3.488 /home/user/influence_maximization/im_lab/eb_pooling.py:177(_estimates)
+        3    0.713    0.238    1.314    0.438 /home/user/influence_maximization/im_lab/eb_pooling.py:124(_tracker_counts)
+  1299964    0.600    0.000    0.600    0.000 /home/user/influence_maximization/im_lab/bayes.py:30(_ensure)
+   599982    0.312    0.000    0.357    0.000 /usr/local/lib/python3.13/site-packages/networkx/classes/reportviews.py:572(__getitem__)
+        2    0.282    0.141    0.306    0.153 /home/user/influence_maximization/im_lab/mf_bwi_fair.py:127(edge_vec)
+   599982    0.274    0.000    0.631    0.000 /usr/local/lib/python3.13/site-packages/networkx/classes/reportviews.py:428(__call__)
+        2    0.237    0.119    1.890    0.945 /home/user/influence_maximization/im_lab/twostep_policy.py:318(_incremental_greedy)
+   599982    0.206    0.000    0.302    0.000 /home/user/influence_maximization/im_lab/eb_pooling.py:119(degree_bin)
+     8759    0.194    0.000    0.194    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+
+
+
