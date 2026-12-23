@@ -127,7 +127,8 @@ __TAB_allgraphs__
 \includegraphics[width=0.95\linewidth]{figures/fig_e2_gap_by_graph.pdf}
 \caption{Paired gap in spread of E2, percent, against RG$_{16}$,
 RG$_{64}$ (where stored) and Index+S with the same learning, per graph,
-both trial sets pooled, with 95\% $t$-intervals over jobs.}
+both trial sets pooled, with 95\% $t$-intervals over jobs. Node labels
+as generated (Section~\ref{sec:results-labels}).}
 \label{fig:gap}
 \end{figure}
 
@@ -230,7 +231,9 @@ __TAB_structure__
 \caption{Loss from not recomputing gains, one point per graph. Horizontal
 axis: mean relative deficit in the two-round objective $F$ of the
 statically ranked set, as computed by the planner. Vertical axis:
-realised gap in spread between E2 and E2-static, percent.}
+realised gap in spread between E2 and E2-static, percent. Node labels
+as generated; with permuted labels the point for WS $r=0.01$ falls to
+$2.9\%$ (Section~\ref{sec:results-labels}).}
 \label{fig:structure}
 \end{figure}
 
@@ -267,9 +270,10 @@ each graph. The spread of E2 changes by $0.13\%$ on average
 ($[-0.10,0.36]$ over graphs), so its comparisons with the stored runs of
 the sampling planners are not affected on average; on the 60-node
 \texttt{small\_sbm}, however, E2 itself gains $1.8\%$ ($[0.9,2.7]$)
-under the permutation, so its deficit to the sampling planners on that
-graph is partly a matter of tie-breaking as well. The rank-once
-policies change little except on the near-lattice: on WS $r=0.01$ the
+under the permutation, so E2 is itself sensitive to tie-breaking on
+that graph; the sampling planners were not re-run, so we cannot say how
+this changes its deficit to them. The rank-once
+policies change most on the near-lattice: on WS $r=0.01$ the
 permutation raises E2-static by $4.8\%$, Index+S by $7.1\%$ and Index
 by $20\%$, and Index by $6.7\%$ on WS $r=0.2$. With the generator's
 labels these policies, which break ties by node index, select adjacent
@@ -286,7 +290,13 @@ twelve are within $\pm0.5\%$. Over plain Index it is $3.1\%$
 The gain from recomputing the gains is $0.78\%$ ($[0.12,1.43]$), and
 the difference to CI remains indistinguishable from zero ($0.16\%$,
 $[-0.05,0.37]$). These runs use the first four stored trials, which
-include development trials, and one permutation per graph.
+include development trials, and one permutation per graph; the edge
+probabilities are drawn after relabelling, so a run on permuted labels
+is not paired with the original run. On
+the eight graphs with held-out trials the gain over Index+S is
+$-0.03\%$ with the original labels; the interval of the 19-graph mean
+should therefore not be read as a confirmed gain, and without ca-GrQc
+that mean is $0.39\%$.
 
 \subsection{Controlled topology}
 \label{sec:results-topology}

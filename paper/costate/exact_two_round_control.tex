@@ -38,7 +38,7 @@
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread is not submodular. We show that the expected weighted spread two rounds ahead is nevertheless computed exactly on any graph in linear time, without sampling or a mean-field closure. It is multilinear in the first-round actions, so its gradient gives the exact marginal gain of every action, and the interaction between two actions has a closed form: actions are substitutes without backfire, where greedy selection has a constant-factor guarantee, and can be complements with it. The resulting policy selects actions by two complementary greedy passes on the exact gains, updated locally after each selection, values later rounds through an indexable per-node problem, and learns the unknown rates online. On 360 fresh instances small enough for dynamic programming it attains 99.8\% of the optimum on average and 97.0\% at worst, where a per-node index policy falls to 39\%. In simulations on nine networks it matches a 64-sample planner that knows the true parameters within 1\% at a median of one fifth of the runtime. Its gain over an index policy with a spillover correction and the same learning is small, 0.6\% on average, and reaches 5\% on one sparse collaboration network.}
+\abstract{A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread is not submodular. We show that the expected weighted spread two rounds ahead is nevertheless computed exactly on any graph in linear time, without sampling or a mean-field closure. It is multilinear in the first-round actions, so its gradient gives the exact marginal gain of every action, and the interaction between two actions has a closed form: actions are substitutes without backfire, where greedy selection has a constant-factor guarantee, and can be complements with it. The resulting policy selects actions by two complementary greedy passes on the exact gains, updated locally after each selection, values later rounds through an indexable per-node problem, and learns the unknown rates online. On 360 fresh instances small enough for dynamic programming it attains 99.8\% of the optimum on average and 97.0\% at worst, where a per-node index policy falls to 39\%. In simulations on nine networks it matches a 64-sample planner that knows the true parameters within 1\% at a median of one fifth of the runtime. Its gain over an index policy with a spillover correction and the same learning is small: 0.6\% on average over 19 networks, development trials included.}
 
 \keywords{Influence maximization, Sequential resource allocation, Non-progressive spreading, Backfire, Multilinear objective, Restless bandits, Empirical Bayes}
 
@@ -176,8 +176,10 @@ contributions are as follows.
   spillover correction and the same learning the gain is $0.63\%$ over
   the 19 graphs ($[0.06,1.20]$, node labels permuted): $4.9\%$ on a
   sparse collaboration network, $2.2\%$ on a near-lattice and below
-  $1\%$ on sixteen graphs. A controlled experiment on 30 graphs gives
-  $1$--$4\%$ on sparse near-lattices and $0.2\%$ on scale-free graphs
+  $1\%$ on sixteen graphs; the collaboration network was measured on
+  eight development jobs, and on eight graphs with held-out trials there
+  is no gain. A controlled experiment on 30 graphs gives
+  $0.7$--$3.3\%$ on sparse near-lattices and $0.2\%$ on scale-free graphs
   whatever their clustering; our pre-stated hypothesis on clustering was
   not supported. A first analysis had shown gains of up to $45\%$ on
   lattices, which we traced to tie-breaking by node label in the
@@ -1461,12 +1463,13 @@ near-lattices with equal parameters these policies select blocks of
 adjacent nodes. Gaps between E2 and these policies on Watts--Strogatz
 graphs therefore depended on the labelling. We wrote an addendum to the
 protocol and then repeated, with the node labels of every graph randomly
-permuted and nothing else changed, (x) experiment (ix) and (xi) the
+permuted and the policies unchanged, (x) experiment (ix) and (xi) the
 first-four-trials set of (ii) for E2, E2-static, Index+S, Index and CI.
-Wherever a gap between E2 and a rank-once policy on a Watts--Strogatz
-graph is quoted below from runs with the generator's labels, we say so
-and give the value with permuted labels. The sampling planners were not
-re-run.
+The validation trials, the held-out all-graph trials and the harder
+parameter regimes were not repeated; their tables are marked as using
+the generator's labels, and their gaps between E2 and rank-once
+policies on Watts--Strogatz graphs are overstated. The sampling
+planners were not re-run.
 
 \section{Results}
 \label{sec:results}
@@ -1594,7 +1597,7 @@ figures for ten nodes say little about hundreds.
 \label{sec:results-validation}
 
 \begin{table}[t]
-\caption{Held-out validation: paired difference in time-averaged spread, percent, of E2 (or E2-true) relative to the named policy, for 80 jobs on five graphs (trials 4--11, $\beta\in\{0,0.3\}$, $q=0.05$). Intervals are 95\% $t$-intervals over the jobs and over the five graph means; the TOST $p$-value tests graph-level equivalence within $\pm1\%$ and is given for RG$_{64}$ rows only.}
+\caption{Held-out validation: paired difference in time-averaged spread, percent, of E2 (or E2-true) relative to the named policy, for 80 jobs on five graphs (trials 4--11, $\beta\in\{0,0.3\}$, $q=0.05$). Intervals are 95\% $t$-intervals over the jobs and over the five graph means; the TOST $p$-value tests graph-level equivalence within $\pm1\%$ and is given for RG$_{64}$ rows only. Node labels as generated; gaps to rank-once policies on Watts--Strogatz graphs depend on the labelling (Section~\ref{sec:results-labels}).}
 \label{tab:validation}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -1672,7 +1675,7 @@ vectorised sampler is fast.
 \label{sec:results-allgraphs}
 
 \begin{table}[t]
-\caption{All control graphs with both trial sets pooled: paired difference in time-averaged spread, percent, of E2 relative to the named policy, with 95\% $t$-intervals over jobs for each graph. The last three rows are means over graphs (19, 19 and 8 graphs) with 95\% $t$-intervals over the graph means; RG$_{64}$ is stored for 9 graphs in all trials and 9 in development, and for 8 held-out graphs, and a dash marks graphs without it (468 jobs in total).}
+\caption{All control graphs with both trial sets pooled: paired difference in time-averaged spread, percent, of E2 relative to the named policy, with 95\% $t$-intervals over jobs for each graph. The last three rows are means over graphs (19, 19 and 8 graphs) with 95\% $t$-intervals over the graph means; RG$_{64}$ is stored for 9 graphs in all trials and 9 in development, and for 8 held-out graphs, and a dash marks graphs without it (468 jobs in total). Node labels as generated; gaps to rank-once policies on Watts--Strogatz graphs depend on the labelling (Section~\ref{sec:results-labels}).}
 \label{tab:allgraphs}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -1709,7 +1712,7 @@ Held-out (8) & 132 & 132 & $+0.79$ [$-0.04$, 1.62] & $-0.38$ [$-0.94$, 0.18] & $
 \end{table}
 
 \begin{table}[t]
-\caption{All control graphs, continued: E2 against CI and E2-static with the same learning (95\% $t$-intervals over jobs), and E2-true against RG$_{16}$ (means). Rows and trial sets as in Table~\ref{tab:allgraphs}.}
+\caption{All control graphs, continued: E2 against CI and E2-static with the same learning (95\% $t$-intervals over jobs), and E2-true against RG$_{16}$ (means). Rows and trial sets as in Table~\ref{tab:allgraphs}. Node labels as generated; gaps to rank-once policies on Watts--Strogatz graphs depend on the labelling (Section~\ref{sec:results-labels}).}
 \label{tab:allgraphs2}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -1750,7 +1753,8 @@ Held-out (8) & $+0.04$ [$-0.14$, 0.22] & $-0.12$ [$-0.88$, 0.64] & $+1.94$ \\
 \includegraphics[width=0.95\linewidth]{figures/fig_e2_gap_by_graph.pdf}
 \caption{Paired gap in spread of E2, percent, against RG$_{16}$,
 RG$_{64}$ (where stored) and Index+S with the same learning, per graph,
-both trial sets pooled, with 95\% $t$-intervals over jobs.}
+both trial sets pooled, with 95\% $t$-intervals over jobs. Node labels
+as generated (Section~\ref{sec:results-labels}).}
 \label{fig:gap}
 \end{figure}
 
@@ -1842,7 +1846,7 @@ times are rough, but all policies were timed under the same load.
 \label{sec:results-design}
 
 \begin{table}[t]
-\caption{Design elements: paired difference in time-averaged spread, percent, of E2 minus each variant, in the held-out validation (80 jobs, five graphs) and the all-graph comparison (468 jobs, 19 graphs, both trial sets). Job columns are 95\% $t$-intervals over jobs and graph columns are intervals over graph means; the last two rows are decision-weighted fractions over the E2 runs of the all-graph comparison.}
+\caption{Design elements: paired difference in time-averaged spread, percent, of E2 minus each variant, in the held-out validation (80 jobs, five graphs) and the all-graph comparison (468 jobs, 19 graphs, both trial sets). Job columns are 95\% $t$-intervals over jobs and graph columns are intervals over graph means; the last two rows are decision-weighted fractions over the E2 runs of the all-graph comparison. Node labels as generated; gaps to rank-once policies on Watts--Strogatz graphs depend on the labelling (Section~\ref{sec:results-labels}).}
 \label{tab:ablation}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -1885,7 +1889,7 @@ greedy selection}, compared with the relaxation and staged rounding of
 CI, changes the spread by $0.09\%$.
 
 \begin{table}[t]
-\caption{Per-graph structure and realised gap for the 19 graphs. Realised gap is the mean over the paired E2 and E2-static jobs (both trial sets), in percent; the planned static deficit is the mean over the E2 runs, in percent. The last two rows are correlations over the 19 graphs with the realised gap.}
+\caption{Per-graph structure and realised gap for the 19 graphs. Realised gap is the mean over the paired E2 and E2-static jobs (both trial sets), in percent; the planned static deficit is the mean over the E2 runs, in percent. The last two rows are correlations over the 19 graphs with the realised gap. Node labels as generated; gaps to rank-once policies on Watts--Strogatz graphs depend on the labelling (Section~\ref{sec:results-labels}).}
 \label{tab:structure}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -1926,7 +1930,9 @@ Spearman $\rho$ with realised gap & 0.05 & 0.17 & -0.06 & 0.33 & -- \\
 \caption{Loss from not recomputing gains, one point per graph. Horizontal
 axis: mean relative deficit in the two-round objective $F$ of the
 statically ranked set, as computed by the planner. Vertical axis:
-realised gap in spread between E2 and E2-static, percent.}
+realised gap in spread between E2 and E2-static, percent. Node labels
+as generated; with permuted labels the point for WS $r=0.01$ falls to
+$2.9\%$ (Section~\ref{sec:results-labels}).}
 \label{fig:structure}
 \end{figure}
 
@@ -1998,9 +2004,10 @@ each graph. The spread of E2 changes by $0.13\%$ on average
 ($[-0.10,0.36]$ over graphs), so its comparisons with the stored runs of
 the sampling planners are not affected on average; on the 60-node
 \texttt{small\_sbm}, however, E2 itself gains $1.8\%$ ($[0.9,2.7]$)
-under the permutation, so its deficit to the sampling planners on that
-graph is partly a matter of tie-breaking as well. The rank-once
-policies change little except on the near-lattice: on WS $r=0.01$ the
+under the permutation, so E2 is itself sensitive to tie-breaking on
+that graph; the sampling planners were not re-run, so we cannot say how
+this changes its deficit to them. The rank-once
+policies change most on the near-lattice: on WS $r=0.01$ the
 permutation raises E2-static by $4.8\%$, Index+S by $7.1\%$ and Index
 by $20\%$, and Index by $6.7\%$ on WS $r=0.2$. With the generator's
 labels these policies, which break ties by node index, select adjacent
@@ -2017,7 +2024,13 @@ twelve are within $\pm0.5\%$. Over plain Index it is $3.1\%$
 The gain from recomputing the gains is $0.78\%$ ($[0.12,1.43]$), and
 the difference to CI remains indistinguishable from zero ($0.16\%$,
 $[-0.05,0.37]$). These runs use the first four stored trials, which
-include development trials, and one permutation per graph.
+include development trials, and one permutation per graph; the edge
+probabilities are drawn after relabelling, so a run on permuted labels
+is not paired with the original run. On
+the eight graphs with held-out trials the gain over Index+S is
+$-0.03\%$ with the original labels; the interval of the 19-graph mean
+should therefore not be read as a confirmed gain, and without ca-GrQc
+that mean is $0.39\%$.
 
 \subsection{Controlled topology}
 \label{sec:results-topology}
@@ -2124,7 +2137,7 @@ does not isolate a cause.
 \label{sec:results-stress}
 
 \begin{table}[t]
-\caption{Stress regimes: paired difference in time-averaged spread, percent, of E2 (or E2-true) relative to the named policy, for 24 jobs per regime on ER and WS $r=0.01$ (betas 0 and 0.3, trials 4--9). Intervals are 95\% $t$-intervals over jobs.}
+\caption{Stress regimes: paired difference in time-averaged spread, percent, of E2 (or E2-true) relative to the named policy, for 24 jobs per regime on ER and WS $r=0.01$ (betas 0 and 0.3, trials 4--9). Intervals are 95\% $t$-intervals over jobs. Node labels as generated; gaps to rank-once policies on Watts--Strogatz graphs depend on the labelling (Section~\ref{sec:results-labels}).}
 \label{tab:stress}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -2233,10 +2246,10 @@ not fail on small budgets, where rounding by ratio loses up to $28\%$
 of the optimum. That is the case for preferring it; a higher spread on
 large graphs is not.
 
-\textbf{When a per-node index suffices.} On 11 of the 19 graphs a
+\textbf{When a per-node index suffices.} With permuted node labels, a
 per-node index with a one-round spillover correction and the same
-learning is within $0.5\%$ of E2, and it is better on a 60-node graph
-(by $1.7\%$) and on two ego-Facebook graphs (by $0.3\%$).
+learning is within $0.5\%$ of E2 on 12 of the 19 graphs and within $1\%$
+on 16.
 E2 made a clear difference on one graph, the collaboration network
 ca-GrQc, where a ranking computed once loses about $5\%$, and a smaller
 one on sparse near-lattices ($1$--$4\%$ in the controlled experiment).
@@ -2352,13 +2365,14 @@ small instances with known parameters and $97.0\%$ at worst, where each
 of the other heuristics has cases below $75\%$; is equivalent within $1\%$ to
 a 64-sample oracle planner on nine graphs at a median of one fifth of
 its runtime; and takes $4$\,s per decision on $10^5$ nodes. With known
-parameters it is above a sampler that recomputes gains after every
-selection and is 60 to 1{,}800 times slower; with learned parameters it
+parameters it is $0.65\%$ above a 64-sample planner that recomputes
+gains after every selection and is 60 to 1{,}800 times slower; with learned parameters it
 is not shown equivalent to that sampler. It does not spread further
 than a relaxation heuristic with the same learning, and its gain over a
 per-node index with a spillover correction and the same learning is
-$0.6\%$ on average over 19 graphs, $5\%$ on one collaboration network
-and below $1\%$ on sixteen.
+$0.6\%$ on average over 19 graphs with development trials included,
+below $1\%$ on sixteen of them, and absent on the eight graphs with
+held-out trials.
 The next steps are learning from state transitions only, tests under
 model misspecification and on field data, a selection rule with an
 exchange step and randomised tie-breaking, an analysis of it with

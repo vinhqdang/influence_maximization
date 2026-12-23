@@ -38,7 +38,7 @@
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread is not submodular. We show that the expected weighted spread two rounds ahead is nevertheless computed exactly on any graph in linear time, without sampling or a mean-field closure. It is multilinear in the first-round actions, so its gradient gives the exact marginal gain of every action, and the interaction between two actions has a closed form: actions are substitutes without backfire, where greedy selection has a constant-factor guarantee, and can be complements with it. The resulting policy selects actions by two complementary greedy passes on the exact gains, updated locally after each selection, values later rounds through an indexable per-node problem, and learns the unknown rates online. On 360 fresh instances small enough for dynamic programming it attains 99.8\% of the optimum on average and 97.0\% at worst, where a per-node index policy falls to 39\%. In simulations on nine networks it matches a 64-sample planner that knows the true parameters within 1\% at a median of one fifth of the runtime. Its gain over an index policy with a spillover correction and the same learning is small, 0.6\% on average, and reaches 5\% on one sparse collaboration network.}
+\abstract{A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread is not submodular. We show that the expected weighted spread two rounds ahead is nevertheless computed exactly on any graph in linear time, without sampling or a mean-field closure. It is multilinear in the first-round actions, so its gradient gives the exact marginal gain of every action, and the interaction between two actions has a closed form: actions are substitutes without backfire, where greedy selection has a constant-factor guarantee, and can be complements with it. The resulting policy selects actions by two complementary greedy passes on the exact gains, updated locally after each selection, values later rounds through an indexable per-node problem, and learns the unknown rates online. On 360 fresh instances small enough for dynamic programming it attains 99.8\% of the optimum on average and 97.0\% at worst, where a per-node index policy falls to 39\%. In simulations on nine networks it matches a 64-sample planner that knows the true parameters within 1\% at a median of one fifth of the runtime. Its gain over an index policy with a spillover correction and the same learning is small: 0.6\% on average over 19 networks, development trials included.}
 
 \keywords{Influence maximization, Sequential resource allocation, Non-progressive spreading, Backfire, Multilinear objective, Restless bandits, Empirical Bayes}
 
@@ -176,8 +176,10 @@ contributions are as follows.
   spillover correction and the same learning the gain is $0.63\%$ over
   the 19 graphs ($[0.06,1.20]$, node labels permuted): $4.9\%$ on a
   sparse collaboration network, $2.2\%$ on a near-lattice and below
-  $1\%$ on sixteen graphs. A controlled experiment on 30 graphs gives
-  $1$--$4\%$ on sparse near-lattices and $0.2\%$ on scale-free graphs
+  $1\%$ on sixteen graphs; the collaboration network was measured on
+  eight development jobs, and on eight graphs with held-out trials there
+  is no gain. A controlled experiment on 30 graphs gives
+  $0.7$--$3.3\%$ on sparse near-lattices and $0.2\%$ on scale-free graphs
   whatever their clustering; our pre-stated hypothesis on clustering was
   not supported. A first analysis had shown gains of up to $45\%$ on
   lattices, which we traced to tie-breaking by node label in the

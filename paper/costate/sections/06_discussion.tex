@@ -31,10 +31,10 @@ not fail on small budgets, where rounding by ratio loses up to $28\%$
 of the optimum. That is the case for preferring it; a higher spread on
 large graphs is not.
 
-\textbf{When a per-node index suffices.} On 11 of the 19 graphs a
+\textbf{When a per-node index suffices.} With permuted node labels, a
 per-node index with a one-round spillover correction and the same
-learning is within $0.5\%$ of E2, and it is better on a 60-node graph
-(by $1.7\%$) and on two ego-Facebook graphs (by $0.3\%$).
+learning is within $0.5\%$ of E2 on 12 of the 19 graphs and within $1\%$
+on 16.
 E2 made a clear difference on one graph, the collaboration network
 ca-GrQc, where a ranking computed once loses about $5\%$, and a smaller
 one on sparse near-lattices ($1$--$4\%$ in the controlled experiment).
@@ -150,13 +150,14 @@ small instances with known parameters and $97.0\%$ at worst, where each
 of the other heuristics has cases below $75\%$; is equivalent within $1\%$ to
 a 64-sample oracle planner on nine graphs at a median of one fifth of
 its runtime; and takes $4$\,s per decision on $10^5$ nodes. With known
-parameters it is above a sampler that recomputes gains after every
-selection and is 60 to 1{,}800 times slower; with learned parameters it
+parameters it is $0.65\%$ above a 64-sample planner that recomputes
+gains after every selection and is 60 to 1{,}800 times slower; with learned parameters it
 is not shown equivalent to that sampler. It does not spread further
 than a relaxation heuristic with the same learning, and its gain over a
 per-node index with a spillover correction and the same learning is
-$0.6\%$ on average over 19 graphs, $5\%$ on one collaboration network
-and below $1\%$ on sixteen.
+$0.6\%$ on average over 19 graphs with development trials included,
+below $1\%$ on sixteen of them, and absent on the eight graphs with
+held-out trials.
 The next steps are learning from state transitions only, tests under
 model misspecification and on field data, a selection rule with an
 exchange step and randomised tie-breaking, an analysis of it with

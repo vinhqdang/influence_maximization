@@ -140,6 +140,13 @@ def _tab(m):
              "learning (95\\% $t$-intervals over jobs), and E2-true against RG$_{16}$ (means). Rows and trial sets as in "
              "Table~\\ref{tab:allgraphs}.}\n\\label{tab:allgraphs2}\n\\scriptsize\n\\setlength{\\tabcolsep}{2pt}\n" + b.lstrip())
         body = a + "\n" + b
+    if m.group(1) in ("validation", "stress", "structure", "allgraphs", "design"):
+        note = " Node labels as generated; gaps to rank-once policies on Watts--Strogatz graphs depend on the labelling (Section~\\ref{sec:results-labels})."
+        lines = body.split("\n")
+        for i, l in enumerate(lines):
+            if l.startswith("\\caption{") and l.rstrip().endswith("}"):
+                lines[i] = l.rstrip()[:-1] + note + "}"
+        body = "\n".join(lines)
     return body
 doc = re.sub(r"__TAB_(\w+)__", _tab, doc)
 import sys
