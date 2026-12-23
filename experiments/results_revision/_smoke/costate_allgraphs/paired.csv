@@ -1,0 +1,13 @@
+graph,contrast,unit,n_jobs,mean_value,ci95_lo,ci95_hi,n_graphs,graph_mean_of_means,graph_ci95_lo,graph_ci95_hi
+er,ci_eb vs rg16,percent,1,0.25465402177730245,nan,nan,,,,
+ALL,ci_eb vs rg16,percent,1,0.25465402177730245,nan,nan,1,0.25465402177730245,nan,nan
+er,ci_eb vs mf_bwi_fair_spill,percent,1,1.7648631785364177,nan,nan,,,,
+ALL,ci_eb vs mf_bwi_fair_spill,percent,1,1.7648631785364177,nan,nan,1,1.7648631785364177,nan,nan
+er,ci_eb vs mf_s_eb,percent,1,-1.6962286895126562,nan,nan,,,,
+ALL,ci_eb vs mf_s_eb,percent,1,-1.6962286895126562,nan,nan,1,-1.6962286895126562,nan,nan
+er,ci_true vs rg16,percent,1,0.4039339655777932,nan,nan,,,,
+ALL,ci_true vs rg16,percent,1,0.4039339655777932,nan,nan,1,0.4039339655777932,nan,nan
+er,ci_eb vs rg16,percentage_points,1,-0.6400861502902644,nan,nan,,,,
+ALL,ci_eb vs rg16,percentage_points,1,-0.6400861502902644,nan,nan,1,-0.6400861502902644,nan,nan
+er,ci_eb vs mf_bwi_fair_spill,percentage_points,1,1.0360360360360477,nan,nan,,,,
+ALL,ci_eb vs mf_bwi_fair_spill,percentage_points,1,1.0360360360360477,nan,nan,1,1.0360360360360477,nan,nan

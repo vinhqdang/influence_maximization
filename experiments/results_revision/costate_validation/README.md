@@ -43,5 +43,39 @@ ci_true versus rg16: +2.13 [1.60, 2.67]. No rg64 in this run.
 - Supported claim: on these synthetic instances the policy, learning online, is level with a
   64-sample oracle greedy at about 1/48 of its runtime, and is about 1.7% above the same planner
   family given the same learned parameters (also under heterogeneous edges).
-- Not yet run: the other 14 graphs of the paper (including the real ones), fairness metrics,
-  the exact-optimum comparison, scaling.
+
+## Full battery (frozen configuration, no further tuning)
+
+### All 19 control graphs (`costate_allgraphs/`, 336 jobs, stored seeds; reproduction check 38/38 exact)
+
+Pooled paired difference, percent, graph-level 95% interval over per-graph means:
+ci_eb vs rg16 +0.88 [0.27, 1.49] (19 graphs); vs rg64 -0.75 [-1.56, 0.06] (9 graphs with stored rg64);
+vs stored MF-BWI-Fair+S +2.67 [1.40, 3.94]; ci_true vs rg16 +1.96 [1.49, 2.43].
+Min-group reach: +0.99 pp [0.26, 1.72] vs rg16, +2.38 pp [1.45, 3.30] vs MF-BWI-Fair+S.
+
+- Ahead of rg16 on 15 of 19 graphs, including ws_r0.01 (+1.18; stored MF-BWI-Fair+S -8.04) and
+  ca-GrQc (+0.88; stored -6.33).
+- Behind rg16 on small_sbm (-0.38), real_facebook_686 (-0.47), real_facebook_348 (-0.96),
+  real_facebook_3437 (-1.55) and email-Eu-core (-1.70); behind rg64 by 1.4-2.0% on those five.
+  With true parameters the planner is ahead of rg16 on all of them, so the loss is in learning.
+- On ca-GrQc ci_true (-0.63) is below ci_eb (+0.88); unexplained.
+- Stored rg runtimes were measured under different load; runtime ratios against them are rough.
+
+### Exact optimum (`costate_dp/`, 80 instances, known parameters, alpha_fair = 1)
+
+Percent of the optimum: costate 96.49 (worst 72.14); MF-BWI-Fair 97.06 (worst 86.71);
+MF-BWI-Fair+S 96.01 (worst 76.21); RG16 91.37 (worst 80.97). Paired difference costate minus
+MF-BWI-Fair -0.57 pp [-1.55, 0.41]; minus MF-BWI-Fair+S +0.48 [-0.21, 1.16]; minus RG16 +5.12 [4.32, 5.92].
+
+### Harder parameter regimes (`costate_stress/`, er and ws_r0.01, 24 jobs each)
+
+| regime | ci_eb vs rg16 | ci_eb vs rg64 | ci_eb vs rg16_est_eb | ci_true vs rg64 |
+|---|---|---|---|---|
+| hetero_q | +1.27 [0.84, 1.71] | +0.07 [-0.35, 0.49] | +1.85 [1.45, 2.26] | +0.88 [0.48, 1.28] |
+| wc | +0.04 [-0.23, 0.31] | -0.20 [-0.49, 0.10] | +0.26 [0.01, 0.51] | +0.22 [0.04, 0.41] |
+| hetero_both | -0.57 [-1.06, -0.08] | -1.88 [-2.35, -1.42] | +1.77 [1.30, 2.23] | +0.82 [0.33, 1.31] |
+
+### Scaling (`costate_scaling/`, Barabasi-Albert, single process)
+
+ci_eb 4.12 s per decision at n = 100,000 (fit n^1.17), against stored medians of 1.99 s
+(MF-BWI-Fair) and 2.02 s (MF-BWI-Fair+S) from an earlier run.

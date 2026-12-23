@@ -1,0 +1,18 @@
+{
+  "n_instances": 80,
+  "T": 6,
+  "B": 5,
+  "gamma": 0.9,
+  "alpha_fair": 1.0,
+  "cs_kw": {
+    "horizon": 2,
+    "sweeps": 6,
+    "future_control": false,
+    "commit_batches": 10,
+    "terminal": "index_gap"
+  },
+  "workers": 2,
+  "total_sec": 14.832396507263184,
+  "max_abs_diff_V_star_vs_stored": 0.0,
+  "stored_source": "experiments/results_revision/exact_dp/per_instance.csv"
+}

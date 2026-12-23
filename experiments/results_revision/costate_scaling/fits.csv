@@ -1,0 +1,5 @@
+series,exponent,n_points,n_min
+"CostateEB (ci_eb), this run, mean",1.169615714200087,5,1000
+"CostateEB (ci_eb), this run, median",1.1750322211461766,5,1000
+"MF-BWI-Fair, stored median",1.125911961408744,5,1000
+"MF-BWI-Fair+S, stored median",1.151831275444889,5,1000
