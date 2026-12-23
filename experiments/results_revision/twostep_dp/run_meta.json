@@ -1,0 +1,16 @@
+{
+  "n_instances": 80,
+  "T": 6,
+  "B": 5,
+  "gamma": 0.9,
+  "alpha_fair": 1.0,
+  "variants": {
+    "ts_ig": "index_gap",
+    "ts_none": "none"
+  },
+  "recompute_every": 1,
+  "workers": 2,
+  "total_sec": 30.979007720947266,
+  "max_abs_diff_V_star_vs_stored": 0.0,
+  "max_costate_recompute_abs_diff": 0.0
+}
