@@ -36,12 +36,11 @@ With known parameters the policy attains 99.8\% of the optimum on 360
 fresh instances small enough for dynamic programming and 97.0\% at worst,
 where a per-node index policy falls to 39\%. On networks, all policies
 share parameters, random numbers and a random tie-breaking order. There
-the policy, with learned parameters, is equivalent within 1\% to a
-64-sample planner that knows the true parameters on 18 graphs, at a
-median of 1/36 of its runtime. Its average gain over an index policy with
+the mean spread of the policy, with learned parameters, over 18 graphs is
+statistically equivalent, within a $\pm1\%$ margin, to that of a 64-sample planner that
+knows the true parameters, at a median of 1/36 of its runtime. Its average gain over an index policy with
 a spillover correction is small (0.5\% over 19 graphs, with an interval
-that reaches zero), and it matches a relaxation heuristic without
-exceeding it. The paper also shows that breaking ties by node index can
+that reaches zero), and it matches a relaxation heuristic. The paper also shows that breaking ties by node index can
 cost a ranking policy more than a quarter of its spread on lattice
 graphs. All results are simulated; the limits are stated in the paper.
 Code and raw results are public.

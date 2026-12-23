@@ -120,12 +120,23 @@ as the order isolates the effect of the numbering.
 
 \textbf{Statistics.} For a
 method $X$ and a reference $Y$ the gap is $(X-Y)/Y$ in spread, computed
-per job. We report
-the mean gap with a 95\% $t$-interval over jobs within a graph, and over
-the per-graph means when pooling graphs, since the graph is then the
-independent unit. An interval that contains zero is not evidence that
-two methods are equivalent; where we claim equivalence we use two
-one-sided tests on the graph means with a margin of $\pm1\%$ of the
+per job. Jobs that differ
+only in $\beta$ or in the budget use the same draw of $p_{uv}$ and $q_v$ and are
+therefore not independent. Within a graph the independent unit is the draw: we
+average the gap over the values of $\beta$ and the budgets that share a draw, and
+report a 95\% $t$-interval over the draws. On the real graphs the probabilities are fixed by the
+weighted-cascade rule, so that the draws there differ only in the random numbers; we aggregate them
+in the same way. With four to eight draws per graph
+these intervals are wide and describe one graph at a time; they
+are not simultaneous. The protocols had specified intervals over jobs within a graph; we changed the unit
+after the runs, which widens most of these intervals and does not affect the primary analysis. The primary analysis pools graphs: the independent unit is then
+the graph, and the interval is over the per-graph means. Where only two graphs were run, and in
+Table~\ref{tab:validation}, we also give intervals over the draws of all graphs together; they are
+conditional on those graphs and say nothing about others. The graphs were chosen by us and are not a
+random sample of social networks, so this interval describes the variation over the
+tested set and does not support inference to a population of networks. An interval that contains zero is not evidence that
+two methods are equivalent; where we claim statistical equivalence we use two
+one-sided tests of the mean difference on the graph means with a margin of $\pm1\%$ of the
 spread. The margin is our choice; it was fixed before the runs of the
 neutral design but after earlier runs had been seen. No correction is
 made for the number of comparisons.
@@ -160,7 +171,7 @@ targets), $\beta\in\{0,0.3,0.6,0.9\}$, homogeneous or heterogeneous $p$
 and $q$, costs $(c_C,c_M)\in\{(5,1),(3,1),(2,1),(1,1)\}$, budget
 $B\in\{3,5,7,10\}$ with $c_C\le B$, and horizon $T\in\{6,10\}$.
 \item[(iii)] \emph{All graphs}, neutral design: the 19 control graphs,
-$\beta\in\{0,0.15,0.3,0.5\}$ and four parameter draws that no earlier
+$\beta\in\{0,0.15,0.3,0.5\}$ and four draws that no earlier
 experiment had used (304 jobs), with E2, E2-static, Index, Index+S, CI,
 E2-true, RG$_{16}$ and RG$_{64}$. On ca-GrQc RG$_{16}$ was run on four
 jobs and RG$_{64}$ not at all, for its runtime. This is the primary comparison.

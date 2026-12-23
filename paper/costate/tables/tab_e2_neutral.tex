@@ -1,5 +1,5 @@
 \begin{table}[t]
-\caption{All 19 graphs, neutral design: gap of E2 to each policy in spread, percent, with half-widths of 95\% $t$-intervals over the 16 jobs of a graph (four new parameter draws, $\beta\in\{0,0.15,0.3,0.5\}$). All policies of a job share the parameters, three random tie-breaking orders and the environment's random numbers. RG$_{64}$ knows the true parameters; the other policies except E2-true learn. The columns with RG$_{64}$ use the first tie-breaking order only. Lower rows: mean of the graph means with its interval over graphs, which is the primary analysis.}
+\caption{All 19 graphs, neutral design: gap of E2 to each policy in spread, percent, with half-widths of 95\% $t$-intervals over the four draws of a graph, each averaged over $\beta\in\{0,0.15,0.3,0.5\}$ (16 jobs per graph). All policies of a job share the parameters, three random tie-breaking orders and the environment's random numbers. RG$_{64}$ knows the true parameters; the other policies except E2-true learn. The columns with RG$_{64}$ use the first tie-breaking order only. Lower rows: mean of the graph means with its interval over graphs, which is the primary analysis.}
 \label{tab:neutral}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -7,25 +7,25 @@
 \toprule
 Graph & E2 vs Index+S & E2 vs E2-static & E2 vs CI & E2 vs RG$_{64}$ & E2-true vs RG$_{64}$ \\
 \midrule
-main & $-0.09\pm0.19$ & $+0.08\pm0.19$ & $+0.19\pm0.13$ & $+0.50\pm0.30$ & $+1.05\pm0.33$ \\
-\texttt{small\_sbm} & $-0.62\pm0.38$ & $-0.31\pm0.42$ & $+1.32\pm0.49$ & $-0.45\pm0.65$ & $+0.98\pm0.51$ \\
-BA & $-0.07\pm0.10$ & $-0.06\pm0.09$ & $-0.00\pm0.05$ & $+0.28\pm0.26$ & $+0.59\pm0.29$ \\
-\texttt{large\_sbm} & $+0.09\pm0.18$ & $+0.18\pm0.15$ & $+0.07\pm0.11$ & $+0.39\pm0.29$ & $+0.86\pm0.42$ \\
-\texttt{large\_comm.} & $+0.27\pm0.26$ & $+0.44\pm0.24$ & $+0.01\pm0.09$ & $+0.20\pm0.36$ & $+0.83\pm0.40$ \\
-ego-Facebook 686 & $-0.44\pm0.25$ & $-0.44\pm0.24$ & $-0.14\pm0.14$ & $-0.41\pm0.30$ & $+0.76\pm0.23$ \\
-ego-Facebook 348 & $-0.02\pm0.26$ & $-0.00\pm0.27$ & $-0.04\pm0.13$ & $-0.15\pm0.25$ & $+0.65\pm0.28$ \\
-ego-Facebook 3437 & $+0.78\pm0.28$ & $+0.85\pm0.26$ & $-0.02\pm0.09$ & $-0.54\pm0.21$ & $+0.21\pm0.17$ \\
-email-Eu-core & $+0.26\pm0.25$ & $+0.21\pm0.19$ & $-0.09\pm0.08$ & $-0.60\pm0.16$ & $+0.09\pm0.10$ \\
-ca-GrQc & $+4.64\pm0.36$ & $+5.07\pm0.33$ & $-0.05\pm0.12$ & -- & -- \\
-ER & $+0.04\pm0.29$ & $+0.14\pm0.26$ & $-0.06\pm0.19$ & $+0.27\pm0.30$ & $+1.13\pm0.25$ \\
-regular & $+0.86\pm0.16$ & $+0.77\pm0.20$ & $-0.08\pm0.24$ & $+0.11\pm0.47$ & $+1.33\pm0.38$ \\
-CM $\gamma=2.5$ & $+0.27\pm0.23$ & $+0.35\pm0.25$ & $+0.04\pm0.19$ & $+0.97\pm0.42$ & $+1.31\pm0.37$ \\
-WS $r=0.01$ & $+2.09\pm0.27$ & $+2.76\pm0.32$ & $+0.03\pm0.21$ & $+0.99\pm0.32$ & $+1.22\pm0.50$ \\
-WS $r=0.2$ & $+0.82\pm0.34$ & $+1.01\pm0.37$ & $-0.01\pm0.15$ & $+0.53\pm0.46$ & $+0.73\pm0.38$ \\
-WS $r=1$ & $+0.37\pm0.19$ & $+0.42\pm0.28$ & $+0.15\pm0.16$ & $+0.73\pm0.28$ & $+1.19\pm0.30$ \\
-SBM $\mu=0.05$ & $+0.47\pm0.24$ & $+0.64\pm0.22$ & $+0.17\pm0.15$ & $+0.81\pm0.38$ & $+1.37\pm0.47$ \\
-SBM $\mu=0.2$ & $+0.39\pm0.33$ & $+0.28\pm0.33$ & $-0.14\pm0.22$ & $+0.68\pm0.25$ & $+1.28\pm0.34$ \\
-SBM $\mu=0.5$ & $+0.29\pm0.25$ & $+0.53\pm0.21$ & $+0.05\pm0.08$ & $+0.79\pm0.45$ & $+1.18\pm0.49$ \\
+main & $-0.09\pm0.11$ & $+0.08\pm0.19$ & $+0.19\pm0.22$ & $+0.50\pm0.53$ & $+1.05\pm0.40$ \\
+\texttt{small\_sbm} & $-0.62\pm0.57$ & $-0.31\pm0.76$ & $+1.32\pm0.62$ & $-0.45\pm0.94$ & $+0.98\pm0.39$ \\
+BA & $-0.07\pm0.16$ & $-0.06\pm0.13$ & $-0.00\pm0.12$ & $+0.28\pm0.11$ & $+0.59\pm0.14$ \\
+\texttt{large\_sbm} & $+0.09\pm0.30$ & $+0.18\pm0.32$ & $+0.07\pm0.10$ & $+0.39\pm0.29$ & $+0.86\pm0.28$ \\
+\texttt{large\_comm.} & $+0.27\pm0.40$ & $+0.44\pm0.30$ & $+0.01\pm0.14$ & $+0.20\pm0.40$ & $+0.83\pm0.49$ \\
+ego-Facebook 686 & $-0.44\pm0.30$ & $-0.44\pm0.38$ & $-0.14\pm0.19$ & $-0.41\pm0.39$ & $+0.76\pm0.29$ \\
+ego-Facebook 348 & $-0.02\pm0.26$ & $-0.00\pm0.28$ & $-0.04\pm0.08$ & $-0.15\pm0.24$ & $+0.65\pm0.20$ \\
+ego-Facebook 3437 & $+0.78\pm0.32$ & $+0.85\pm0.32$ & $-0.02\pm0.12$ & $-0.54\pm0.37$ & $+0.21\pm0.33$ \\
+email-Eu-core & $+0.26\pm0.31$ & $+0.21\pm0.21$ & $-0.09\pm0.07$ & $-0.60\pm0.27$ & $+0.09\pm0.13$ \\
+ca-GrQc & $+4.64\pm0.47$ & $+5.07\pm0.51$ & $-0.05\pm0.08$ & -- & -- \\
+ER & $+0.04\pm0.46$ & $+0.14\pm0.35$ & $-0.06\pm0.35$ & $+0.27\pm0.42$ & $+1.13\pm0.53$ \\
+regular & $+0.86\pm0.24$ & $+0.77\pm0.15$ & $-0.08\pm0.28$ & $+0.11\pm0.62$ & $+1.33\pm0.17$ \\
+CM $\gamma=2.5$ & $+0.27\pm0.35$ & $+0.35\pm0.61$ & $+0.04\pm0.22$ & $+0.97\pm0.11$ & $+1.31\pm0.27$ \\
+WS $r=0.01$ & $+2.09\pm0.39$ & $+2.76\pm0.23$ & $+0.03\pm0.31$ & $+0.99\pm0.30$ & $+1.22\pm1.00$ \\
+WS $r=0.2$ & $+0.82\pm0.25$ & $+1.01\pm0.48$ & $-0.01\pm0.14$ & $+0.53\pm0.34$ & $+0.73\pm0.50$ \\
+WS $r=1$ & $+0.37\pm0.28$ & $+0.42\pm0.20$ & $+0.15\pm0.21$ & $+0.73\pm0.20$ & $+1.19\pm0.49$ \\
+SBM $\mu=0.05$ & $+0.47\pm0.44$ & $+0.64\pm0.42$ & $+0.17\pm0.34$ & $+0.81\pm0.23$ & $+1.37\pm0.46$ \\
+SBM $\mu=0.2$ & $+0.39\pm0.72$ & $+0.28\pm0.69$ & $-0.14\pm0.51$ & $+0.68\pm0.22$ & $+1.28\pm0.40$ \\
+SBM $\mu=0.5$ & $+0.29\pm0.33$ & $+0.53\pm0.13$ & $+0.05\pm0.17$ & $+0.79\pm0.77$ & $+1.18\pm0.44$ \\
 \midrule
 Mean over graphs & $+0.55\pm0.55$ & $+0.68\pm0.61$ & $+0.07\pm0.15$ & $+0.28\pm0.26$ & $+0.93\pm0.19$ \\
 Without ca-GrQc & $+0.32\pm0.29$ & $+0.43\pm0.35$ & $+0.08\pm0.16$ & -- & -- \\

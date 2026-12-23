@@ -99,6 +99,8 @@ for _a, _b in [
     ("With backfire the spread is in fact not submodular in general.", "With backfire the spread need not be submodular."),
     ("an action has either sign and depends on the neighbours' states, and the\nsubmodularity used by Zhang and Wang fails\n(Proposition~\\ref{prop:nonsubmodular}).",
      "an action has either sign and depends on the neighbours' states, and the\nspread need not be submodular (Proposition~\\ref{prop:nonsubmodular}), so a\nstructural property of that kind is not available."),
+    ("The surrogate is re-solved every round from the observed\nstate, so its errors do not accumulate in the way an open-loop plan's\nwould.",
+     "The surrogate is re-solved every round from the observed\nstate, which corrects the predicted state but not the approximations in the\nobjective; we claim no guarantee for the resulting closed loop."),
 ]:
     assert _a in doc, _a[:60]
     doc = doc.replace(_a, _b)

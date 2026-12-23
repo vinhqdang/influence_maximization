@@ -37,13 +37,22 @@ def gaps(d, a, b):
     return (100 * (values(d, a, r0) / values(d, b, r0) - 1)).dropna()
 
 
+def draws(x):
+    """Values per (graph, parameter draw): jobs that share a draw (other beta or budget) are averaged first.
+    The trial is the fourth field of the job key, except in part T (N|graph|beta|trial, T|graph|beta|B|trial)."""
+    k = [j.split("|") for j in x.index.get_level_values("job_key")]
+    t = [f[4] if f[0] == "T" else f[3] for f in k]
+    return x.groupby([x.index.get_level_values("graph"), np.array(t)]).mean()
+
+
 def cell(x, d=2):
-    m, lo, hi = ti(x)
+    """Mean and interval. Job-level input (indexed by job) is first averaged within parameter draws."""
+    m, lo, hi = ti(draws(x) if "job_key" in x.index.names else x)
     return f"{sgn(m, d)} {iv(lo, hi, d)}"
 
 
 def pm(x, d=2):
-    m, lo, hi = ti(x)
+    m, lo, hi = ti(draws(x) if "job_key" in x.index.names else x)
     return f"${m:+.{d}f}\\pm{(hi - lo) / 2:.{d}f}$"
 
 
@@ -55,7 +64,7 @@ def part_N(num):
     GM = {c: g.groupby("graph").mean() for c, g in G.items()}
     L = [r"\begin{table}[t]",
          r"\caption{All 19 graphs, neutral design: gap of E2 to each policy in spread, percent, with half-widths of 95\% $t$-intervals over "
-         r"the 16 jobs of a graph (four new parameter draws, $\beta\in\{0,0.15,0.3,0.5\}$). All policies of a job share the "
+         r"the four draws of a graph, each averaged over $\beta\in\{0,0.15,0.3,0.5\}$ (16 jobs per graph). All policies of a job share the "
          r"parameters, three random tie-breaking orders and the environment's random numbers. RG$_{64}$ knows the true "
          r"parameters; the other policies except E2-true learn. The columns with RG$_{64}$ use the first tie-breaking order only. Lower rows: mean of the graph means with its interval over graphs, which is "
          r"the primary analysis.}",
@@ -64,7 +73,7 @@ def part_N(num):
          r"Graph & E2 vs Index+S & E2 vs E2-static & E2 vs CI & E2 vs RG$_{64}$ & E2-true vs RG$_{64}$ \\", r"\midrule"]
     cols = main + [("e2_true", "rg64")]
     for g, lab in LNAMES:
-        L.append(lab + " & " + " & ".join(pm(G[c].loc[g]) if g in GM[c].index else "--" for c in cols) + r" \\")
+        L.append(lab + " & " + " & ".join(pm(G[c].loc[[g]]) if g in GM[c].index else "--" for c in cols) + r" \\")
     L.append(r"\midrule")
     L.append("Mean over graphs & " + " & ".join(pm(GM[c]) for c in cols) + r" \\")
     L.append("Without ca-GrQc & " + " & ".join(pm(GM[c].drop("ca_grqc")) if "ca_grqc" in GM[c].index else "--"
@@ -149,7 +158,7 @@ def part_N(num):
         for i, (g, _) in enumerate(LNAMES):
             if g not in GM[c_].index:
                 continue
-            m_, lo, hi = ti(G[c_].loc[g])
+            m_, lo, hi = ti(draws(G[c_].loc[[g]]))
             ax.errorbar([m_], [y[i] + off], xerr=[[m_ - lo], [hi - m_]], fmt=mk, color=col, ms=4.2, capsize=1.6,
                         elinewidth=0.9, zorder=3, label=lab if i == 0 else None)
     ax.set_yticks(y)
@@ -178,7 +187,7 @@ def part_T(num):
     ms, mi = gs.groupby("graph").mean(), gi.groupby("graph").mean()
     L = [r"\begin{table}[t]",
          r"\caption{Controlled topology, $n=500$, neutral design: gap of E2 to E2-static and to Index+S, percent, with 95\% "
-         r"$t$-intervals over 20 jobs per graph ($\beta\in\{0,0.3\}$, $B\in\{50,100\}$, five trials). WS: Watts--Strogatz "
+         r"$t$-intervals over the five draws of a graph, each averaged over $\beta\in\{0,0.3\}$ and $B\in\{50,100\}$ (20 jobs per graph). WS: Watts--Strogatz "
          r"with mean degree $k$ and rewiring $r$. The 15 Holme--Kim graphs ($m$ arcs per new node, triangle probability "
          r"$p_\triangle\in\{0,0.25,0.5,0.75,1\}$) are summarised by $m$: range of the structural measures and mean, with the "
          r"interval over the five graphs. Deficit: loss in $F$ of the statically ranked set, computed by the planner.}",
@@ -190,7 +199,7 @@ def part_T(num):
             L.append(r"\midrule")
         prev = r.k
         L.append(f"WS $k={int(r.k)}$, $r={r.r:g}$ & {r.clustering:.2f} & {r.two_hop_jaccard:.2f} & {dfc[g]:.2f} & "
-                 f"{cell(gs.loc[g], 1)} & {cell(gi.loc[g], 1)} \\\\")
+                 f"{cell(gs.loc[[g]], 1)} & {cell(gi.loc[[g]], 1)} \\\\")
     L.append(r"\midrule")
     for m in (2, 4, 8):
         q = st[(st.family == "HK") & (st.m == m)]
@@ -213,7 +222,7 @@ def part_T(num):
     ax.axhline(0, color="0.35", ls="--", lw=0.8, zorder=1)
     for f, col, mk, lab in (("WS", BLUE, "o", "Watts--Strogatz"), ("HK", ORANGE, "s", "Holme--Kim")):
         i = fam[fam == f].index
-        e = np.array([ti(gs.loc[g]) for g in i])
+        e = np.array([ti(draws(gs.loc[[g]])) for g in i])
         ax.errorbar(dfc[i], e[:, 0], yerr=[e[:, 0] - e[:, 1], e[:, 2] - e[:, 0]], fmt=mk, color=col, ms=4.2, elinewidth=0.8,
                     capsize=1.5, label=lab.replace("--", "–"), zorder=3)
     ax.set_xlabel("Planned static deficit in $F$ (%)")
@@ -230,16 +239,17 @@ def part_S(num):
     G = {c: gaps(d, *c) for c in cols}
     L = [r"\begin{table}[t]",
          r"\caption{Harder parameter regimes, neutral design: paired difference in spread, percent, mean over 12 jobs per "
-         r"graph and 24 per regime ($\beta\in\{0,0.3\}$, six new parameter draws), with half-widths of 95\% $t$-intervals over jobs.}",
+         r"graph and 24 per regime, with half-widths of 95\% $t$-intervals over the draws (six per graph, each averaged over "
+         r"$\beta\in\{0,0.3\}$).}",
          r"\label{tab:stress}", r"\scriptsize", r"\setlength{\tabcolsep}{2pt}", r"\begin{tabular}{llccccc}", r"\toprule",
          r"Regime & Graph & E2 vs Index+S & E2 vs CI & E2 vs RG$_{64}$ & E2 vs E2-true & E2-true vs RG$_{64}$ \\"]
     for r, lab in (("hetero_q", "Heterogeneous lapse"), ("wc", "Weighted cascade"), ("hetero_both", "Het. edges and lapse")):
         L.append(r"\midrule")
         for g, gl in (("er", "ER"), ("ws_r0.01", "WS $r=0.01$")):
-            L.append(f"{lab if g == 'er' else ''} & {gl} & " + " & ".join(pm(G[c].loc[f"{r}|{g}"]) for c in cols) + r" \\")
+            L.append(f"{lab if g == 'er' else ''} & {gl} & " + " & ".join(pm(G[c].loc[[f"{r}|{g}"]]) for c in cols) + r" \\")
         L.append(" & both & " + " & ".join(pm(G[c][G[c].index.get_level_values(0).str.startswith(r + "|")]) for c in cols) + r" \\")
         for c in cols:
-            num[f"S_{r}_{c}"] = ti(G[c][G[c].index.get_level_values(0).str.startswith(r + "|")])
+            num[f"S_{r}_{c}"] = ti(draws(G[c][G[c].index.get_level_values(0).str.startswith(r + "|")]))
     L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     write("tab_e2_stress.tex", L)
 
@@ -254,9 +264,9 @@ def part_M(num):
     L = [r"\begin{table}[t]",
          r"\caption{Same objective, same selection rule, true parameters: $F$ and its gains estimated from $S$ simulated "
          r"two-round outcomes (MC-$S$) instead of evaluated exactly (E2-true). Gap in spread of MC-$S$ to E2-true, percent, "
-         r"with 95\% $t$-intervals over 8 jobs per graph; the lower rows give the mean over the four graph means with its "
-         r"interval and the mean loss in the exact $F$ of the set chosen by MC-$S$ against the set E2 chooses in the same "
-         r"state. Right: median seconds per run, all planners recomputing every gain after every selection.}",
+         r"with 95\% $t$-intervals over the four draws of a graph, each averaged over $\beta\in\{0,0.3\}$; the lower rows give the mean over the four graph means with its "
+         r"interval and the signed difference in the exact $F$ between the set chosen by MC-$S$ and the set E2 "
+         r"chooses in the same state, in percent (E2 is itself a heuristic for $F$). Right: median seconds per run, all planners recomputing every gain after every selection.}",
          r"\label{tab:matched}", r"\scriptsize", r"\setlength{\tabcolsep}{2pt}", r"\begin{tabular}{lcccrrrr}", r"\toprule",
          r" & \multicolumn{3}{c}{Gap in spread to E2-true} & \multicolumn{4}{c}{Seconds per run} \\",
          r"\cmidrule(lr){2-4}\cmidrule(lr){5-8}",
@@ -264,7 +274,7 @@ def part_M(num):
     G = {s: gaps(d, f"mc{s}", "e2_true") for s in (16, 64, 256)}
     f = lambda v: f"{v:.2f}" if v < 10 else f"{v:.0f}"
     for g, lab in gm:
-        L.append(lab + " & " + " & ".join(cell(G[s].loc[g]) for s in (16, 64, 256)) + " & "
+        L.append(lab + " & " + " & ".join(cell(G[s].loc[[g]]) for s in (16, 64, 256)) + " & "
                  + " & ".join(f(med.loc[g, a]) for a in ("e2_true", "mc16", "mc64", "mc256")) + r" \\")
     L.append(r"\midrule")
     L.append("Four graphs & " + " & ".join(cell(G[s].groupby("graph").mean()) for s in (16, 64, 256)) + r" & & & & \\")
@@ -272,9 +282,9 @@ def part_M(num):
     for s in (16, 64, 256):
         q = dec[dec[algo].astype(str).str.replace("mc", "") == str(s)]
         loss[s] = q.loss_pct.mean()
-        num[f"M_{s}"] = dict(jobs=ti(G[s]), graphs=ti(G[s].groupby("graph").mean()), loss=loss[s], n=len(q),
+        num[f"M_{s}"] = dict(draws=ti(draws(G[s])), graphs=ti(G[s].groupby("graph").mean()), loss=loss[s], n=len(q),
                              same=q.same_set.mean(), ratio=(med[f"mc{s}"] / med.e2_true).round(1).to_dict())
-    L.append("Loss in $F$ (\\%) & " + " & ".join(f"{loss[s]:.2f}" for s in (16, 64, 256)) + r" & & & & \\")
+    L.append("Difference in $F$ & " + " & ".join(sgn(-loss[s]) for s in (16, 64, 256)) + r" & & & & \\")
     L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
     write("tab_e2_matched.tex", L)
 

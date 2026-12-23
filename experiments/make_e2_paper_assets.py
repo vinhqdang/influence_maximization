@@ -474,6 +474,16 @@ def _label(x: str, y: str) -> str:
     return f"{TEX[x]} vs {TEX[y]}"
 
 
+def draw_ci(x: str, y: str) -> tuple[float, float]:
+    """95% interval over parameter draws in part V: the jobs of a graph and trial share p+ and q, so
+    their differences are averaged over beta first."""
+    j = JOBS["V"]
+    w = j.pivot_table(index=["graph", "trial", "beta"], columns="algorithm", values="time_avg_spread")
+    d = (100 * (w[x] / w[y] - 1)).dropna()
+    assert len(d) == N_V
+    return t_ci(d.groupby(["graph", "trial"]).mean().to_numpy())[1:]
+
+
 def build_tab_validation() -> list[str]:
     body = []
     for spec in VAL_ROWS:
@@ -485,7 +495,7 @@ def build_tab_validation() -> list[str]:
         cells = [
             _label(x, y),
             signed(s["mean_job"]),
-            interval_cell(s["job_ci95_lo"], s["job_ci95_hi"]),
+            interval_cell(*draw_ci(x, y)),
             interval_cell(s["graph_ci95_lo"], s["graph_ci95_hi"]),
             pval(s["tost_p"]) if is_rg64 else "--",
         ]
@@ -494,14 +504,15 @@ def build_tab_validation() -> list[str]:
         "Held-out validation (part V): paired difference in time-averaged spread, percent, "
         "of E2 (or E2-true) relative to the named policy, for "
         f"{N_V} jobs on five graphs (trials 4--11, $\\beta\\in\\{{0,0.3\\}}$, $q=0.05$). "
-        "Intervals are 95\\% $t$-intervals over the jobs and over the five graph means; "
+        "Intervals are 95\\% $t$-intervals over the 40 parameter draws (eight per graph, each averaged over $\\beta$) "
+        "and over the five graph means; "
         "the TOST $p$-value tests graph-level equivalence within $\\pm1\\%$ and is given for "
         "RG$_{64}$ rows only."
     )
-    header = [r"Contrast & Mean & Jobs & Graphs & TOST $p$ \\"]
+    header = [r"Contrast & Mean & Draws & Graphs & TOST $p$ \\"]
     return table_env(
         caption, "tab:validation", "lcccc", header, body, wide=True,
-        comments=["Columns: mean paired difference (%), 95% interval over jobs, "
+        comments=["Columns: mean paired difference (%), 95% interval over parameter draws, "
                   "95% interval over the five graph means, TOST p (margin 1%)."],
     )
 

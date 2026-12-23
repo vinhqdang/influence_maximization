@@ -99,8 +99,8 @@ __TAB_neutral__
 \includegraphics[width=0.95\linewidth]{figures/fig_e2_gap_by_graph.pdf}
 \caption{Paired gap in spread of E2, percent, against Index+S and CI with
 the same learning and against RG$_{64}$, which knows the true parameters,
-per graph under the neutral design, with 95\% $t$-intervals over 16
-jobs.}
+per graph under the neutral design, with 95\% $t$-intervals over the four
+parameter draws of a graph.}
 \label{fig:gap}
 \end{figure}
 
@@ -109,8 +109,8 @@ comparison. It separates into three questions.
 
 \textbf{E2 against sampling planners that know the parameters.} With
 learned parameters E2 is $0.28\%$ above RG$_{64}$ over the 18 graphs
-where RG$_{64}$ was run ($[0.02,0.54]$ over graphs), and the two are
-equivalent within $\pm1\%$ ($p<10^{-4}$). The average hides a pattern: E2
+where RG$_{64}$ was run ($[0.02,0.54]$ over graphs), and the mean spreads are
+statistically equivalent within a $\pm1\%$ margin ($p<10^{-4}$). The average hides a pattern: E2
 is ahead on 13 graphs, all synthetic, and behind on the three
 ego-Facebook graphs and the email network, by $0.15$ to $0.60\%$, and on the
 60-node \texttt{small\_sbm} by $0.45\%$. E2 gains on RG$_{64}$ as backfire
@@ -126,7 +126,7 @@ gain over Index+S is $0.55\%$, and its interval over graphs reaches zero
 ($[-0.003,1.10]$). It is $4.6\%$ on ca-GrQc and $2.1\%$ on WS $r=0.01$, and
 below $1\%$ on the other 17 graphs, on two of which, \texttt{small\_sbm} and
 ego-Facebook 686, E2 is behind by $0.6\%$ and $0.4\%$ with intervals over
-jobs that exclude zero. Without
+draws that exclude zero. Without
 ca-GrQc the mean is $0.32\%$ ($[0.03,0.62]$). The gain grows with
 $\beta$, from $0.36\%$ at $\beta=0$ to $0.80\%$ at $\beta=0.5$. Over the plain index
 without the spillover correction the gain is $2.9\%$ ($[0.9,4.9]$), of
@@ -135,7 +135,8 @@ which $18\%$ on ca-GrQc and $7.9\%$ on email-Eu-core.
 \textbf{E2 against the relaxation heuristic, with the same learning.} The
 difference to CI is $0.07\%$ ($[-0.08,0.23]$ over graphs). On 18 graphs it
 is at most $0.2\%$ in either direction, and on \texttt{small\_sbm} E2 is
-$1.3\%$ ahead. The two planners are interchangeable in spread.
+$1.3\%$ ahead. The two planners achieved very similar spread
+on the tested networks.
 
 The minimum group reach of E2 is $1.6$ percentage points above that of
 RG$_{16}$ ($[1.2,1.9]$ over graphs), which uses no reward weights, and
@@ -164,9 +165,10 @@ and the selection rule of E2 and replaces only the exact evaluation by $S$ simul
 two-round outcomes (Table~\ref{tab:matched}). Sampling
 loses $1.09\%$ of the spread with 16 samples, $0.44\%$ with 64 and
 $0.24\%$ with 256; the last interval over graphs includes zero
-($[-0.66,0.19]$). In the exact objective, the sets chosen by sampling are
-$0.76$, $0.24$ and $0.12\%$ worse than the set that E2 chooses in the same
-state. With the same recomputation of all gains after every selection, a
+($[-0.66,0.19]$). The exact objective of the sets chosen by sampling is
+$0.76$, $0.24$ and $0.12\%$ lower on average than that of the set that E2 chooses in the same
+state; this is a signed difference between two heuristics, since the set of E2 need not
+maximise $F$. With the same recomputation of all gains after every selection, a
 run takes 1.6 to 7 times as long as E2-true with 16 samples and 18 to 314
 times with 256. Sampling can therefore reach nearly the same objective value and spread,
 at a cost that exact evaluation removes; the sets themselves differ in $98\%$ of the
@@ -182,13 +184,14 @@ __TAB_rgr__
 RG ranks the candidates once per round. Table~\ref{tab:rgr} adds
 recomputation to it, on four graphs with the original node numbering.
 Recomputation adds $0.27\%$ to the 64-sample planner ($[-0.06,0.60]$ over
-the four graph means), and 256 samples add nothing to 64 on the two
-graphs where we ran them ($-0.01\%$, $[-0.42,0.40]$ over jobs). With the
+the four graph means), and 256 samples add nothing to 64 on average over the two
+graphs where we ran them ($-0.01\%$, $[-0.43,0.41]$ over their eight parameter draws; $+0.37\%$ on the
+main benchmark and $-0.39\%$ on \texttt{small\_sbm}). With the
 true parameters E2 is $0.65\%$ above RGR$_{64}$ ($[0.25,1.06]$ over
 graphs) and $0.52\%$ above RGR$_{256}$ on the two graphs
-($[-0.11,1.15]$ over jobs). With learned parameters E2 is $0.59\%$ below
-RGR$_{64}$ ($[-1.09,-0.08]$ over jobs, $[-2.63,1.46]$ over graphs) and
-$1.21\%$ below RGR$_{256}$ ($[-2.13,-0.29]$ over jobs), and equivalence with
+($[-0.05,1.08]$ over draws). With learned parameters E2 is $0.59\%$ below
+RGR$_{64}$ ($[-2.63,1.46]$ over graphs) and
+$1.21\%$ below RGR$_{256}$ ($[-2.40,-0.02]$ over draws), and equivalence with
 RGR$_{64}$ within $\pm1\%$ is not established ($p=0.28$). E2 is within $0.3\%$ of
 RGR$_{64}$ on three graphs and $2.5\%$ behind on \texttt{small\_sbm}. On
 that graph the original numbering costs E2 $1.2\%$ of its spread
@@ -229,7 +232,7 @@ __TAB_topology__
 experiment. Horizontal axis: mean relative deficit in the two-round
 objective $F$ of the statically ranked set, as computed by the planner.
 Vertical axis: gap in spread between E2 and E2-static, with 95\%
-$t$-intervals over 20 jobs.}
+$t$-intervals over the five parameter draws of a graph.}
 \label{fig:structure}
 \end{figure}
 
@@ -250,7 +253,7 @@ errors clustered by graph, neither coefficient is distinguishable from
 zero ($p=0.59$ and $p=0.92$), and the interaction has the opposite sign. In
 that model the loss decreases with degree ($-0.56$ points per doubling,
 $p=0.03$) and with the budget ratio ($p=0.003$) and increases with $\beta$
-($p<0.001$); $R^2=0.38$. The rank correlation of the loss with the clustering
+($p<0.001$); $R^2=0.38$. The rank correlation over the 30 graphs of this loss, the gap between E2 and E2-static, with the clustering
 coefficient is $0.57$, with the two-hop overlap $0.86$ and with the
 planner's own static deficit $0.91$ (Fig.~\ref{fig:structure}); the
 deficit alone explains $61\%$ of the variance of the cell means.
@@ -294,7 +297,7 @@ Table~\ref{tab:stress} repeats the comparison under three parameter
 regimes. With heterogeneous lapse rates and with weighted-cascade
 probabilities E2 is within $0.3\%$ of RG$_{64}$ on average. With
 heterogeneous edge probabilities and lapse rates together it is $1.4\%$
-behind ($[1.1,1.7]$ over jobs), while with the true parameters it is $0.8\%$ ahead: pooling
+behind ($[1.1,1.7]$ over the 12 parameter draws), while with the true parameters it is $0.8\%$ ahead: pooling
 within in-degree bins cannot represent a two-point mixture of edge
 probabilities at equal degree, and learning costs E2 $2.1\%$ there. The gain over
 Index+S comes from WS $r=0.01$ alone ($1.4$ to $2.1\%$); on ER it is

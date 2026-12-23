@@ -215,10 +215,13 @@ when lapse is frequent relative to backfire.
 \begin{proposition}[Monotone submodularity under bounded backfire]
 \label{prop:bounded}
 For an arc with $\hat p^+_{uj}>0$ let $\rho_{uj}\eqdef\hat r_{uj}/\hat
-p^+_{uj}$, and let $\hat p^-_{uj}=0$ where $\hat p^+_{uj}=0$. If
+p^+_{uj}\ge1$, and let $\hat p^-_{uj}=0$ where $\hat p^+_{uj}=0$. Let
+$\rho_j^{(1)}\ge\rho_j^{(2)}$ be the two largest values of $\rho_{uj}$ over the in-arcs
+of $j$ with $\hat p^+_{uj}>0$; a value that does not exist, because $j$ has fewer than two such arcs,
+is set to $1$. If
 \begin{equation}
 \label{eq:bounded}
-(1-\hat q_j)\,\max_{u\in N_{\mathrm{in}}(j)}\rho_{uj}^2\;\le\;1
+(1-\hat q_j)\,\rho_j^{(1)}\rho_j^{(2)}\;\le\;1
 \qquad\text{for every } j \text{ with } \omega_j>0,
 \end{equation}
 then $Z\mapsto F(\mathbf 1_Z)$ is monotone and submodular from every
@@ -237,9 +240,10 @@ in which only $j$ is active.
 Since $\hat r\ge\hat p^+$, $\Pi^\pm\le\Pi^+$ for products over the same
 nodes, and $x_j\le1$. The bracket in Eq.~(\ref{eq:mixed}) is therefore at
 most $\hat p^+_{uj}\hat p^+_{vj}\Pi^+_{j\setminus uv}\big[(1-\hat
-q_j)\rho_{uj}\rho_{vj}-1\big]\le0$, and the other two terms are
+q_j)\rho_{uj}\rho_{vj}-1\big]$ if both probabilities are positive, and zero otherwise. The bound is non-positive because $u\ne v$ gives
+$\rho_{uj}\rho_{vj}\le\rho_j^{(1)}\rho_j^{(2)}$, and the other two terms are
 non-positive, so all mixed partials are non-positive and $F$ is
-submodular by Eq.~(\ref{eq:second-difference}). Because $\rho\ge1$,
+submodular by Eq.~(\ref{eq:second-difference}). Because $\rho_j^{(2)}\ge1$,
 Eq.~(\ref{eq:bounded}) implies $(1-\hat q_j)\rho_{vj}\le1$, so the
 bracket in Eq.~(\ref{eq:g}) is at least $\hat p^+_{vj}\Pi^+_{j\setminus
 v}\big[1-(1-\hat q_j)\rho_{vj}\big]\ge0$, every $g_v$ is
@@ -259,10 +263,12 @@ Section~\ref{sec:results} with $\beta\ge0.1$ and $q=0.05$. Its use there is
 different: an estimator that keeps every estimate positive returns a small
 $\hat\beta$ when there is no backfire, and Eq.~(\ref{eq:bounded}) can be
 checked on the estimates, at the cost of one pass over the arcs, to
-certify the round at hand, as far as the estimates are right. In the runs
+certify the round at hand, as far as the estimates are right. We computed this certificate after the runs, for the first
+tie-breaking order of each job. At the last
+decision $\omega=0$, so that $F$ is modular and the condition is void. In the runs
 of Section~\ref{sec:results-neutral}, where the true lapse rate violates
 Eq.~(\ref{eq:bounded-simple}) as soon as $\beta\ge0.15$, the condition held on the
-estimates in $93\%$ of the decisions of E2 when $\beta=0$, and in $7\%$ when
+estimates in $93\%$ of the other 30 decisions of E2 when $\beta=0$, and in $7\%$ when
 $\beta\ge0.15$, almost all of them the first two decisions, where the
 estimates still rest on the prior.
 

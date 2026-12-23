@@ -82,8 +82,8 @@ def table_R(num):
     cons = ["e2 vs rgr64", "e2_true vs rgr64", "rgr64 vs rg64", "e2 vs rg64"]
     L = [r"\begin{table}[t]",
          r"\caption{Sampling greedy with recomputed gains (RGR$_{64}$, true parameters): paired difference in "
-         r"time-averaged spread, percent, with 95\% $t$-intervals over eight jobs per graph ($\beta\in\{0,0.3\}$, trials "
-         r"4--7), and seconds per run measured in one batch. The last row gives the mean over the four graph means with "
+         r"time-averaged spread, percent, with 95\% $t$-intervals over the four draws of a graph (trials 4--7), each averaged over "
+         r"$\beta\in\{0,0.3\}$, and seconds per run measured in one batch. The last row gives the mean over the four graph means with "
          r"its $t$-interval. The design was fixed before the runs.}",
          r"\label{tab:rgr}", r"\scriptsize", r"\setlength{\tabcolsep}{2pt}",
          r"\begin{tabular}{lccccrrr}", r"\toprule",
@@ -92,11 +92,13 @@ def table_R(num):
          r"\cmidrule(lr){6-8}",
          r"Graph &  &  &  &  & E2 & RG$_{64}$ & RGR$_{64}$ \\", r"\midrule"]
     jb = pd.read_csv(os.path.join(SRC, "R", "jobs.csv"))
+    wide = jb.pivot_table(index=["graph", "trial", "beta"], columns="algorithm", values="time_avg_spread")
     for g, lab in graphs:
         cells = []
         for c in cons:
-            r = p[(p.group == g) & (p.contrast == c)].iloc[0]
-            cells.append(f"\\begin{{tabular}}[t]{{@{{}}c@{{}}}}{sgn(r.mean_job)}\\\\{{}}{iv(r.job_ci95_lo, r.job_ci95_hi)}\\end{{tabular}}")
+            a, b = c.split(" vs ")
+            m, lo, hi = ti((100 * (wide[a] / wide[b] - 1)).loc[g].groupby("trial").mean())   # one value per draw
+            cells.append(f"\\begin{{tabular}}[t]{{@{{}}c@{{}}}}{sgn(m)}\\\\{{}}{iv(lo, hi)}\\end{{tabular}}")
         t = jb[jb.graph == g].groupby("algorithm").runtime_s.mean()
         num[f"R_time_{g}"] = t.round(2).to_dict()
         L.append(f"{lab} & " + " & ".join(cells) + f" & {t['e2']:.2f} & {t['rg64']:.1f} & {t['rgr64']:.0f} \\\\")

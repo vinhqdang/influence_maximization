@@ -1,5 +1,5 @@
 \begin{table}[t]
-\caption{Controlled topology, $n=500$, neutral design: gap of E2 to E2-static and to Index+S, percent, with 95\% $t$-intervals over 20 jobs per graph ($\beta\in\{0,0.3\}$, $B\in\{50,100\}$, five trials). WS: Watts--Strogatz with mean degree $k$ and rewiring $r$. The 15 Holme--Kim graphs ($m$ arcs per new node, triangle probability $p_\triangle\in\{0,0.25,0.5,0.75,1\}$) are summarised by $m$: range of the structural measures and mean, with the interval over the five graphs. Deficit: loss in $F$ of the statically ranked set, computed by the planner.}
+\caption{Controlled topology, $n=500$, neutral design: gap of E2 to E2-static and to Index+S, percent, with 95\% $t$-intervals over the five draws of a graph, each averaged over $\beta\in\{0,0.3\}$ and $B\in\{50,100\}$ (20 jobs per graph). WS: Watts--Strogatz with mean degree $k$ and rewiring $r$. The 15 Holme--Kim graphs ($m$ arcs per new node, triangle probability $p_\triangle\in\{0,0.25,0.5,0.75,1\}$) are summarised by $m$: range of the structural measures and mean, with the interval over the five graphs. Deficit: loss in $F$ of the statically ranked set, computed by the planner.}
 \label{tab:topology}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -7,23 +7,23 @@
 \toprule
 Graph & Clustering & \shortstack{Two-hop\\Jaccard} & Deficit & E2 vs E2-static & E2 vs Index+S \\
 \midrule
-WS $k=4$, $r=0$ & 0.50 & 0.24 & 0.72 & $+3.5$ [3.0, 4.0] & $+3.1$ [2.6, 3.5] \\
-WS $k=4$, $r=0.01$ & 0.49 & 0.23 & 0.60 & $+3.4$ [2.9, 3.9] & $+3.5$ [2.9, 4.1] \\
-WS $k=4$, $r=0.05$ & 0.42 & 0.20 & 0.69 & $+2.9$ [2.6, 3.3] & $+2.5$ [2.2, 2.8] \\
-WS $k=4$, $r=0.2$ & 0.27 & 0.15 & 0.53 & $+1.6$ [1.2, 2.0] & $+1.1$ [0.7, 1.6] \\
-WS $k=4$, $r=1$ & 0.01 & 0.11 & 0.24 & $+0.8$ [0.5, 1.1] & $+0.9$ [0.7, 1.2] \\
+WS $k=4$, $r=0$ & 0.50 & 0.24 & 0.72 & $+3.5$ [3.2, 3.9] & $+3.1$ [2.7, 3.5] \\
+WS $k=4$, $r=0.01$ & 0.49 & 0.23 & 0.60 & $+3.4$ [3.0, 3.8] & $+3.5$ [2.8, 4.2] \\
+WS $k=4$, $r=0.05$ & 0.42 & 0.20 & 0.69 & $+2.9$ [2.6, 3.3] & $+2.5$ [2.2, 2.7] \\
+WS $k=4$, $r=0.2$ & 0.27 & 0.15 & 0.53 & $+1.6$ [1.2, 1.9] & $+1.1$ [0.8, 1.5] \\
+WS $k=4$, $r=1$ & 0.01 & 0.11 & 0.24 & $+0.8$ [0.7, 0.9] & $+0.9$ [0.6, 1.3] \\
 \midrule
-WS $k=8$, $r=0$ & 0.64 & 0.30 & 0.77 & $+2.0$ [1.8, 2.2] & $+1.6$ [1.3, 1.8] \\
-WS $k=8$, $r=0.01$ & 0.62 & 0.27 & 0.77 & $+2.3$ [2.1, 2.6] & $+2.1$ [1.8, 2.4] \\
-WS $k=8$, $r=0.05$ & 0.56 & 0.21 & 0.95 & $+2.3$ [2.1, 2.6] & $+1.7$ [1.5, 2.0] \\
+WS $k=8$, $r=0$ & 0.64 & 0.30 & 0.77 & $+2.0$ [1.7, 2.3] & $+1.6$ [1.2, 1.9] \\
+WS $k=8$, $r=0.01$ & 0.62 & 0.27 & 0.77 & $+2.3$ [2.0, 2.7] & $+2.1$ [1.9, 2.3] \\
+WS $k=8$, $r=0.05$ & 0.56 & 0.21 & 0.95 & $+2.3$ [2.0, 2.7] & $+1.7$ [1.5, 1.9] \\
 WS $k=8$, $r=0.2$ & 0.35 & 0.11 & 0.48 & $+1.1$ [0.9, 1.3] & $+0.8$ [0.5, 1.1] \\
-WS $k=8$, $r=1$ & 0.01 & 0.06 & 0.18 & $+0.3$ [0.1, 0.5] & $+0.3$ [0.0, 0.5] \\
+WS $k=8$, $r=1$ & 0.01 & 0.06 & 0.18 & $+0.3$ [0.1, 0.5] & $+0.3$ [$-0.0$, 0.5] \\
 \midrule
 WS $k=16$, $r=0$ & 0.70 & 0.34 & 0.72 & $+1.1$ [0.8, 1.3] & $+0.9$ [0.7, 1.1] \\
-WS $k=16$, $r=0.01$ & 0.68 & 0.29 & 0.62 & $+0.9$ [0.7, 1.2] & $+0.7$ [0.4, 0.9] \\
-WS $k=16$, $r=0.05$ & 0.60 & 0.18 & 0.63 & $+0.9$ [0.6, 1.2] & $+0.5$ [0.3, 0.8] \\
+WS $k=16$, $r=0.01$ & 0.68 & 0.29 & 0.62 & $+0.9$ [0.8, 1.1] & $+0.7$ [0.4, 0.9] \\
+WS $k=16$, $r=0.05$ & 0.60 & 0.18 & 0.63 & $+0.9$ [0.7, 1.1] & $+0.5$ [0.4, 0.6] \\
 WS $k=16$, $r=0.2$ & 0.38 & 0.08 & 0.31 & $+0.4$ [0.2, 0.7] & $+0.3$ [0.1, 0.5] \\
-WS $k=16$, $r=1$ & 0.03 & 0.04 & 0.12 & $+0.1$ [$-0.0$, 0.2] & $-0.0$ [$-0.1$, 0.1] \\
+WS $k=16$, $r=1$ & 0.03 & 0.04 & 0.12 & $+0.1$ [$-0.1$, 0.3] & $-0.0$ [$-0.2$, 0.2] \\
 \midrule
 HK $m=2$ (5 graphs) & 0.04--0.75 & 0.14--0.18 & 0.10--0.13 & $+0.4$ [0.2, 0.6] & $+0.3$ [0.0, 0.5] \\
 HK $m=4$ (5 graphs) & 0.05--0.51 & 0.07--0.10 & 0.03--0.09 & $+0.2$ [0.1, 0.3] & $+0.2$ [0.1, 0.3] \\

@@ -30,9 +30,9 @@ E2 replaces a closure, a
 Frank--Wolfe loop and a rounding rule with three design parameters by an
 exact objective and a greedy rule with none, has a constant-factor
 guarantee for its per-round problem when backfire is absent or small
-relative to lapse, and does
-not fail on small budgets, where rounding by ratio loses up to $33\%$
-of the optimum. Against a sampler of the same objective the case is one of cost:
+relative to lapse, and has much smaller
+small-budget failures than the alternative heuristics: its worst case on the fresh instances is
+$97.0\%$ of the optimum, against $67\%$ for CI. Against a sampler of the same objective the case is one of cost:
 256 samples give nearly the same objective value and spread at 18 to 314 times the
 runtime.
 
@@ -44,8 +44,8 @@ E2 made a clear difference on two graphs, the collaboration network
 ca-GrQc ($4.6\%$) and a near-lattice ($2.1\%$), and on sparse
 near-lattices in the controlled experiment ($0.5$--$3.5\%$).
 On scale-free graphs it is worth $0.15\%$ at any clustering
-coefficient. The planner's own estimate of the loss from a static ranking tracks this gain across
-graphs (rank correlation $0.83$ over the 30 controlled graphs). Our pre-stated linear
+coefficient. The planner's own static deficit tracks this gain over Index+S (rank correlation $0.83$ over
+the 30 controlled graphs), slightly less closely than the gain over E2-static ($0.91$). Our pre-stated linear
 model in clustering and degree was not supported, so we do not offer a
 structural rule. A practitioner who does not
 know the structure in advance can use E2 throughout at about twice the
@@ -90,8 +90,9 @@ lookahead.
   price.
 \item \emph{Guarantees.} The greedy guarantee concerns the per-round
   two-round problem, not the campaign, and holds when the parameters
-  given to the planner satisfy Eq.~(\ref{eq:bounded}), which excludes the
-  settings of Section~\ref{sec:results-neutral} with backfire. Outside that region the
+  given to the planner satisfy Eq.~(\ref{eq:bounded}), which the
+  true parameters of the settings of Section~\ref{sec:results-neutral} with backfire do not. On the
+  estimates it held there mostly in the first two decisions and, trivially, at the last. Outside that region the
   objective need not be submodular
   (Proposition~\ref{prop:interaction}) and the selection rule is a
   heuristic that we verified on small instances. A bound that degrades
@@ -108,9 +109,11 @@ lookahead.
   earlier batteries were known.
 \item \emph{Comparators.} RG$_{16}$ and RG$_{64}$ know the true
   parameters and use no reward weights. RG$_{64}$ was not run on ca-GrQc,
-  the graph on which E2 gains most over Index+S, for its runtime. Equivalence with
-  RG$_{64}$ is claimed within $\pm1\%$, a margin that we chose,
-  and does not hold in the regime with heterogeneous edges. The sampling
+  the graph on which E2 gains most over Index+S, for its runtime. Statistical equivalence with
+  RG$_{64}$ is claimed for the mean over the 18 tested graphs, within a margin of
+  $\pm1\%$ that we chose; it is not claimed for single graphs and does not hold in the
+  regime with heterogeneous edges. The per-graph intervals rest on four to eight
+  draws. The sampling
   greedy that recomputes gains was run on four graphs only and on the
   original numbering; with learned
   parameters E2 is not shown equivalent to it. We did not
@@ -143,23 +146,20 @@ action on the rest of the network changes sign with the neighbours'
 states and the spread need not be submodular. We showed that the expected
 weighted spread two rounds ahead is nevertheless exact and cheap: it is
 multilinear in the first-round actions, its gradient is the vector of
-exact marginal gains, and the sign of the interaction between two
-actions has a closed form, never positive when backfire is absent or small
-relative to lapse, and possibly positive otherwise. A policy that selects actions by two greedy passes on
+exact marginal gains, and the interaction between two
+actions has a closed form and is never positive when backfire is absent or small
+relative to lapse. A policy that selects actions by two greedy passes on
 these exact gains, with a terminal value from an indexable per-node problem and
 structured pooled learning attains $99.8\%$ of the optimum on 360 fresh
 small instances with known parameters and $97.0\%$ at worst, where each
-of the other heuristics has cases below $75\%$; is equivalent within $1\%$ to
-a 64-sample planner that knows the parameters on 18 graphs, at a median of $1/36$ of
-its runtime; and takes $4$\,s per decision on $10^5$ nodes. On four graphs with the original node numbering it is, with known
-parameters, $0.65\%$ above a 64-sample planner that recomputes
-gains after every selection and that needs approximately 64 to
-1{,}800 times the runtime of E2; with learned parameters E2
-is not shown equivalent to that planner. Under random tie-breaking common to all policies, E2 matches the spread
-of a relaxation heuristic with the same learning without exceeding it, and its gain over a
+of the other heuristics has cases below $75\%$. Its mean spread over 18 graphs is
+statistically equivalent, within a $\pm1\%$ margin, to that of
+a 64-sample planner that knows the parameters, at a median of $1/36$ of
+its runtime, and it takes $4$\,s per decision on $10^5$ nodes. It is not shown
+equivalent to a sampling planner that recomputes gains after every selection. With the same
+learning it matches the spread of a relaxation heuristic, and its gain over a
 per-node index with a spillover correction is
-$0.55\%$ on average over 19 graphs, with an interval that reaches zero, and
-below $1\%$ on 17 of them.
+$0.55\%$ on average over 19 graphs, with an interval that reaches zero.
 The next steps are learning from state transitions only, tests under
 model misspecification and on field data, a selection rule with an
 exchange step, a guarantee that degrades with the size of the positive interactions, and an experiment that separates neighbourhood overlap from
