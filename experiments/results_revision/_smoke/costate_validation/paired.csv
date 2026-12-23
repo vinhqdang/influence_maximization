@@ -1,0 +1,21 @@
+graph,contrast,unit,n_jobs,mean_value,ci95_lo,ci95_hi
+er,ci_eb vs rg16,percent,1,1.2207974705779006,nan,nan
+er,ci_eb vs rg64,percent,1,1.2563697065542194,nan,nan
+er,ci_eb vs rg16_est_eb,percent,1,1.8199487587242709,nan,nan
+er,ci_eb vs rg16_est,percent,1,3.913082679650175,nan,nan
+er,ci_eb vs mf_s,percent,1,3.6700548709184195,nan,nan
+er,ci_eb vs mf_s_eb,percent,1,0.43572984749455834,nan,nan
+er,ci_true vs rg16,percent,1,2.1254171789917433,nan,nan
+er,ci_true vs rg64,percent,1,2.1613073273589998,nan,nan
+er,mf_s_eb vs rg16,percent,1,0.7816616897944774,nan,nan
+er,runtime rg16_est_eb / ci_eb,ratio_of_job_runtimes,1,13.984989672851395,nan,nan
+ALL,ci_eb vs rg16,percent,1,1.2207974705779006,nan,nan
+ALL,ci_eb vs rg64,percent,1,1.2563697065542194,nan,nan
+ALL,ci_eb vs rg16_est_eb,percent,1,1.8199487587242709,nan,nan
+ALL,ci_eb vs rg16_est,percent,1,3.913082679650175,nan,nan
+ALL,ci_eb vs mf_s,percent,1,3.6700548709184195,nan,nan
+ALL,ci_eb vs mf_s_eb,percent,1,0.43572984749455834,nan,nan
+ALL,ci_true vs rg16,percent,1,2.1254171789917433,nan,nan
+ALL,ci_true vs rg64,percent,1,2.1613073273589998,nan,nan
+ALL,mf_s_eb vs rg16,percent,1,0.7816616897944774,nan,nan
+ALL,runtime rg16_est_eb / ci_eb,ratio_of_job_runtimes,1,13.984989672851395,nan,nan

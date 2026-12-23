@@ -1,0 +1,11 @@
+graph,contrast,unit,n_jobs,mean_value,ci95_lo,ci95_hi
+er,ci_eb vs rg16,percent,1,-0.6761442441054151,nan,nan
+er,ci_eb vs rg16_est_eb,percent,1,1.6771674505280003,nan,nan
+er,ci_eb vs mf_s,percent,1,1.0583877227024165,nan,nan
+er,ci_true vs rg16,percent,1,1.8550624133148383,nan,nan
+er,runtime rg16_est_eb / ci_eb,ratio_of_job_runtimes,1,14.254124174741408,nan,nan
+ALL,ci_eb vs rg16,percent,1,-0.6761442441054151,nan,nan
+ALL,ci_eb vs rg16_est_eb,percent,1,1.6771674505280003,nan,nan
+ALL,ci_eb vs mf_s,percent,1,1.0583877227024165,nan,nan
+ALL,ci_true vs rg16,percent,1,1.8550624133148383,nan,nan
+ALL,runtime rg16_est_eb / ci_eb,ratio_of_job_runtimes,1,14.254124174741408,nan,nan
