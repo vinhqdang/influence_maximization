@@ -1,0 +1,10 @@
+{
+  "n_instances": 2,
+  "T": 6,
+  "B": 5,
+  "gamma_planner": 0.9,
+  "dp_objective": "undiscounted sum over T=6 decision rounds of the number of active nodes after each round",
+  "planner_finite_convention": "call index t = round t (0..T-1), total_rounds = T, R = T-1-t",
+  "max_abs_diff_index_gap_vs_stored_best2": 0.0,
+  "seconds": 1.095522403717041
+}

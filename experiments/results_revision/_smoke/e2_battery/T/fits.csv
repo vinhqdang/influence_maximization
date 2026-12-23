@@ -1,0 +1,7 @@
+series,exponent,n_points,n_min
+e2_end_to_end_median_s,nan,0,1000
+e2_planner_only_median_s,nan,0,1000
+e2_estimator_only_median_s,nan,0,1000
+mfs_db_end_to_end_median_s,nan,0,1000
+mfs_db_planner_only_median_s,nan,0,1000
+mfs_db_estimator_only_median_s,nan,0,1000

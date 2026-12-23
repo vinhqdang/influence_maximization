@@ -1,0 +1,19 @@
+part,set,group,contrast,unit,n_jobs,n_graphs,mean_job,job_ci95_lo,job_ci95_hi,graph_mean_of_means,graph_ci95_lo,graph_ci95_hi,tost_margin_pct,tost_p_lower,tost_p_upper,tost_p
+V,V,ALL,e2 vs rg16_est_db,percent,1,1,0.5252181972657723,nan,nan,nan,nan,nan,,nan,nan,nan
+V,V,er,e2 vs rg16_est_db,percent,1,1,0.5252181972657723,nan,nan,,,,,,,
+V,V,ALL,e2 vs ci_db,percent,1,1,-1.3791013109039925,nan,nan,nan,nan,nan,,nan,nan,nan
+V,V,er,e2 vs ci_db,percent,1,1,-1.3791013109039925,nan,nan,,,,,,,
+V,V,ALL,e2 vs mfs_db,percent,1,1,-0.3140318627450998,nan,nan,nan,nan,nan,,nan,nan,nan
+V,V,er,e2 vs mfs_db,percent,1,1,-0.3140318627450998,nan,nan,,,,,,,
+V,V,ALL,e2 vs mf_db,percent,1,1,1.2131580993856417,nan,nan,nan,nan,nan,,nan,nan,nan
+V,V,er,e2 vs mf_db,percent,1,1,1.2131580993856417,nan,nan,,,,,,,
+V,V,ALL,e2 vs e2_static,percent,1,1,0.7977075588599761,nan,nan,nan,nan,nan,,nan,nan,nan
+V,V,er,e2 vs e2_static,percent,1,1,0.7977075588599761,nan,nan,,,,,,,
+V,V,ALL,e2 vs e2_eb,percent,1,1,-0.7019150072480346,nan,nan,nan,nan,nan,,nan,nan,nan
+V,V,er,e2 vs e2_eb,percent,1,1,-0.7019150072480346,nan,nan,,,,,,,
+V,V,ALL,e2 vs e2_beta11,percent,1,1,4.504576842781433,nan,nan,nan,nan,nan,,nan,nan,nan
+V,V,er,e2 vs e2_beta11,percent,1,1,4.504576842781433,nan,nan,,,,,,,
+V,V,ALL,e2 vs mfs_db,percentage_points,1,1,-0.12633624878523042,nan,nan,nan,nan,nan,,nan,nan,nan
+V,V,er,e2 vs mfs_db,percentage_points,1,1,-0.12633624878523042,nan,nan,,,,,,,
+V,V,ALL,e2 vs ci_db,percentage_points,1,1,-1.0227720431802423,nan,nan,nan,nan,nan,,nan,nan,nan
+V,V,er,e2 vs ci_db,percentage_points,1,1,-1.0227720431802423,nan,nan,,,,,,,

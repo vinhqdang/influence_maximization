@@ -1,0 +1,13 @@
+part,set,group,contrast,unit,n_jobs,n_graphs,mean_job,job_ci95_lo,job_ci95_hi,graph_mean_of_means,graph_ci95_lo,graph_ci95_hi,tost_margin_pct,tost_p_lower,tost_p_upper,tost_p
+S,hetero_q,ALL,e2 vs mfs_db,percent,1,1,-0.9312445604873794,nan,nan,nan,nan,nan,,nan,nan,nan
+S,hetero_q,er,e2 vs mfs_db,percent,1,1,-0.9312445604873794,nan,nan,,,,,,,
+S,wc,ALL,e2 vs mfs_db,percent,1,1,-0.35560263297268585,nan,nan,nan,nan,nan,,nan,nan,nan
+S,wc,er,e2 vs mfs_db,percent,1,1,-0.35560263297268585,nan,nan,,,,,,,
+S,hetero_both,ALL,e2 vs mfs_db,percent,1,1,-0.086820628581346,nan,nan,nan,nan,nan,,nan,nan,nan
+S,hetero_both,er,e2 vs mfs_db,percent,1,1,-0.086820628581346,nan,nan,,,,,,,
+S,hetero_q,ALL,e2 vs mfs_db,percentage_points,1,1,-0.8406599370454959,nan,nan,nan,nan,nan,,nan,nan,nan
+S,hetero_q,er,e2 vs mfs_db,percentage_points,1,1,-0.8406599370454959,nan,nan,,,,,,,
+S,wc,ALL,e2 vs mfs_db,percentage_points,1,1,-0.7528957528957325,nan,nan,nan,nan,nan,,nan,nan,nan
+S,wc,er,e2 vs mfs_db,percentage_points,1,1,-0.7528957528957325,nan,nan,,,,,,,
+S,hetero_both,ALL,e2 vs mfs_db,percentage_points,1,1,0.022597679347124977,nan,nan,nan,nan,nan,,nan,nan,nan
+S,hetero_both,er,e2 vs mfs_db,percentage_points,1,1,0.022597679347124977,nan,nan,,,,,,,

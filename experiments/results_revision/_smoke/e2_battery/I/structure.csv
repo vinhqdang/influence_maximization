@@ -1,0 +1,3 @@
+graph,n_nodes,n_edges,avg_clustering_undirected,mean_in_degree,mean_jaccard_in_neighbourhood_2hop,n_pairs_total_2hop,n_pairs_used,n_pairs_jaccard,realised_gap_pct_e2_vs_static_mean,n_jobs_gap,planned_static_deficit_pct_mean,n_e2_runs
+main_study_fullbudget,120,422,0.027156084656084656,3.5166666666666666,0.1175395605615386,910,910,910,,0,,0
+small_sbm,60,164,0.029444444444444443,2.7333333333333334,0.1557779965722204,277,277,277,,0,,0

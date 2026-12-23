@@ -1,0 +1,7 @@
+series,exponent,n_points,n_min
+e2_end_to_end_median_s,1.9072075704965037,5,1000
+e2_planner_only_median_s,1.9783360961035952,5,1000
+e2_estimator_only_median_s,1.1738707490593774,5,1000
+mfs_db_end_to_end_median_s,1.180995907843292,5,1000
+mfs_db_planner_only_median_s,1.1461560282221626,5,1000
+mfs_db_estimator_only_median_s,1.235197729410038,5,1000
