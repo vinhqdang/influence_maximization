@@ -62,16 +62,12 @@ ranking within the round, not a greedy algorithm that re-evaluates
 marginal gains, which would cost a factor of the number of selections
 more. RG$_{16}$ and RG$_{64}$
 use the \emph{true} parameters with 16 and 64 samples and serve as
-oracle references. RG$_{16}$ is the reference against which gaps were
-stored for all 19 graphs, but it is a weak one: its 16-sample scores are
-noisy and it spends about 95 of 100 budget units on average, and
-RG$_{64}$ is $1.1\%$ above it. RG maximises the number of active nodes and
+oracle references. RG$_{16}$ is a weak reference: its 16-sample scores are
+noisy and it spends about 95 of 100 budget units on average. RG maximises the number of active nodes and
 uses no reward weights, whereas the other policies
 maximise the weighted objective with $\alpha=0$; we compare all of them
 on the unweighted spread, which favours RG if anything, and the
-min-group reach comparison with RG is not like for like. RG$_{16}$-est runs the same planner on
-the structured pooled estimates; it is the deployable planner of the
-same kind. A three-
+min-group reach comparison with RG is not like for like. A three-
 or four-round lookahead did not improve RG in a pilot.
 
 \section{Experimental design}
@@ -84,26 +80,55 @@ __GRAPHS_TABLE__
 \textbf{Budget, horizon and metrics.} The per-round budget is $B=100$ on
 the main benchmark, the real graphs and the $n=500$ families, and is
 scaled with size on the other synthetic graphs
-(Appendix~\ref{app:settings}); the campaign lasts $T=30$ rounds, CONVERT
-costs $c_C=5$ and MAINTAIN $c_M=1$, and all nodes start inactive. The
+(Appendix~\ref{app:settings}); CONVERT
+costs $c_C=5$ and MAINTAIN $c_M=1$, and all nodes start inactive. In the
+notation of Section~\ref{sec:index-short} a campaign on these graphs has
+$T=31$ decisions, $t=0,\dots,30$, each with budget $B$, so $31B$ in total.
+The first decision acts on an empty network and is a warm-up for the
+metric: the spread is averaged over the 30 states $A_2,\dots,A_{31}$
+that follow the other decisions. The terminal value of E2 counts the
+31 decisions, so no reward is assigned after the last one. The planner
+itself also values the state $A_1$, which the metric omits; this is the
+same for all policies. On the small instances with a computable optimum
+there is no warm-up: $T$ decisions are made and all $T$ states that
+follow them count. The
 discount is $\gamma=0.9$ and the welfare exponent is $\alpha=0$
 (proportional fairness) unless stated. Metrics are the time-averaged
 number of active nodes (spread), the minimum over groups of the
 time-averaged reach fraction (min-group reach), and wall-clock time on 4
 virtual CPUs (Intel Xeon, 2.3\,GHz), 15\,GB RAM, no GPU, Python 3.13 and
-NumPy 2.5, one thread per process and three processes. For a
+NumPy 2.5, one thread per process.
+
+\textbf{Neutral design.} A policy that ranks nodes has to break ties, and
+with equal parameters ties are frequent. All our policies take the lowest
+internal node index. An earlier round of experiments showed that this is not innocuous:
+the Watts--Strogatz generator numbers the nodes along the ring, so that
+policies that rank once per round select blocks of adjacent nodes, and
+their deficit to E2 was inflated (Appendix~\ref{app:labels}). The
+comparisons of Sections~\ref{sec:results-neutral},
+\ref{sec:results-topology} and~\ref{sec:results-stress} therefore use the
+following design. A job is one graph, one $\beta$ and one draw of the
+parameters; topology, groups, $p_{uv}$, $q_v$ and the initial state are fixed
+within a job. Three tie-breaking orders are drawn uniformly at random for
+each job and are the same for every policy, and the value of a policy is its mean
+over the three. The environment uses common random numbers attached to
+the identity of each arc and node in each round, so all policies and all
+orders face the same realised trials. RG$_{16}$, RG$_{64}$ and the sampler
+of Section~\ref{sec:results-matched} are run on the first order only and
+compared with E2 on that order. In the all-graph and topology experiments a fourth run with the original node index
+as the order isolates the effect of the numbering.
+
+\textbf{Statistics.} For a
 method $X$ and a reference $Y$ the gap is $(X-Y)/Y$ in spread, computed
-per job, where a job is one graph, one value of $\beta$ and one trial,
-and $X$ and $Y$ share the trial's parameters; policies with the same
-learning also share the simulator seed, while the sampling planners use
-a different random stream. We report
+per job. We report
 the mean gap with a 95\% $t$-interval over jobs within a graph, and over
 the per-graph means when pooling graphs, since the graph is then the
 independent unit. An interval that contains zero is not evidence that
 two methods are equivalent; where we claim equivalence we use two
 one-sided tests on the graph means with a margin of $\pm1\%$ of the
-spread; the margin is our choice and was not preregistered. No correction is made for the number of
-comparisons.
+spread. The margin is our choice; it was fixed before the runs of the
+neutral design but after earlier runs had been seen. No correction is
+made for the number of comparisons.
 
 \textbf{Configuration and its selection.} E2 has no numerical design
 parameter beyond the pooling grid and the bin rule of
@@ -112,82 +137,64 @@ Three pilot runs compared about twenty variants (selection rule, how
 often gains are recomputed, a local search, terminal value, four pooling
 schemes) on \emph{development trials}: trials 0--3 of five synthetic
 graphs (ER, WS $r=0.2$, WS $r=0.01$, CM $\nu=2.5$ and the main
-benchmark) and trials 0--1 of the five real graphs, and on the small
-instances of experiment (iv). The form of Section~\ref{sec:twostep} was
+benchmark) and trials 0--1 of the five real graphs, and on the 80 small
+instances of experiment (i). The form of Section~\ref{sec:twostep} was
 then frozen, and everything reported below uses it. CI was configured
 earlier on trials 0--3 of the same five synthetic graphs.
 
-\textbf{Experiments.} (i) \emph{Held-out validation}: the five
-synthetic pilot graphs, $\beta\in\{0,0.3\}$, trials 4--11, which were
-not used in the pilots that fixed the form of E2 (80 jobs). They are not
-untouched: the same trials had been used earlier to validate CI, and
-those results (CI not distinguishable from RG$_{64}$, and a gain over Index+S on WS
-$r=0.01$ only) were known when E2 was designed; the RG runs of these
-jobs are stored from an earlier batch on the same machine. (ii)
-\emph{All graphs}: the 19 control graphs with the stored $\beta$ sweeps,
-against stored runs of RG$_{16}$ and, on nine graphs, RG$_{64}$. There
-are two trial sets: the first four stored trials of every graph (two
-trials and four $\beta$ values on ca-GrQc), 336 jobs, which include the
-development trials; and trials 4--7 on the eight graphs for which stored
-references exist, 132 jobs, none of which was used in design. A
-reproduction check re-ran stored policies through the same harness and
-matched the stored values exactly. (iii)
-\emph{Harder parameter regimes} on ER and WS $r=0.01$, 24 jobs
-each (trials 4--9): lapse rates drawn per node from $\{0.01,0.05,0.15\}$ with
-probabilities $(0.4,0.4,0.2)$; weighted-cascade probabilities
-$p_{uv}=\min\{0.95,1.5/d_v\}$; and a two-point mixture in which each
-edge probability is multiplied by $0.25$ or $1.75$, combined with the
-heterogeneous lapse rates. (iv) \emph{Exact optimum}: 80 graphs of six
+\textbf{Experiments.} Experiments (ii)--(vii) were designed after E2 was
+frozen. Their instances, policies, outcomes and analyses were written
+down and committed to the public repository before they were run;
+analyses added afterwards are marked.
+\begin{enumerate}
+\item[(i)] \emph{Exact optimum, development set}: 80 graphs of six
 and eight nodes ($T=6$, $B=5$), where the optimal policy is computed by
 dynamic programming and every policy is evaluated exactly, with known
-parameters and $\alpha=1$; the objective there is the undiscounted
-number of active nodes over the six rounds. (v) \emph{Scaling}: seconds
-per decision on Barab\'asi--Albert graphs of $10^3$ to $10^5$ nodes with
-a budget proportional to $n$. (vi) \emph{Structure}: for each graph, the
-clustering coefficient, the mean in-degree and the mean Jaccard overlap
-of the in-neighbourhoods of nodes at distance at most two, against the
-loss from not recomputing gains.
-
-\textbf{Confirmatory experiments.} Three further experiments were
-designed after E2 was frozen and after the results of (i)--(vi) were
-known. Their instances, policies, outcomes, analyses and fallback rules
-were written down and committed to the public repository before any of
-them was run (file \texttt{PROTOCOL.md} in
-\texttt{experiments/results\_revision/e2\_fresh}); the policies and the
-designs were not changed afterwards. Analyses added after the runs are
-marked as such where they are reported. (vii) \emph{Fresh exact optimum}: 360 new instances
-with $n\in\{6,8,10\}$ and, drawn independently for each instance, one of
+parameters and $\alpha=1$; the objective is the undiscounted
+number of active nodes over the six rounds.
+\item[(ii)] \emph{Exact optimum, fresh instances}: 360 new instances, 150
+with $n=6$, 150 with $n=8$ and 60 with $n=10$, and, drawn independently for each instance, one of
 five graph families (directed random graphs of two densities, a star, a
 ring with chords, and a graph in which all nodes point to two shared
 targets), $\beta\in\{0,0.3,0.6,0.9\}$, homogeneous or heterogeneous $p$
 and $q$, costs $(c_C,c_M)\in\{(5,1),(3,1),(2,1),(1,1)\}$, budget
-$B\in\{3,5,7,10\}$ with $c_C\le B$, and horizon $T\in\{6,10\}$. (viii)
-\emph{Sampling greedy with recomputed gains} (RGR$_S$): the sampler of
-RG with the true parameters, in which the gains of all remaining
+$B\in\{3,5,7,10\}$ with $c_C\le B$, and horizon $T\in\{6,10\}$.
+\item[(iii)] \emph{All graphs}, neutral design: the 19 control graphs,
+$\beta\in\{0,0.15,0.3,0.5\}$ and four parameter draws that no earlier
+experiment had used (304 jobs), with E2, E2-static, Index, Index+S, CI,
+E2-true, RG$_{16}$ and RG$_{64}$. On ca-GrQc RG$_{16}$ was run on four
+jobs and RG$_{64}$ not at all, for its runtime. This is the primary comparison.
+\item[(iv)] \emph{Same objective, sampled}: a planner identical to
+E2-true, with the same $F$, terminal value, two passes and recomputation,
+in which $F$ and all gains are estimated from $S\in\{16,64,256\}$
+simulated two-round outcomes, common to all candidates and selections of
+a round (MC-$S$); four graphs, $\beta\in\{0,0.3\}$, four parameter draws.
+\item[(v)] \emph{Sampling greedy with recomputed gains} (RGR$_S$): the
+sampler of RG with the true parameters, in which the gains of all remaining
 candidates are re-estimated, on the same $S$ samples, after every
-selection; on the main benchmark, \texttt{small\_sbm}, ego-Facebook 686
-and WS $r=0.01$, $\beta\in\{0,0.3\}$, trials 4--7, with E2, E2-true and
-RG$_{64}$ re-run in the same batch. (ix) \emph{Controlled topology}: 30
+selection; same four graphs, $\beta\in\{0,0.3\}$, trials 4--7, with E2, E2-true and
+RG$_{64}$ re-run in the same batch. This experiment precedes the neutral design and uses
+the original node numbering.
+\item[(vi)] \emph{Controlled topology}, neutral design: 30
 graphs with $n=500$, Watts--Strogatz with mean degree
 $k\in\{4,8,16\}$ and rewiring $r\in\{0,0.01,0.05,0.2,1\}$, and
 Holme--Kim graphs~\cite{holme2002growing} with $m\in\{2,4,8\}$ and
 triangle probability in $\{0,0.25,0.5,0.75,1\}$, which vary clustering
 at a fixed mean degree in two different ways; $\beta\in\{0,0.3\}$,
-$B\in\{50,100\}$, five trials (600 jobs).
-
-\textbf{Node-label order.} A check made after experiment (ix) showed
-that the policies that rank the candidates once per round (E2-static,
-Index, Index+S) break ties by the lowest node index, and that the
-Watts--Strogatz generator numbers the nodes along the ring, so that on
-near-lattices with equal parameters these policies select blocks of
-adjacent nodes. Gaps between E2 and these policies on Watts--Strogatz
-graphs therefore depended on the labelling. We wrote an addendum to the
-protocol and then repeated, with the node labels of every graph randomly
-permuted and the policies unchanged, (x) experiment (ix) and (xi) the
-first-four-trials set of (ii) for E2, E2-static, Index+S, Index and CI.
-The validation trials, the held-out all-graph trials and the harder
-parameter regimes were not repeated; their tables are marked as using
-the generator's labels, and their gaps between E2 and rank-once
-policies on Watts--Strogatz graphs are overstated. The sampling
-planners were not re-run.
-
+$B\in\{50,100\}$, five parameter draws (600 jobs).
+\item[(vii)] \emph{Harder parameter regimes}, neutral design, on ER and WS
+$r=0.01$, 24 jobs per regime with new parameter draws: lapse rates drawn
+per node from $\{0.01,0.05,0.15\}$ with
+probabilities $(0.4,0.4,0.2)$; weighted-cascade probabilities
+$p_{uv}=\min\{0.95,1.5/d_v\}$; and a two-point mixture in which each
+edge probability is multiplied by $0.25$ or $1.75$, combined with the
+heterogeneous lapse rates.
+\item[(viii)] \emph{Scaling}: seconds
+per decision on Barab\'asi--Albert graphs of $10^3$ to $10^5$ nodes with
+a budget proportional to $n$.
+\end{enumerate}
+Two earlier batteries on the original node numbering, among them a
+validation on trials outside the pilots, and a repetition with
+one random numbering per graph are summarised in
+Appendix~\ref{app:labels}. They are superseded by (iii), (vi) and (vii)
+for every comparison with a policy that ranks once per round.

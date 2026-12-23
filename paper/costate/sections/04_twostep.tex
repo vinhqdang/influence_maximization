@@ -169,11 +169,11 @@ For $u\ne v$,
 \item If $\hat p^-\equiv0$, every term is non-positive and every
 $g_v$ is non-negative: the set function $Z\mapsto F(\mathbf 1_Z)$ is
 monotone and submodular.
-\item If $\hat p^->0$, the term of a common out-neighbour $j$ is positive
-if and only if
+\item If $\hat p^-\not\equiv0$, the term of a common out-neighbour $j$
+with $\omega_j>0$ is positive if and only if
 $x_j(1-\hat q_j)\,\hat r_{uj}\hat r_{vj}\,\Pi^\pm_{j\setminus uv}>\hat
-p^+_{uj}\hat p^+_{vj}\,\Pi^+_{j\setminus uv}$. In particular $F$ is not
-submodular in general.
+p^+_{uj}\hat p^+_{vj}\,\Pi^+_{j\setminus uv}$; it is zero when
+$\omega_j=0$. In particular $F$ need not be submodular.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
@@ -188,7 +188,7 @@ p^+_{vj}\Pi^+_{j\setminus v}[1-x_j(1-\hat q_j)]\ge0$. Non-positive mixed
 partials on the cube are non-positive second differences by
 Eq.~(\ref{eq:second-difference}). Item~2 is read off the bracket. For
 two nodes $u,v$ whose only arcs go to a common out-neighbour $j$ with
-$x_j=1$, $\hat p^+=0.1$, $\hat p^-=0.03$ and $\hat q_j=0.05$, the bracket
+$\omega_j>0$ and $x_j=1$, $\hat p^+=0.1$, $\hat p^-=0.03$ and $\hat q_j=0.05$, the bracket
 is $0.95\cdot0.127^2-0.1^2=0.0053>0$.
 \end{proof}
 
@@ -196,36 +196,102 @@ Two actions that share an out-neighbour are substitutes as far as
 activating it is concerned, since one successful positive trial is
 enough, and complements as far as backfire on an active out-neighbour is
 concerned, since a second backfiring neighbour does less additional harm
-than the first. An arc between the two nodes always makes them
-substitutes: an active in-neighbour can rescue the node that MAINTAIN
-would have held. All of these terms come from pairs of actions at
+than the first. A direct arc between the two nodes contributes a
+non-positive term: an active in-neighbour can rescue the node that MAINTAIN
+would have held. The sign of the total interaction is that of the sum,
+so two adjacent nodes can still be complements through a shared
+out-neighbour, and by Eq.~(\ref{eq:second-difference}) two actions do not
+interact at all if one of them does not change the outcome ($\xi=1$) or
+at the last decision, where $\omega=0$. All of these terms come from pairs of actions at
 distance at most two in the graph, so they are large exactly where
 neighbourhoods overlap. A ranking of the nodes that is computed once
-ignores them; Section~\ref{sec:results-design} measures what that costs.
+ignores them; Section~\ref{sec:results-topology} measures what that costs.
 
-\begin{corollary}[Guarantee without backfire]
+Backfire does not always destroy submodularity. The positive term of
+Eq.~(\ref{eq:mixed}) is weighted by $1-\hat q_j$, the probability that
+the common neighbour would not have lapsed anyway, so it is dominated
+when lapse is frequent relative to backfire.
+
+\begin{proposition}[Monotone submodularity under bounded backfire]
+\label{prop:bounded}
+For an arc with $\hat p^+_{uj}>0$ let $\rho_{uj}\eqdef\hat r_{uj}/\hat
+p^+_{uj}$, and let $\hat p^-_{uj}=0$ where $\hat p^+_{uj}=0$. If
+\begin{equation}
+\label{eq:bounded}
+(1-\hat q_j)\,\max_{u\in N_{\mathrm{in}}(j)}\rho_{uj}^2\;\le\;1
+\qquad\text{for every } j \text{ with } \omega_j>0,
+\end{equation}
+then $Z\mapsto F(\mathbf 1_Z)$ is monotone and submodular from every
+observed state. When $\hat p^-=\beta\hat p^+$ with $\beta\in[0,1]$,
+$\rho_{uj}=1+\beta(1-\hat p^+_{uj})$, and it is sufficient that
+\begin{equation}
+\label{eq:bounded-simple}
+\hat q_j\;\ge\;1-\frac{1}{(1+\beta)^2}\qquad\text{for every } j.
+\end{equation}
+Eq.~(\ref{eq:bounded}) is tight in the following sense: if $u$ and $v$ have the single out-neighbour $j$
+and no in-neighbours, $j$ has no other in-neighbours, $\omega_j>0$ and
+$(1-\hat q_j)\rho_{uj}\rho_{vj}>1$, then $F$ is not submodular at the state
+in which only $j$ is active.
+\end{proposition}
+\begin{proof}
+Since $\hat r\ge\hat p^+$, $\Pi^\pm\le\Pi^+$ for products over the same
+nodes, and $x_j\le1$. The bracket in Eq.~(\ref{eq:mixed}) is therefore at
+most $\hat p^+_{uj}\hat p^+_{vj}\Pi^+_{j\setminus uv}\big[(1-\hat
+q_j)\rho_{uj}\rho_{vj}-1\big]\le0$, and the other two terms are
+non-positive, so all mixed partials are non-positive and $F$ is
+submodular by Eq.~(\ref{eq:second-difference}). Because $\rho\ge1$,
+Eq.~(\ref{eq:bounded}) implies $(1-\hat q_j)\rho_{vj}\le1$, so the
+bracket in Eq.~(\ref{eq:g}) is at least $\hat p^+_{vj}\Pi^+_{j\setminus
+v}\big[1-(1-\hat q_j)\rho_{vj}\big]\ge0$, every $g_v$ is
+non-negative and $F$ is monotone. Under $\hat p^-=\beta\hat p^+$, $\hat
+r=\hat p^+(1+\beta-\beta\hat p^+)$ and $\rho\le1+\beta$, which gives
+Eq.~(\ref{eq:bounded-simple}). In the last statement take $Z=\{j\}$: then
+$x_j=1$, $\xi_u=\xi_v=0$, both products over the remaining in-neighbours of $j$
+are empty, and the second difference equals $\gamma\omega_j\hat
+p^+_{uj}\hat p^+_{vj}[(1-\hat q_j)\rho_{uj}\rho_{vj}-1]>0$.
+\end{proof}
+Eq.~(\ref{eq:bounded-simple}) is simpler but looser, and approaches
+Eq.~(\ref{eq:bounded}) only for small $\hat p^+$. Its threshold is $\hat q\ge0.09$, $0.17$,
+$0.31$, $0.41$ and $0.56$ for $\beta=0.05$, $0.1$, $0.2$, $0.3$ and
+$0.5$; conversely, at a lapse rate of $0.05$ it allows
+$\beta\le0.026$. It therefore does not cover the settings of
+Section~\ref{sec:results} with $\beta\ge0.1$ and $q=0.05$. Its use there is
+different: an estimator that keeps every estimate positive returns a small
+$\hat\beta$ when there is no backfire, and Eq.~(\ref{eq:bounded}) can be
+checked on the estimates, at the cost of one pass over the arcs, to
+certify the round at hand, as far as the estimates are right. In the runs
+of Section~\ref{sec:results-neutral}, where the true lapse rate violates
+Eq.~(\ref{eq:bounded-simple}) as soon as $\beta\ge0.15$, the condition held on the
+estimates in $93\%$ of the decisions of E2 when $\beta=0$, and in $7\%$ when
+$\beta\ge0.15$, almost all of them the first two decisions, where the
+estimates still rest on the prior.
+
+\begin{corollary}[Guarantee of the ratio greedy]
 \label{cor:greedy}
-Let $\hat p^-\equiv0$ and let $c_{\max}=\max(c_C,c_M)\le B$. The greedy
+Let $\hat p^-\equiv0$ or, more generally, let Eq.~(\ref{eq:bounded}) hold,
+and let $c_{\max}=\max(c_C,c_M)\le B$. The greedy
 rule that repeatedly adds the action with the largest $\Delta_v(Z)$ per
 unit cost among those that fit in the remaining budget returns a set
 $Z$ with
 \begin{equation}
-F(\mathbf 1_Z)\;\ge\;\Big(1-e^{-(1-c_{\max}/B)}\Big)\max_{Z':\,\mathrm{cost}(Z')\le B}F(\mathbf 1_{Z'}).
+F(\mathbf 1_Z)-F(\mathbf 0)\;\ge\;\Big(1-e^{-(1-c_{\max}/B)}\Big)\,\max_{Z':\,\mathrm{cost}(Z')\le B}\big[F(\mathbf 1_{Z'})-F(\mathbf 0)\big].
 \end{equation}
 \end{corollary}
 \begin{proof}
-By Proposition~\ref{prop:interaction}, $F$ is monotone submodular. Let
+By Propositions~\ref{prop:interaction} and~\ref{prop:bounded}, $F$ is monotone submodular. Let
 $Z_i$ be the greedy set after $i$ additions and $C_i$ its cost, and
 consider the steps before the first time the best-ratio action does not
 fit. The standard argument for a knapsack constraint~\cite{khuller1999budgeted}
 gives $F^\star-F(Z_i)\le(1-c_i/B)\,(F^\star-F(Z_{i-1}))$, where $c_i$ is
-the cost of the $i$-th added action and $F^\star$ the optimum, hence $F(Z_i)-F(\emptyset)\ge(1-e^{-C_i/B})(F^\star-F(\emptyset))$. If the greedy rule stops
+the cost of the $i$-th added action and $F^\star$ the optimum, hence $F(Z_i)-F(\mathbf 0)\ge(1-e^{-C_i/B})(F^\star-F(\mathbf 0))$. If the greedy rule stops
 because no action has a positive gain, $Z_i$ is optimal by
 submodularity. Otherwise the best-ratio action does not fit at some
 step, at which point $C_i>B-c_{\max}$; later additions do not decrease
-$F$. Since $F(\emptyset)\ge0$, the bound for $F-F(\emptyset)$ implies the
-stated one.
+$F$.
 \end{proof}
+The bound is on the increase over taking no action, so it is not helped
+by the spread that would occur anyway; since $F(\mathbf 0)\ge0$ it implies
+the same factor for $F$ itself.
 On the 19 graphs of the control experiments the budget is at least ten
 CONVERT actions, $c_{\max}/B\le0.1$, and the factor is at least $0.59$; on
 the small instances of Section~\ref{sec:results-dp}, where $B=c_{\max}$,
@@ -240,10 +306,9 @@ and keep $k$ nodes active in the second, so $F$ equals
 $\gamma\omega M$ times the number of elements covered by the converted
 set-nodes, up to a term of order $k$ that does not grow with $M$.
 
-Three limits of the guarantee should be explicit. It concerns the
+Two limits of the guarantee should be explicit. It concerns the
 two-round objective under the planner's parameters, not the value of
-the campaign. It requires $\hat p^-\equiv0$: the estimator of
-Section~\ref{sec:learning} always returns $\hat\beta>0$, so the
-guarantee covers the policy as run only when the absence of backfire is
-known and imposed. And with backfire the greedy rule has no guarantee; Section~\ref{sec:results-dp} measures the gap to
-the optimal policy on small instances.
+the campaign. And it requires Eq.~(\ref{eq:bounded}): for arbitrary
+backfire parameters neither submodularity nor the bound is guaranteed;
+Sections~\ref{sec:results-dp} and~\ref{sec:results-fresh} measure the gap
+to the optimal policy on small instances.

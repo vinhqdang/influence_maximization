@@ -14,41 +14,37 @@ The paper studies how to allocate a per-round intervention budget on a
 social network when adopters lapse and an active contact can either
 persuade or backfire. In this setting the effect of an action on a
 person's neighbours can be negative and depends on their states, and the
-spread is not submodular, so seed-selection guarantees do not apply.
+spread need not be submodular, so seed-selection guarantees do not apply in
+general.
 
 The main result is that the expected weighted spread two rounds ahead
-can be computed exactly on any graph, without sampling or a mean-field
-closure, in time linear in the number of nodes and arcs. The objective
-is multilinear in the first-round actions, so its gradient gives the
-exact marginal gain of every action, and the mixed second derivative
-gives the interaction of two actions in closed form: actions are
-substitutes without backfire, where a greedy rule has a constant-factor
-guarantee for the per-round problem, and can be complements with it. On
-this basis the paper builds a simple policy: two greedy passes on exact
-gains with local updates, a terminal value from a per-node priced problem that is proved
-indexable, and online learning with structured empirical-Bayes pooling.
+can be evaluated exactly, without sampling or a mean-field closure, in
+time linear in the number of nodes and arcs, on any directed graph
+without self-loops. The surrogate is multilinear in the first-round
+actions, so its gradient gives the exact marginal gain of every action,
+and the mixed second derivative gives the interaction of two actions in
+closed form. The paper gives a tight condition on the lapse and backfire
+rates under which the actions remain substitutes, so that a greedy rule
+keeps a constant-factor guarantee for the per-round problem. On this
+basis it builds a simple policy: two greedy passes on exact gains, a
+terminal value from a per-node priced problem that is proved indexable,
+and online learning with structured empirical-Bayes pooling.
 
-The evaluation reports losses as well as gains, and its three
-confirmatory experiments follow a protocol committed to the public
-repository before they were run. With known parameters the policy
-attains 99.8\% of the optimum on 360 fresh instances small enough for
-dynamic programming and 97.0\% at worst, where a per-node index
-policy falls to 39\%.
-With learned parameters it is 1.3\% above a 16-sample repeated-greedy
-planner that knows the true parameters on 19 networks and equivalent
-within 1\% to a 64-sample one on the nine networks where that planner
-was run, at a median of one fifth of its runtime; a decision takes 4\,s
-on $10^5$ nodes. Against a sampler that recomputes gains after every
-selection it is ahead with known parameters and not shown equivalent
-with learned ones. Its average gain over an index policy with a
-spillover correction and the same learning is small (0.6\% over 19
-graphs, 5\% on one collaboration network). The paper also reports that
-our pre-stated hypothesis on clustering was not supported, and that
-large gains first measured on lattices came from tie-breaking by node
-label in the baselines, which we corrected. It does not spread
-further than a relaxation heuristic with the same learning. All
-results are simulated; the limits are stated in the paper. Code and raw
-results are public.
+The evaluation reports losses as well as gains, and its main comparisons
+follow protocols committed to the public repository before they were run.
+With known parameters the policy attains 99.8\% of the optimum on 360
+fresh instances small enough for dynamic programming and 97.0\% at worst,
+where a per-node index policy falls to 39\%. On networks, all policies
+share parameters, random numbers and a random tie-breaking order. There
+the policy, with learned parameters, is equivalent within 1\% to a
+64-sample planner that knows the true parameters on 18 graphs, at a
+median of 1/36 of its runtime. Its average gain over an index policy with
+a spillover correction is small (0.5\% over 19 graphs, with an interval
+that reaches zero), and it matches a relaxation heuristic without
+exceeding it. The paper also shows that breaking ties by node index can
+cost a ranking policy more than a quarter of its spread on lattice
+graphs. All results are simulated; the limits are stated in the paper.
+Code and raw results are public.
 
 The manuscript is original, has not been published, and is not under
 consideration elsewhere. I am the sole author and have no competing

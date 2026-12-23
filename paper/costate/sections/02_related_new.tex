@@ -20,11 +20,20 @@ these: nodes return to the inactive state, an active neighbour can both
 activate and deactivate, the two actions are discrete with
 state-dependent costs, and the parameters are learned. Our analysis is
 also of a different kind. We do not approximate a long horizon; we show
-that the expectation two rounds ahead is exact on any graph without
+that the expectation two rounds ahead is exact on any directed graph without
 self-loops and multilinear in the first-round actions, which turns
 gradients into exact marginal gains and gives the sign of the
 interaction between two actions in closed form
-(Section~\ref{sec:twostep}). Hop-limited estimates of influence have
+(Section~\ref{sec:twostep}). Analytical influence computation for a non-progressive process is not
+new in itself. Golnari et al.~\cite{golnari2014revisiting} define a heat
+conduction model in which the influence of a seed set and the greedy
+choice of the next seed have closed forms. Their model is built so that
+the influence function is submodular, neighbours only help, and seeds
+are chosen once. Here the influence of a neighbour changes sign, actions
+are repeated under a budget with costs that depend on the state, and the
+objective can lose submodularity; the closed form comes from the
+independence of the node states after one round, and it identifies which
+pairs of actions reinforce each other. Hop-limited estimates of influence have
 been used to avoid sampling in one-shot influence maximisation under
 progressive models~\cite{tang2017hop}; our use is per round, in a model where a
 two-round expectation has terms of both signs. Two recent preprints
@@ -55,8 +64,8 @@ algorithms for submodular
 maximisation~\cite{calinescu2011maximizing}, and Frank--Wolfe methods
 have guarantees for monotone continuous DR-submodular
 objectives~\cite{bian2017guaranteed}. Our two-round objective is
-monotone submodular without backfire, where a greedy rule has a
-constant-factor guarantee, and is neither with backfire
-(Proposition~\ref{prop:interaction}). A relaxation of this problem with
+monotone submodular without backfire and when backfire is small relative to
+lapse (Propositions~\ref{prop:interaction} and~\ref{prop:bounded}), where a greedy rule has a
+constant-factor guarantee, and need be neither otherwise. A relaxation of this problem with
 Frank--Wolfe steps and rounding is one of the variants we compare
 against (Section~\ref{sec:baselines}).

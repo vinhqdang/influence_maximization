@@ -4,7 +4,7 @@
 \subsection{Implications}
 \label{sec:implications}
 
-\textbf{Two rounds are enough to plan with, and they are exact.} The
+\textbf{A two-round surrogate sufficed in the settings tested, and its evaluation is exact.} The
 dynamics couple all nodes, and the usual way to plan is to approximate a
 long horizon by sampling or by a mean-field closure. In this model the
 expectation two rounds ahead needs neither: it is a multilinear
@@ -14,47 +14,58 @@ optimum is known, an exact maximiser of this two-round objective with a
 per-node terminal value loses $0.1\%$, on the instances used in design
 and on 360 fresh ones. The two greedy passes are not guaranteed to find
 such a maximiser; they attained its value in $71\%$ of the fresh
-instances and lost $0.05\%$ on average by missing it. We do not know how far this carries. The instances are tiny,
+instances, and the campaign value was $0.05\%$ lower on average. We do not know how far this carries. The instances are tiny,
 and the result says that a short exact lookahead with a priced
 continuation is a good surrogate there, not that it is one on large
 graphs, where no optimum is available and the evidence is the comparison
-with a 64-sample planner.
+with sampling planners.
 
-\textbf{Exactness buys simplicity and a guarantee, not spread.} Once
-they share the learning step, E2 and the relaxation with staged rounding
-differ by $0.1\%$ in spread on average ($[-0.07,0.25]$ over graphs, and
-at most $0.7\%$ in either direction on a single graph). E2 replaces a closure, a
+\textbf{What exactness adds.} Under the neutral design E2 and the relaxation
+with staged rounding (CI) differ by $0.07\%$ in spread
+($[-0.08,0.23]$ over graphs), and CI is faster, by a factor of $1.5$ at the
+median. E2 therefore achieves competitive sequential-control performance
+without approximating two-round marginal gains, while giving a more transparent
+characterisation of the interactions between actions; it does not achieve a higher spread.
+E2 replaces a closure, a
 Frank--Wolfe loop and a rounding rule with three design parameters by an
 exact objective and a greedy rule with none, has a constant-factor
-guarantee for its per-round problem when backfire is known to be absent, and does
-not fail on small budgets, where rounding by ratio loses up to $28\%$
-of the optimum. That is the case for preferring it; a higher spread on
-large graphs is not.
+guarantee for its per-round problem when backfire is absent or small
+relative to lapse, and does
+not fail on small budgets, where rounding by ratio loses up to $33\%$
+of the optimum. Against a sampler of the same objective the case is one of cost:
+256 samples give nearly the same objective value and spread at 18 to 314 times the
+runtime.
 
-\textbf{When a per-node index suffices.} With permuted node labels, a
+\textbf{When a per-node index suffices.} A
 per-node index with a one-round spillover correction and the same
-learning is within $0.5\%$ of E2 on 12 of the 19 graphs and within $1\%$
-on 16.
-E2 made a clear difference on one graph, the collaboration network
-ca-GrQc, where a ranking computed once loses about $5\%$, and a smaller
-one on sparse near-lattices ($1$--$4\%$ in the controlled experiment).
-On scale-free graphs it is worth about $0.2\%$ at any clustering
-coefficient. The planner's own estimate of the loss tracks it across
-graphs (rank correlation $0.86$ over 30 graphs). Our pre-stated linear
+learning is within $0.5\%$ of E2 on 13 of the 19 graphs and within $1\%$
+on 17, and it is ahead on two of them by about half a percent.
+E2 made a clear difference on two graphs, the collaboration network
+ca-GrQc ($4.6\%$) and a near-lattice ($2.1\%$), and on sparse
+near-lattices in the controlled experiment ($0.5$--$3.5\%$).
+On scale-free graphs it is worth $0.15\%$ at any clustering
+coefficient. The planner's own estimate of the loss from a static ranking tracks this gain across
+graphs (rank correlation $0.83$ over the 30 controlled graphs). Our pre-stated linear
 model in clustering and degree was not supported, so we do not offer a
-structural rule. The much larger gaps that we first measured on
-lattices came from baselines that broke ties by node label; a
-comparison among deterministic rank-based policies should be repeated
-under a permutation of the labels. A practitioner who does not
+structural rule. A practitioner who does not
 know the structure in advance can use E2 throughout at about twice the
 cost per decision of the index.
 
+\textbf{Tie-breaking is part of the policy.} The much larger gaps that we
+first measured on lattices came from baselines that broke ties by node
+index on graphs whose index follows the topology. The numbering alone
+changed the spread of a rank-once policy by up to $28\%$, more than any
+difference between planners on these networks. Deterministic rankings are common in the
+comparison of seeding and bandit heuristics, and synthetic generators often
+number nodes systematically, so we recommend a random order, shared by all
+policies, as the default.
+
 \textbf{Learning limits the controller.} With the true parameters E2 is
-above RG$_{64}$ wherever RG$_{64}$ was run. With learned parameters it
-is $0.3$--$0.6\%$ behind on dense real graphs and $1.6\%$ behind when
-edge probabilities are heterogeneous at equal degree. Structure in the
-estimator recovered part of the gap ($0.3\%$ on average, $0.8\%$ on the
-real graphs in the pilot). Effort spent on estimation, for example
+above RG$_{64}$ on all 18 graphs where RG$_{64}$ was run. With learned
+parameters it is $0.15$--$0.60\%$ behind on the four dense real graphs and $1.4\%$
+behind when edge probabilities are heterogeneous at equal degree.
+Structure in the estimator recovered part of the gap ($0.3\%$ on average).
+Effort spent on estimation, for example
 through covariates of the edges, looks more promising than a longer
 lookahead.
 
@@ -77,51 +88,42 @@ lookahead.
   expectation under wrong parameters. Beyond two rounds the policy relies
   on a per-node terminal value that freezes the neighbours and the
   price.
-\item \emph{Guarantees.} The greedy guarantee holds without backfire
-  only and concerns the per-round two-round problem, not the campaign;
-  because the estimated backfire factor is always positive, it does not
-  cover the policy with learned parameters.
-  With backfire the objective is not submodular
+\item \emph{Guarantees.} The greedy guarantee concerns the per-round
+  two-round problem, not the campaign, and holds when the parameters
+  given to the planner satisfy Eq.~(\ref{eq:bounded}), which excludes the
+  settings of Section~\ref{sec:results-neutral} with backfire. Outside that region the
+  objective need not be submodular
   (Proposition~\ref{prop:interaction}) and the selection rule is a
-  heuristic that we verified on small instances. The hardness statement
+  heuristic that we verified on small instances. A bound that degrades
+  with the size of the positive interactions, for example through a
+  submodularity ratio, is open. The hardness statement
   for the per-round problem is the max-$k$-cover barrier on instances
   where backfire has no effect; whether backfire makes the problem
   harder is open.
 \item \emph{Selection and held-out data.} The form of E2 was chosen on
-  development trials of ten graphs and on the small instances, which are
-  therefore not independent evidence. Trials kept out of the E2 pilots exist for the five
-  validation graphs and for eight graphs of the all-graph comparison;
-  those of the validation graphs had been used before to validate CI,
-  so we knew how CI compared on them;
-  the two sets share the main benchmark, so seven graphs, including
-  ca-GrQc, have development trials only. Held-out trials are new random realisations on the same graphs,
-  not new graphs. On the eight graphs of the all-graph comparison with such trials,
-  which include neither clustered graph, E2 shows no gain over Index+S.
+  development trials of ten graphs and on the 80 small instances. The
+  neutral comparison uses parameter draws that no earlier experiment had
+  used, but on the same 19 graphs, which are therefore not new
+  topologies. Its design was committed before the runs but after the results of
+  earlier batteries were known.
 \item \emph{Comparators.} RG$_{16}$ and RG$_{64}$ know the true
-  parameters and use no reward weights, and their stored runs were timed
-  in earlier batches, so runtime ratios against them are rough.
-  Equivalence with RG$_{64}$ is claimed within $\pm1\%$ on nine graphs,
-  with a margin we chose and did not preregister,
+  parameters and use no reward weights. RG$_{64}$ was not run on ca-GrQc,
+  the graph on which E2 gains most over Index+S, for its runtime. Equivalence with
+  RG$_{64}$ is claimed within $\pm1\%$, a margin that we chose,
   and does not hold in the regime with heterogeneous edges. The sampling
-  greedy that recomputes gains was run on four graphs only; with learned
-  parameters E2 is not shown equivalent to it and is $2.5\%$ behind on
-  the smallest graph. We did not
+  greedy that recomputes gains was run on four graphs only and on the
+  original numbering; with learned
+  parameters E2 is not shown equivalent to it. We did not
   run dynamic message
   passing~\cite{lokhov2017optimal}, which is defined for a progressive
   model, or networked restless-bandit
   heuristics~\cite{herlihy2023networked,zhang2025networked}, which assume
   positive externalities. All baselines are our own implementations.
-\item \emph{Structure and tie-breaking.} The controlled experiment uses
+\item \emph{Structure.} The controlled experiment uses
   two synthetic families with 500 nodes; clustering and two-hop overlap
   move together within the Watts--Strogatz family, so no cause is
-  isolated. Its reading rests on runs with permuted node labels that
-  were added after the confirmatory run, with one permutation per graph.
-  The validation trials, the held-out all-graph trials and the harder
-  parameter regimes were not repeated with permuted labels, so their
-  gaps to Index+S on WS $r=0.01$ are overstated, and E2 itself breaks
-  ties by node index, which changes its spread by $1.8\%$ on the
-  smallest graph. On the real graphs the gain from recomputation exceeds
-  $1\%$ only on ca-GrQc, which was measured on eight development jobs.
+  isolated. Among the real graphs the gain from recomputation exceeds $1\%$ only
+  on ca-GrQc. The harder regimes cover two graphs.
 \item \emph{Selection rule.} On fresh small instances the greedy passes
   return a set that does not maximise the two-round objective in at
   least one state in $64\%$ of instances, and their campaign value
@@ -138,30 +140,29 @@ lookahead.
 
 When adopters lapse and active contacts can backfire, the effect of an
 action on the rest of the network changes sign with the neighbours'
-states and the spread is not submodular. We showed that the expected
+states and the spread need not be submodular. We showed that the expected
 weighted spread two rounds ahead is nevertheless exact and cheap: it is
 multilinear in the first-round actions, its gradient is the vector of
 exact marginal gains, and the sign of the interaction between two
-actions has a closed form, negative without backfire and possibly
-positive with it. A policy that selects actions by two greedy passes on
+actions has a closed form, never positive when backfire is absent or small
+relative to lapse, and possibly positive otherwise. A policy that selects actions by two greedy passes on
 these exact gains, with a terminal value from an indexable per-node problem and
 structured pooled learning attains $99.8\%$ of the optimum on 360 fresh
 small instances with known parameters and $97.0\%$ at worst, where each
 of the other heuristics has cases below $75\%$; is equivalent within $1\%$ to
-a 64-sample oracle planner on nine graphs at a median of one fifth of
-its runtime; and takes $4$\,s per decision on $10^5$ nodes. With known
-parameters it is $0.65\%$ above a 64-sample planner that recomputes
-gains after every selection and is 60 to 1{,}800 times slower; with learned parameters it
-is not shown equivalent to that sampler. It does not spread further
-than a relaxation heuristic with the same learning, and its gain over a
-per-node index with a spillover correction and the same learning is
-$0.6\%$ on average over 19 graphs with development trials included,
-below $1\%$ on sixteen of them, and absent on the eight graphs with
-held-out trials.
+a 64-sample planner that knows the parameters on 18 graphs, at a median of $1/36$ of
+its runtime; and takes $4$\,s per decision on $10^5$ nodes. On four graphs with the original node numbering it is, with known
+parameters, $0.65\%$ above a 64-sample planner that recomputes
+gains after every selection and that needs approximately 64 to
+1{,}800 times the runtime of E2; with learned parameters E2
+is not shown equivalent to that planner. Under random tie-breaking common to all policies, E2 matches the spread
+of a relaxation heuristic with the same learning without exceeding it, and its gain over a
+per-node index with a spillover correction is
+$0.55\%$ on average over 19 graphs, with an interval that reaches zero, and
+below $1\%$ on 17 of them.
 The next steps are learning from state transitions only, tests under
 model misspecification and on field data, a selection rule with an
-exchange step and randomised tie-breaking, an analysis of it with
-backfire, and an experiment that separates neighbourhood overlap from
+exchange step, a guarantee that degrades with the size of the positive interactions, and an experiment that separates neighbourhood overlap from
 clustering.
 
 \backmatter
@@ -192,9 +193,11 @@ repository E2 is the class \texttt{TwoStepPolicy}, CI is
 MF-BWI-Fair and MF-BWI-Fair+S; the results of this paper are under
 \texttt{experiments/results\_revision/e2\_battery} and, for the
 confirmatory experiments, under
-\texttt{experiments/results\_revision/e2\_fresh}, whose protocol was
-added in commit \texttt{e02b197} and whose addendum on node-label order
-in commit \texttt{ee7d82e}, each before the runs it describes. The
+\texttt{experiments/results\_revision/e2\_fresh} and
+\texttt{experiments/results\_revision/e2\_neutral}. The protocols were
+added in commits \texttt{e02b197} (experiments (ii), (v) and the first version of (vi)), \texttt{ee7d82e}
+(random numbering) and \texttt{93168fe} (neutral design), each before the runs it
+describes. The
 real networks are public SNAP
 datasets~\cite{snap_egofacebook,snap_emaileucore,snap_cagrqc}.
 

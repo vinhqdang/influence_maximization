@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{Effect of the node numbering alone, same parameters and random numbers: change of a policy's spread when ties are broken by the original node index instead of a random order, percent (mean over 16 jobs per graph in the upper part, 20 in the lower). Graphs of Table~\ref{tab:neutral} not listed: at most $0.5\%$ in absolute value for every policy except Index, whose largest change there is $+3.4\%$ on email-Eu-core.}
+\label{tab:labeleffect}
+\begin{tabular}{lrrrrr}
+\toprule
+Graph & E2 & CI & E2-static & Index+S & Index \\
+\midrule
+WS $r=0.01$ & $-0.27$ & $-0.63$ & $-3.67$ & $-5.97$ & $-16.22$ \\
+WS $r=0.2$ & $+0.06$ & $-0.34$ & $-0.32$ & $-0.20$ & $-6.22$ \\
+\texttt{small\_sbm} & $-1.15$ & $-0.03$ & $+0.15$ & $+0.17$ & $-0.29$ \\
+\midrule
+Ring, $k=4$ & $-1.26$ & -- & $-26.47$ & $-28.34$ & -- \\
+Ring, $k=8$ & $-0.79$ & -- & $-18.22$ & $-21.14$ & -- \\
+Ring, $k=16$ & $-0.51$ & -- & $-9.63$ & $-10.72$ & -- \\
+WS $k=4$, $r=0.01$ & $-0.45$ & -- & $-10.88$ & $-12.38$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

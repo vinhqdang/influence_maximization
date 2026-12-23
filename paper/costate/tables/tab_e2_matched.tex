@@ -1,0 +1,21 @@
+\begin{table}[t]
+\caption{Same objective, same selection rule, true parameters: $F$ and its gains estimated from $S$ simulated two-round outcomes (MC-$S$) instead of evaluated exactly (E2-true). Gap in spread of MC-$S$ to E2-true, percent, with 95\% $t$-intervals over 8 jobs per graph; the lower rows give the mean over the four graph means with its interval and the mean loss in the exact $F$ of the set chosen by MC-$S$ against the set E2 chooses in the same state. Right: median seconds per run, all planners recomputing every gain after every selection.}
+\label{tab:matched}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccrrrr}
+\toprule
+ & \multicolumn{3}{c}{Gap in spread to E2-true} & \multicolumn{4}{c}{Seconds per run} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+Graph & MC-16 & MC-64 & MC-256 & E2-true & MC-16 & MC-64 & MC-256 \\
+\midrule
+main & $-1.05$ [$-1.55$, $-0.54$] & $-0.46$ [$-0.81$, $-0.11$] & $-0.33$ [$-0.59$, $-0.07$] & 0.36 & 0.83 & 3.25 & 15 \\
+\texttt{small\_sbm} & $-1.49$ [$-2.04$, $-0.94$] & $-0.72$ [$-1.20$, $-0.23$] & $-0.55$ [$-1.24$, 0.14] & 0.16 & 0.25 & 0.68 & 2.77 \\
+ego-Fb.\ 686 & $-0.84$ [$-1.12$, $-0.56$] & $-0.22$ [$-0.41$, $-0.02$] & $+0.08$ [$-0.15$, 0.31] & 0.87 & 4.30 & 31 & 273 \\
+WS $r=0.01$ & $-1.01$ [$-1.88$, $-0.13$] & $-0.38$ [$-1.14$, 0.38] & $-0.15$ [$-0.62$, 0.33] & 0.47 & 3.37 & 14 & 127 \\
+\midrule
+Four graphs & $-1.09$ [$-1.53$, $-0.66$] & $-0.44$ [$-0.77$, $-0.11$] & $-0.24$ [$-0.66$, 0.19] & & & & \\
+Loss in $F$ (\%) & 0.76 & 0.24 & 0.12 & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}

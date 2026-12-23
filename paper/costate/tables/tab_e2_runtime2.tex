@@ -1,0 +1,14 @@
+\begin{table}[t]
+\caption{Seconds per run of 31 decisions in the runs of Table~\ref{tab:neutral}, all timed in one batch with four worker processes: median over runs on three graphs and over all runs. RG$_{64}$ was not run on ca-GrQc.}
+\label{tab:runtime}
+\begin{tabular}{lrrrrrr}
+\toprule
+Graph & Index+S & CI & E2 & E2-true & RG$_{16}$ & RG$_{64}$ \\
+\midrule
+\texttt{small\_sbm} & 0.03 & 0.10 & 0.18 & 0.16 & 0.10 & 0.37 \\
+ER & 0.34 & 0.49 & 0.67 & 0.46 & 6.17 & 24 \\
+email-Eu-core & 3.35 & 4.05 & 6.91 & 4.90 & 139 & 549 \\
+All runs & 0.32 & 0.46 & 0.74 & 0.58 & 5.80 & 23 \\
+\bottomrule
+\end{tabular}
+\end{table}

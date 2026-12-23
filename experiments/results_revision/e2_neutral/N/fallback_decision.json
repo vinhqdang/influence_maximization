@@ -1,0 +1,16 @@
+{
+  "rule": "RG64 on email_eu_core runs on beta in {0, 0.3} if its projected wall time (one measured run x 16 jobs / workers) exceeds 90 minutes",
+  "rg64_email_single_run_s": 701.9187414999997,
+  "n_email_rg64_jobs": 16,
+  "workers": 4,
+  "projected_wall_s": 2807.6749659999987,
+  "projected_cpu_s": 11230.699863999995,
+  "limit_s": 5400.0,
+  "fallback_applied": false,
+  "email_rg64_betas": [
+    "0.0",
+    "0.15",
+    "0.3",
+    "0.5"
+  ]
+}

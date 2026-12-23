@@ -41,12 +41,15 @@ def table_F(num):
          r"\caption{Fresh exact-optimum validation: percent of the optimal value of the $T$-round problem on 360 new "
          r"instances (150 with $n=6$, 150 with $n=8$, 60 with $n=10$) with randomly drawn graph family, $\beta$, "
          r"probabilities, costs, budget and horizon, true parameters. Mean with 95\% $t$-interval over instances, and worst "
-         r"instance; the last column is the paired difference in points. The design was fixed before the runs.}",
+         r"instance; `improvement': gain over taking no action, as a percentage of the gain of the optimal policy (computed after "
+         r"the runs); the last column is the paired difference in percent of the optimum. The design was fixed before the runs.}",
          r"\label{tab:fresh}", r"\scriptsize", r"\setlength{\tabcolsep}{2pt}",
-         r"\begin{tabular}{lcrrrrr}", r"\toprule",
-         r" & \multicolumn{2}{c}{All 360} & \multicolumn{3}{c}{Mean by $n$} & Paired E2 minus \\",
-         r"\cmidrule(lr){2-3}\cmidrule(lr){4-6}",
-         r"Policy & Mean & Worst & 6 & 8 & 10 & policy \\", r"\midrule"]
+         r"\begin{tabular}{lcrrrrrrr}", r"\toprule",
+         r" & \multicolumn{2}{c}{All 360} & \multicolumn{3}{c}{Mean by $n$} & \multicolumn{2}{c}{Improvement} & Paired E2 minus \\",
+         r"\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-8}",
+         r"Policy & Mean & Worst & 6 & 8 & 10 & Mean & Worst & policy \\", r"\midrule"]
+    inc = pd.read_csv(os.path.join(ROOT, "experiments", "results_revision", "e2_neutral", "F_inc", "summary.csv"))
+    inc = inc[inc.group == "ALL"].set_index("policy")
     for k, lab in names:
         a = s[(s.policy == k) & (s.group == "all")].iloc[0]
         by = [s[(s.policy == k) & (s.group == f"n={n}")].iloc[0].mean_pct_of_opt for n in (6, 8, 10)]
@@ -57,7 +60,7 @@ def table_F(num):
             pr = f"{sgn(m)} {iv(lo, hi)}"
             num[f"F_e2_minus_{k}"] = (m, lo, hi)
         L.append(f"{lab} & {a.mean_pct_of_opt:.2f} {iv(a.ci95_lo, a.ci95_hi)} & {a.worst_pct_of_opt:.2f} & "
-                 + " & ".join(f"{v:.2f}" for v in by) + f" & {pr} \\\\")
+                 + " & ".join(f"{v:.2f}" for v in by) + f" & {inc.mean_pct[k]:.2f} & {inc.worst_pct[k]:.2f} & {pr} \\\\")
         num[f"F_{k}"] = (a.mean_pct_of_opt, a.ci95_lo, a.ci95_hi, a.worst_pct_of_opt)
     a = d[d.group == "all"].iloc[0]
     L += [
@@ -232,7 +235,6 @@ if __name__ == "__main__":
     num = {}
     table_F(num)
     table_R(num)
-    table_C(num)
     table_L(num)
     with open(os.path.join(OUT, "e2_fresh_numbers.txt"), "w") as f:
         for k, v in num.items():

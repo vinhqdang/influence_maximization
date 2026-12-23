@@ -54,7 +54,7 @@ control = control.replace("The proof is in \\ref{sec:index}", "The proof is in A
 graphs_par = blk(989, 1012)
 graphs_tab = sub(blk(1014, 1045).replace("& 4/16/64 \\\\", "& 16/64 \\\\").replace("& 4/16 \\\\", "& 16 \\\\"), [
     ("RG lists the repeated-greedy sample counts that\nwere run. ``15 (4)\'\': 15 trials at full budget, 4 in the reduced\nconfiguration (Appendix~\\ref{app:onefactor}).",
-     "RG lists the sample counts of the stored\nrepeated-greedy runs with true parameters. Trials is the number of\nstored trials; the development set is the first four (two on ca-GrQc)."),
+     "RG and Trials describe the\nstored runs of the earlier battery (Appendix~\\ref{app:labels}): sample counts of\nrepeated greedy with true parameters and number of trials, of which the first four (two on ca-GrQc)\nare the development set. The main comparison uses four new trials on every graph."),
     ("& 15 (4) &", "& 15 &"),
     ("\\footnotesize\n\\setlength{\\tabcolsep}{3pt}", "\\scriptsize\n\\setlength{\\tabcolsep}{2pt}"),
 ])
@@ -67,11 +67,11 @@ appendix = sub(blk(1876, 1985), [
      "Given the natural transition probabilities at the observed state, each\nnode's per-round control problem"),
 ])
 settings = ("\\section{Per-graph settings}\\label{app:settings}\n\n"
-    "All runs use $T=30$ rounds. The per-round budget is $B=100$ on the main\n"
+    "All runs make $T=31$ decisions. The per-round budget is $B=100$ on the main\n"
     "benchmark, the real graphs and the $n=500$ families, $B=50$ on\n"
     "\\texttt{small\\_sbm}, $B=125$ on \\texttt{barabasi\\_albert} and $B=200$ on\n"
-    "\\texttt{large\\_sbm} and \\texttt{large\\_community\\_sbm}. The all-graph\n"
-    "runs use the stored $\\beta$ sweep of each graph: six values\n"
+    "\\texttt{large\\_sbm} and \\texttt{large\\_community\\_sbm}. The earlier\n"
+    "all-graph runs of Appendix~\\ref{app:labels} use the stored $\\beta$ sweep of each graph: six values\n"
     "($0,0.1,0.2,0.3,0.5,0.7$) on the main benchmark and the real graphs, and\n"
     "four ($0,0.15,0.3,0.5$) on the other graphs, with the lapse rate fixed\n"
     "at the value of that sweep ($q=0.05$ on the main benchmark, the two\n"
@@ -80,22 +80,25 @@ settings = ("\\section{Per-graph settings}\\label{app:settings}\n\n"
     "trials of each sweep (two trials and four $\\beta$ values on ca-GrQc)\n"
     "and the held-out set trials 4--7 where stored references exist (two\n"
     "trials on \\texttt{large\\_community\\_sbm} and email-Eu-core), with the\n"
-    "parameters and random seeds of the stored baseline runs. A run makes\n"
-    "31 decisions and the spread is averaged over the states that follow\n"
-    "the second to the last of them. The results were produced with the\n"
+    "parameters and random seeds of the stored baseline runs. The\n"
+    "spread is averaged over the 30 states that follow decisions 2 to 31\n"
+    "(Section~\\ref{sec:setup}); the repository calls this configuration $T=30$. The results were produced with the\n"
     "repository at the commit that adds\n"
     "\\texttt{experiments/results\\_revision/e2\\_battery}.\n")
 
 doc = (front + related + model + local + seeding + control + costate + body
        + "\\backmatter" + back
-       + "\n\\begin{appendices}\n\n" + appendix + "\n" + settings + "\n\\end{appendices}\n\n"
+       + "\n\\begin{appendices}\n\n" + appendix + "\n" + settings + "\n" + (here / "sections/07_labels_appendix.tex").read_text() + "\n\\end{appendices}\n\n"
        + "\\bibliography{references}\n\n\\end{document}\n")
 doc = doc.replace("\\ref{app:experiments}", "Appendix~\\ref{app:settings}")
 for _a, _b in [
     ("Non-progressive variants lose submodularity under threshold\nrules~\\cite{chan2015influence,fazli2011nonprogressive}, keep it under an\nengineered rule~\\cite{golnari2014revisiting},",
      "Non-progressive variants have been studied under threshold\nrules~\\cite{chan2015influence,fazli2011nonprogressive}, under a rule\ndesigned to keep submodularity~\\cite{golnari2014revisiting},"),
+    ("Treat $m\\ge0$ as continuous and let $\\beta>0$ and $0<q<1$.",
+     "Treat $m\\ge0$ as continuous and let $0<p<1$, $0<\\beta\\le1$ and $0<q<1$."),
+    ("With backfire the spread is in fact not submodular in general.", "With backfire the spread need not be submodular."),
     ("an action has either sign and depends on the neighbours' states, and the\nsubmodularity used by Zhang and Wang fails\n(Proposition~\\ref{prop:nonsubmodular}).",
-     "an action has either sign and depends on the neighbours' states, and the\nspread is not submodular (Proposition~\\ref{prop:nonsubmodular}), so a\nstructural property of that kind is not available."),
+     "an action has either sign and depends on the neighbours' states, and the\nspread need not be submodular (Proposition~\\ref{prop:nonsubmodular}), so a\nstructural property of that kind is not available."),
 ]:
     assert _a in doc, _a[:60]
     doc = doc.replace(_a, _b)
@@ -140,13 +143,15 @@ def _tab(m):
              "learning (95\\% $t$-intervals over jobs), and E2-true against RG$_{16}$ (means). Rows and trial sets as in "
              "Table~\\ref{tab:allgraphs}.}\n\\label{tab:allgraphs2}\n\\scriptsize\n\\setlength{\\tabcolsep}{2pt}\n" + b.lstrip())
         body = a + "\n" + b
-    if m.group(1) in ("validation", "stress", "structure", "allgraphs", "design"):
-        note = " Node labels as generated; gaps to rank-once policies on Watts--Strogatz graphs depend on the labelling (Section~\\ref{sec:results-labels})."
+    if m.group(1) in ("validation",):
+        note = " Original node numbering."
         lines = body.split("\n")
         for i, l in enumerate(lines):
             if l.startswith("\\caption{") and l.rstrip().endswith("}"):
                 lines[i] = l.rstrip()[:-1] + note + "}"
         body = "\n".join(lines)
+    if m.group(1) in ("fresh", "neutral", "matched", "stress", "validation"):  # wide: scale to the line width
+        body = re.sub(r"\\begin\{table\}(?:(?!\\end\{table\}).)*?\\scriptsize\n.*?\\end\{table\}", _wrap, body, flags=re.S)
     return body
 doc = re.sub(r"__TAB_(\w+)__", _tab, doc)
 import sys

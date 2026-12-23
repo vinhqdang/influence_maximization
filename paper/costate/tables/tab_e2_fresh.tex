@@ -1,21 +1,21 @@
 \begin{table}[t]
-\caption{Fresh exact-optimum validation: percent of the optimal value of the $T$-round problem on 360 new instances (150 with $n=6$, 150 with $n=8$, 60 with $n=10$) with randomly drawn graph family, $\beta$, probabilities, costs, budget and horizon, true parameters. Mean with 95\% $t$-interval over instances, and worst instance; the last column is the paired difference in points. The design was fixed before the runs.}
+\caption{Fresh exact-optimum validation: percent of the optimal value of the $T$-round problem on 360 new instances (150 with $n=6$, 150 with $n=8$, 60 with $n=10$) with randomly drawn graph family, $\beta$, probabilities, costs, budget and horizon, true parameters. Mean with 95\% $t$-interval over instances, and worst instance; `improvement': gain over taking no action, as a percentage of the gain of the optimal policy (computed after the runs); the last column is the paired difference in percent of the optimum. The design was fixed before the runs.}
 \label{tab:fresh}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{lcrrrrr}
+\begin{tabular}{lcrrrrrrr}
 \toprule
- & \multicolumn{2}{c}{All 360} & \multicolumn{3}{c}{Mean by $n$} & Paired E2 minus \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-6}
-Policy & Mean & Worst & 6 & 8 & 10 & policy \\
+ & \multicolumn{2}{c}{All 360} & \multicolumn{3}{c}{Mean by $n$} & \multicolumn{2}{c}{Improvement} & Paired E2 minus \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Policy & Mean & Worst & 6 & 8 & 10 & Mean & Worst & policy \\
 \midrule
-E2 & 99.84 [99.80, 99.88] & 96.98 & 99.94 & 99.78 & 99.74 & -- \\
-Exact maximiser of $F$ & 99.89 [99.86, 99.91] & 98.33 & 99.94 & 99.85 & 99.84 & $-0.05$ [$-0.07$, $-0.02$] \\
-Ratio pass only & 98.74 [98.35, 99.13] & 68.94 & 98.60 & 98.72 & 99.15 & $+1.10$ [0.72, 1.49] \\
-Gain pass only & 98.96 [98.67, 99.24] & 74.18 & 99.30 & 98.56 & 99.09 & $+0.88$ [0.62, 1.15] \\
-Index & 98.94 [98.51, 99.37] & 39.05 & 98.65 & 99.07 & 99.32 & $+0.91$ [0.48, 1.33] \\
-Index+S & 99.04 [98.72, 99.36] & 68.40 & 98.96 & 99.00 & 99.37 & $+0.80$ [0.48, 1.12] \\
-CI & 98.77 [98.38, 99.16] & 67.42 & 98.64 & 98.73 & 99.20 & $+1.07$ [0.69, 1.46] \\
+E2 & 99.84 [99.80, 99.88] & 96.98 & 99.94 & 99.78 & 99.74 & 99.68 & 94.87 & -- \\
+Exact maximiser of $F$ & 99.89 [99.86, 99.91] & 98.33 & 99.94 & 99.85 & 99.84 & 99.77 & 96.55 & $-0.05$ [$-0.07$, $-0.02$] \\
+Ratio pass only & 98.74 [98.35, 99.13] & 68.94 & 98.60 & 98.72 & 99.15 & 97.81 & 56.68 & $+1.10$ [0.72, 1.49] \\
+Gain pass only & 98.96 [98.67, 99.24] & 74.18 & 99.30 & 98.56 & 99.09 & 97.85 & 55.63 & $+0.88$ [0.62, 1.15] \\
+Index & 98.94 [98.51, 99.37] & 39.05 & 98.65 & 99.07 & 99.32 & 98.22 & 33.96 & $+0.91$ [0.48, 1.33] \\
+Index+S & 99.04 [98.72, 99.36] & 68.40 & 98.96 & 99.00 & 99.37 & 98.27 & 55.92 & $+0.80$ [0.48, 1.12] \\
+CI & 98.77 [98.38, 99.16] & 67.42 & 98.64 & 98.73 & 99.20 & 97.84 & 55.28 & $+1.07$ [0.69, 1.46] \\
 \bottomrule
 \end{tabular}
 \end{table}

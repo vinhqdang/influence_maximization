@@ -20,7 +20,10 @@ addresses a known weakness of the ratio rule under a knapsack
 constraint~\cite{khuller1999budgeted}: a cheap action with a slightly
 better ratio can use up the budget that a more valuable expensive action
 needed. Here MAINTAIN costs one unit and CONVERT five, so this happens
-when the budget is a small multiple of $c_C$. When $\hat p^-\equiv0$ the pair also has a guarantee that does not
+when the budget is a small multiple of $c_C$. Running both orders is a
+standard device; what is specific here is that the comparison between the
+two sets is exact. When Eq.~(\ref{eq:bounded}) holds, in particular when
+$\hat p^-\equiv0$, the pair also has a guarantee that does not
 depend on the budget. The ratio pass is the cost-benefit greedy for a
 monotone submodular function under a knapsack constraint, and the gain
 pass selects the best single affordable action first and only adds
@@ -29,15 +32,14 @@ single action. The better of the two is therefore at least as good as
 the modified greedy algorithm, which has an approximation factor of
 $0.405$~\cite{tang2021revisiting}, improving the classical
 $\tfrac12(1-1/e)$~\cite{khuller1999budgeted,leskovec2007cost}. Applied to
-$F-F(\emptyset)$ and combined with Corollary~\ref{cor:greedy}, the
+$F-F(\mathbf 0)$ and combined with Corollary~\ref{cor:greedy}, the
 returned set $Z$ satisfies
 \begin{equation}
 \label{eq:best2bound}
-F(\mathbf 1_Z)\;\ge\;\max\big\{0.405,\ 1-e^{-(1-c_{\max}/B)}\big\}\,\max_{Z':\,\mathrm{cost}(Z')\le B}F(\mathbf 1_{Z'})
-\qquad(\hat p^-\equiv0),
+F(\mathbf 1_Z)-F(\mathbf 0)\;\ge\;\max\big\{0.405,\ 1-e^{-(1-c_{\max}/B)}\big\}\,\max_{Z':\,\mathrm{cost}(Z')\le B}\big[F(\mathbf 1_{Z'})-F(\mathbf 0)\big],
 \end{equation}
-where the second term exceeds the first when $c_{\max}/B<0.48$. With
-backfire neither bound applies.
+where the second term exceeds the first when $c_{\max}/B<0.48$. When
+Eq.~(\ref{eq:bounded}) fails, neither bound is guaranteed.
 
 \subsection{Terminal value from the per-node priced problem}
 \label{sec:terminal}
@@ -109,7 +111,7 @@ persists (small $a_v$ and small $b_v$), for which being active is worth
 many later rounds. The terminal value is a heuristic closure: it is
 computed with the neighbours frozen at the observed state and a price
 fixed for the rest of the campaign. Its effect is measured in
-Sections~\ref{sec:results-dp} and~\ref{sec:results-design}.
+Section~\ref{sec:results-dp}.
 
 \subsection{Algorithm and complexity}
 \label{sec:complexity}
@@ -178,7 +180,12 @@ with the lowest index, and a tie in $F$ between the passes to the ratio
 pass. A round further needs one sort for the
 price, $O(Rn)$ for the terminal value with at most 60 applications of
 $\mathcal T$, and the estimates of Section~\ref{sec:learning}. Measured
-times are in Section~\ref{sec:results-scaling}.
+times are in Section~\ref{sec:results-scaling}. Three costs should be
+kept apart: $F$ and all gains at one action set cost $O(n+|E|)$; one
+round costs that plus one local update per selected action and pass; and
+a campaign of $T$ rounds costs $T$ times as much. Linear time refers to
+the first only, and no part of the procedure solves the budgeted problem
+exactly.
 
 \subsection{Learning with structured pooling}
 \label{sec:learning}

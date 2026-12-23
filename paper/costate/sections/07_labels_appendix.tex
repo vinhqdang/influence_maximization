@@ -1,0 +1,46 @@
+\section{Runs on the original node numbering}
+\label{app:labels}
+
+Before the neutral design was adopted, E2 had been compared on the
+original node numbering, with ties broken by the lowest index. These runs
+are kept here because they show how large the effect of the numbering can
+be, and because they contain two comparisons that were not repeated. They
+should not be used to compare E2 with a policy that ranks once per round.
+
+\textbf{Validation on trials outside the pilots.} Table~\ref{tab:validation}
+covers the five synthetic pilot graphs, $\beta\in\{0,0.3\}$, trials 4--11
+(80 jobs). These trials were not used in the pilots that fixed the form of
+E2, but they had been used to validate CI. The RG runs are stored from an earlier
+batch and use a different random stream. RG$_{16}$-est is RG$_{16}$ run on
+the same estimates as E2; E2 is $1.97\%$ above it. The gap to
+Index+S, $1.91\%$, is $8.1\%$ on WS $r=0.01$ and at most $1.2\%$ on the other
+graphs, which reflects the numbering of that graph.
+
+__TAB_validation__
+
+\textbf{All graphs, stored trials.} On the 19 graphs with their stored
+$\beta$ sweeps E2 was $1.28\%$ above RG$_{16}$ ($[0.86,1.70]$ over graphs)
+and, on the nine graphs with a stored RG$_{64}$ run, $0.19\%$ below
+RG$_{64}$ ($[-0.62,0.25]$). On eight graphs with trials outside the pilots
+the gap to RG$_{64}$ was $-0.38\%$ ($[-0.94,0.18]$) and that to Index+S
+$-0.03\%$ ($[-0.61,0.55]$); neither ca-GrQc nor WS $r=0.01$ is among the
+eight. Table~\ref{tab:labels} repeats the first four stored trials with
+one random numbering per graph. There the parameters are drawn after
+relabelling, so the two columns differ in the parameters as well as in the numbering,
+which is why the neutral design fixes the parameters first. The gain of
+E2 over Index+S on WS $r=0.01$ falls from $8.8$ to $2.2\%$ and that over
+Index from $21$ to $1.8\%$, close to the $2.1\%$ and $2.1\%$ of the
+neutral design; on ca-GrQc nothing changes materially.
+
+__TAB_labels__
+
+\textbf{Controlled topology and harder regimes.} In the run fixed in advance,
+on the generator's numbering, the loss from a static ranking on
+the ring lattices was $42$, $23$ and $11\%$ for $k=4,8,16$. With one random
+numbering per graph it was $3.7$, $1.9$ and $1.6\%$, and under the
+neutral design $3.5$, $2.0$ and $1.1\%$. The hypothesis on clustering was
+not supported in any of the three analyses (interaction: $p=0.71$, $0.52$ and
+$0.92$). In the harder regimes E2 was $2.6$ to $4.4\%$ above Index+S on
+the original numbering, against $0.7$ to $1.0\%$ under the neutral design,
+and its gap to RG$_{64}$ was $+0.38$, $+0.14$ and $-1.62\%$, against
+$-0.02$, $+0.28$ and $-1.41\%$.

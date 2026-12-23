@@ -38,7 +38,7 @@
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread is not submodular. We show that the expected weighted spread two rounds ahead is nevertheless computed exactly on any graph in linear time, without sampling or a mean-field closure. It is multilinear in the first-round actions, so its gradient gives the exact marginal gain of every action, and the interaction between two actions has a closed form: actions are substitutes without backfire, where greedy selection has a constant-factor guarantee, and can be complements with it. The resulting policy selects actions by two complementary greedy passes on the exact gains, updated locally after each selection, values later rounds through an indexable per-node problem, and learns the unknown rates online. On 360 fresh instances small enough for dynamic programming it attains 99.8\% of the optimum on average and 97.0\% at worst, where a per-node index policy falls to 39\%. In simulations on nine networks it matches a 64-sample planner that knows the true parameters within 1\% at a median of one fifth of the runtime. Its gain over an index policy with a spillover correction and the same learning is small: 0.6\% on average over 19 networks, development trials included.}
+\abstract{A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread need not be submodular. We show that the expected weighted spread two rounds ahead can be evaluated exactly, in time linear in the network size, on any loopless directed graph with independent trials. This short-horizon surrogate is multilinear in the first-round actions, so its gradient gives the exact marginal gain of every action, and the interaction of two actions has a closed form. Actions are substitutes, and greedy selection has a constant-factor guarantee, when backfire is absent or small relative to lapse, under a threshold that is tight; beyond it they can be complements. The resulting policy optimises the surrogate heuristically, by two greedy passes, values later rounds through an indexable per-node problem, and learns the unknown rates online. On 360 fresh small instances it attains 99.8\% of the optimum on average and 97.0\% at worst, where a per-node index policy falls to 39\%. On 18 networks, with random tie-breaking common to all policies, it is equivalent within 1\% to a 64-sample planner that knows the true rates, at a median of 1/36 of its runtime. Its gain over an index policy with a spillover correction is small (0.5\% over 19 networks, with an interval that reaches zero), and it matches a relaxation heuristic without exceeding it.}
 
 \keywords{Influence maximization, Sequential resource allocation, Non-progressive spreading, Backfire, Multilinear objective, Restless bandits, Empirical Bayes}
 
@@ -93,8 +93,8 @@ persuasion can backfire, exposure to an over-zealous adopter can provoke
 reactance, and negative opinions are known to emerge and propagate in
 social networks~\cite{chen2011influence,li2014influence}. An active
 contact is then both a source of re-activation and a source of
-deactivation, and the spread is no longer submodular, so the KKT greedy
-guarantee does not apply. Finally, when a person's state depends on
+deactivation, and the spread need not be submodular, so the KKT greedy
+guarantee does not apply in general. Finally, when a person's state depends on
 their neighbours' states, acting on one person changes the neighbours'
 prospects. With backfire this spillover can be negative, it depends on
 the neighbours' current states, and it arises between people who share
@@ -112,8 +112,8 @@ controlled. This paper starts from an observation that removes the
 dilemma for a short horizon. Given the observed state, the states of the
 nodes after one round are independent, whatever the graph. The
 expectation after two rounds is therefore a product formula, exact on
-any graph without self-loops, once the positive and the backfire trial
-of a neighbour are treated jointly. Two rounds are also the shortest
+any directed graph without self-loops when the trials are independent, once the positive and the backfire trial
+of a neighbour, which depend on the same activation, are treated jointly. Two rounds are also the shortest
 horizon that contains the effect of an action on the neighbours.
 
 In our model each active contact of a person can persuade them (with
@@ -140,7 +140,9 @@ contributions are as follows.
   within a constant factor of the optimum of the per-round problem
   (Corollary~\ref{cor:greedy}), a factor that cannot exceed $1-1/e$. With
   backfire, two actions that share an active out-neighbour can be
-  complements, and no such guarantee holds.
+  complements. We give a condition on the lapse and backfire rates, tight
+  in the worst case, under which they cannot, so that submodularity and
+  the guarantee survive backfire (Proposition~\ref{prop:bounded}).
 \item \textbf{A policy built on these results}
   (Sections~\ref{sec:select}--\ref{sec:learning}). The policy, E2,
   selects actions greedily with the gains recomputed after every
@@ -158,34 +160,30 @@ contributions are as follows.
   360 fresh instances with a computable optimum, generated under a
   protocol fixed before the runs, the policy with known parameters
   attains $99.84\%$ of the optimum on average and $97.0\%$ at worst; a
-  per-node index policy attains $98.9\%$ and $39\%$. The two-round
-  surrogate accounts for $0.11$ points of the gap and the greedy
-  selection for $0.05$. \emph{Learning.} On 19 synthetic and real
-  networks, with learned parameters, the policy is $1.3\%$ above a
-  16-sample repeated-greedy planner that knows the true parameters (95\%
-  interval over graphs $[0.9,1.7]$) and equivalent within $\pm1\%$ to a
-  64-sample one on the nine graphs where that planner was run ($-0.2\%$,
-  $[-0.6,0.2]$), 2 to over 100 times faster (median 5). Against a
-  sampler that recomputes gains after every selection, run on four
-  graphs, it is $0.65\%$ ahead with known parameters and $0.6\%$ behind
-  with learned ones ($[-2.6,1.5]$ over graphs; equivalence not
-  established), at less than one sixtieth of the runtime. It is
-  $0.3$--$0.6\%$ behind the 64-sample planner on dense real graphs and
-  $1.6\%$ behind under strongly heterogeneous parameters.
+  per-node index policy attains $98.9\%$ and $39\%$. On four networks, a planner
+  with the same objective and rule that estimates the gains by simulation loses
+  $1.1\%$ of the spread with 16 samples; with 256 it loses $0.2\%$ and takes 18 to 314
+  times as long. \emph{Learning.} Under a design in which all policies share
+  parameters, random numbers and randomised tie-breaking, the policy
+  with learned parameters is equivalent within $\pm1\%$ to a 64-sample
+  repeated-greedy planner that knows the true parameters ($+0.28\%$, 95\%
+  interval over 18 graphs $[0.02,0.54]$), 2 to 91 times faster. It is
+  $0.15$--$0.60\%$ behind that planner on the four dense real graphs and $1.4\%$
+  behind under strongly heterogeneous parameters, and it is not shown
+  equivalent to a sampler that recomputes gains after every selection.
   \emph{Where planning matters.} Against a per-node index policy with a
-  spillover correction and the same learning the gain is $0.63\%$ over
-  the 19 graphs ($[0.06,1.20]$, node labels permuted): $4.9\%$ on a
-  sparse collaboration network, $2.2\%$ on a near-lattice and below
-  $1\%$ on sixteen graphs; the collaboration network was measured on
-  eight development jobs, and on eight graphs with held-out trials there
-  is no gain. A controlled experiment on 30 graphs gives
-  $0.7$--$3.3\%$ on sparse near-lattices and $0.2\%$ on scale-free graphs
-  whatever their clustering; our pre-stated hypothesis on clustering was
-  not supported. A first analysis had shown gains of up to $45\%$ on
-  lattices, which we traced to tie-breaking by node label in the
-  baselines and corrected. The spread of the policy is not
-  distinguishable from that of a relaxation heuristic that we designed
-  earlier and keep as a baseline ($+0.1\%$, $[-0.1,0.3]$).
+  spillover correction and the same learning the gain is $0.55\%$ over
+  19 graphs, with an interval that reaches zero ($[-0.003,1.10]$): $4.6\%$
+  on a sparse collaboration network, $2.1\%$ on a near-lattice and below
+  $1\%$ elsewhere. On 30 controlled graphs it is $0.5$--$3.5\%$ on sparse
+  near-lattices and $0.15\%$ on scale-free graphs whatever their clustering;
+  our pre-stated hypothesis on clustering was not supported. The policy
+  matches the spread of a relaxation heuristic that we designed earlier
+  ($+0.07\%$, $[-0.08,0.23]$) and does not exceed it.
+  \emph{Tie-breaking.} We show that breaking ties by node index, in graphs
+  whose generator numbers neighbours consecutively, costs policies that
+  rank once up to $28\%$ of their spread, and had inflated our own first
+  comparison.
 \item \textbf{Properties of the model}
   (Section~\ref{sec:theory}). The probability that an active node
   switches off in one round rises with its number of active neighbours
@@ -193,21 +191,26 @@ contributions are as follows.
   (Proposition~\ref{prop:local}), while the long-run probability that a
   node with a frozen neighbourhood is active always increases with it
   (Proposition~\ref{prop:stationary}); with backfire the cumulative
-  spread is not submodular (Proposition~\ref{prop:nonsubmodular}).
+  spread need not be submodular (Proposition~\ref{prop:nonsubmodular}).
 \end{enumerate}
 
 \textbf{Scope.} All results are obtained in simulation, on real and
 synthetic graph topologies, with dynamics that follow the model the
 controller assumes and with every trial observed; we have no field data.
 The exactness concerns two rounds under the parameters given to the
-planner; later rounds are handled by a heuristic terminal value, and
-with backfire the selection rule has no guarantee. Greedy selection
+planner: it is the evaluation of the surrogate that is exact, not the
+optimisation of the campaign. The action set is chosen greedily, later
+rounds are handled by a heuristic terminal value, and
+for arbitrary backfire parameters the selection rule has no guarantee. Greedy selection
 under a knapsack constraint and empirical-Bayes shrinkage are
-established tools, and forward--backward optimisation of spreading on
-graphs is known for progressive models~\cite{lokhov2017optimal}. What is
-new here is the exact, multilinear two-round objective for a
-non-progressive process with sign-changing influence, the closed-form
-interaction it yields, and a measured account of where planning with it
+established tools, forward--backward optimisation of spreading on
+graphs is known for progressive models~\cite{lokhov2017optimal}, and
+closed-form influence computation is known for a submodular
+non-progressive model~\cite{golnari2014revisiting}. What is
+new here is an exact two-round marginal objective for repeated,
+budgeted intervention when influence can change sign, together with the
+closed-form interaction of the actions, the condition under which it
+stays submodular, and a measured account of where planning with it
 helps and where it does not. Limits are listed in
 Section~\ref{sec:limits}.
 

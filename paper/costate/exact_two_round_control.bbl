@@ -394,28 +394,6 @@ pp. \bfpage{657}--\blpage{666}
 \endbibitem
 
 %%% 24
-\bibitem[\protect\citeauthoryear{Feige}{1998}]{feige1998threshold}
-\begin{botherref}
-\oauthor{\bsnm{Feige}, \binits{U.}}:
-A threshold of ln n for approximating set cover.
-Journal of the ACM
-\textbf{45}(4)
-(1998)
-\end{botherref}
-\endbibitem
-
-%%% 25
-\bibitem[\protect\citeauthoryear{Chan and Ning}{2015}]{chan2015influence}
-\begin{botherref}
-\oauthor{\bsnm{Chan}, \binits{T.-H.H.}},
-\oauthor{\bsnm{Ning}, \binits{L.}}:
-Influence Maximization Under the Non-Progressive Linear Threshold Model.
-arXiv preprint arXiv:1504.00427
-(2015)
-\end{botherref}
-\endbibitem
-
-%%% 26
 \bibitem[\protect\citeauthoryear{Golnari et~al.}{2015}]{golnari2014revisiting}
 \begin{bchapter}
 \bauthor{\bsnm{Golnari}, \binits{G.}},
@@ -428,6 +406,28 @@ In: \bbtitle{Proceedings of the 31st Conference on Uncertainty in Artificial
   Intelligence (UAI)}
 (\byear{2015})
 \end{bchapter}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{Feige}{1998}]{feige1998threshold}
+\begin{botherref}
+\oauthor{\bsnm{Feige}, \binits{U.}}:
+A threshold of ln n for approximating set cover.
+Journal of the ACM
+\textbf{45}(4)
+(1998)
+\end{botherref}
+\endbibitem
+
+%%% 26
+\bibitem[\protect\citeauthoryear{Chan and Ning}{2015}]{chan2015influence}
+\begin{botherref}
+\oauthor{\bsnm{Chan}, \binits{T.-H.H.}},
+\oauthor{\bsnm{Ning}, \binits{L.}}:
+Influence Maximization Under the Non-Progressive Linear Threshold Model.
+arXiv preprint arXiv:1504.00427
+(2015)
+\end{botherref}
 \endbibitem
 
 %%% 27
