@@ -1,0 +1,556 @@
+\begin{thebibliography}{61}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Article
+\bibitem[{Akbarzadeh and Mahajan(2022)}]{akbarzadeh2022conditions}
+\bibinfo{author}{Akbarzadeh, N.}, \bibinfo{author}{Mahajan, A.},
+  \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Conditions for indexability of restless bandits and
+  an {$O(K^3)$} algorithm to compute {W}hittle index}.
+\newblock \bibinfo{journal}{Advances in Applied Probability}
+  \bibinfo{volume}{54}, \bibinfo{pages}{1164--1192}.
+\newblock \DOIprefix\doi{10.1017/apr.2021.61}.
+%Type = Article
+\bibitem[{Becker et~al.(2021)Becker, D'Angelo, Ghobadi and
+  Gilbert}]{becker2021fairness}
+\bibinfo{author}{Becker, R.}, \bibinfo{author}{D'Angelo, G.},
+  \bibinfo{author}{Ghobadi, S.}, \bibinfo{author}{Gilbert, H.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Fairness in influence maximization through
+  randomization}.
+\newblock \bibinfo{journal}{Journal of Artificial Intelligence Research}
+  \href{http://arxiv.org/abs/2010.03438}{{\tt arXiv:2010.03438}}.
+%Type = Inproceedings
+\bibitem[{Bharathi et~al.(2007)Bharathi, Kempe and
+  Salek}]{bharathi2007competitive}
+\bibinfo{author}{Bharathi, S.}, \bibinfo{author}{Kempe, D.},
+  \bibinfo{author}{Salek, M.}, \bibinfo{year}{2007}.
+\newblock \bibinfo{title}{Competitive influence maximization in social
+  networks}, in: \bibinfo{booktitle}{Proceedings of the 3rd International
+  Workshop on Internet and Network Economics (WINE)}.
+%Type = Inproceedings
+\bibitem[{Bian et~al.(2017)Bian, Mirzasoleiman, Buhmann and
+  Krause}]{bian2017guaranteed}
+\bibinfo{author}{Bian, A.A.}, \bibinfo{author}{Mirzasoleiman, B.},
+  \bibinfo{author}{Buhmann, J.M.}, \bibinfo{author}{Krause, A.},
+  \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Guaranteed non-convex optimization: Submodular
+  maximization over continuous domains}, in: \bibinfo{booktitle}{Proceedings of
+  the 20th International Conference on Artificial Intelligence and Statistics},
+  pp. \bibinfo{pages}{111--120}.
+%Type = Inproceedings
+\bibitem[{Borgs et~al.(2014)Borgs, Brautbar, Chayes and
+  Lucier}]{borgs2014maximizing}
+\bibinfo{author}{Borgs, C.}, \bibinfo{author}{Brautbar, M.},
+  \bibinfo{author}{Chayes, J.}, \bibinfo{author}{Lucier, B.},
+  \bibinfo{year}{2014}.
+\newblock \bibinfo{title}{Maximizing social influence in nearly optimal time},
+  in: \bibinfo{booktitle}{Proceedings of the 2014 Annual ACM-SIAM Symposium on
+  Discrete Algorithms (SODA)}.
+%Type = Article
+\bibitem[{C{\u{a}}linescu et~al.(2011)C{\u{a}}linescu, Chekuri, P{\'a}l and
+  Vondr{\'a}k}]{calinescu2011maximizing}
+\bibinfo{author}{C{\u{a}}linescu, G.}, \bibinfo{author}{Chekuri, C.},
+  \bibinfo{author}{P{\'a}l, M.}, \bibinfo{author}{Vondr{\'a}k, J.},
+  \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{Maximizing a monotone submodular function subject to
+  a matroid constraint}.
+\newblock \bibinfo{journal}{SIAM Journal on Computing} \bibinfo{volume}{40},
+  \bibinfo{pages}{1740--1766}.
+\newblock \DOIprefix\doi{10.1137/080733991}.
+%Type = Article
+\bibitem[{Centola(2010)}]{centola2010spread}
+\bibinfo{author}{Centola, D.}, \bibinfo{year}{2010}.
+\newblock \bibinfo{title}{The spread of behavior in an online social network
+  experiment}.
+\newblock \bibinfo{journal}{Science} \bibinfo{volume}{329},
+  \bibinfo{pages}{1194--1197}.
+\newblock \DOIprefix\doi{10.1126/science.1185231}.
+%Type = Article
+\bibitem[{Centola and Macy(2007)}]{centola2007complex}
+\bibinfo{author}{Centola, D.}, \bibinfo{author}{Macy, M.},
+  \bibinfo{year}{2007}.
+\newblock \bibinfo{title}{Complex contagions and the weakness of long ties}.
+\newblock \bibinfo{journal}{American Journal of Sociology}
+  \bibinfo{volume}{113}, \bibinfo{pages}{702--734}.
+\newblock \DOIprefix\doi{10.1086/521848}.
+%Type = Misc
+\bibitem[{Chan and Ning(2015)}]{chan2015influence}
+\bibinfo{author}{Chan, T.H.H.}, \bibinfo{author}{Ning, L.},
+  \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{Influence maximization under the non-progressive
+  linear threshold model}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:1504.00427}.
+\newblock \href{http://arxiv.org/abs/1504.00427}{{\tt arXiv:1504.00427}}.
+%Type = Inproceedings
+\bibitem[{Chen et~al.(2011)Chen, Collins, Cummings, Ke, Liu, Rincon, Sun, Wang,
+  Wei and Yuan}]{chen2011influence}
+\bibinfo{author}{Chen, W.}, \bibinfo{author}{Collins, A.},
+  \bibinfo{author}{Cummings, R.}, \bibinfo{author}{Ke, T.},
+  \bibinfo{author}{Liu, Z.}, \bibinfo{author}{Rincon, D.},
+  \bibinfo{author}{Sun, X.}, \bibinfo{author}{Wang, Y.}, \bibinfo{author}{Wei,
+  W.}, \bibinfo{author}{Yuan, Y.}, \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{Influence maximization in social networks when
+  negative opinions may emerge and propagate}, in:
+  \bibinfo{booktitle}{Proceedings of the 2011 SIAM International Conference on
+  Data Mining (SDM)}.
+%Type = Inproceedings
+\bibitem[{Chen et~al.(2009)Chen, Wang and Yang}]{chen2009efficient}
+\bibinfo{author}{Chen, W.}, \bibinfo{author}{Wang, Y.}, \bibinfo{author}{Yang,
+  S.}, \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{Efficient influence maximization in social networks},
+  in: \bibinfo{booktitle}{Proceedings of the 15th ACM SIGKDD International
+  Conference on Knowledge Discovery and Data Mining (KDD)}.
+%Type = Article
+\bibitem[{Efron and Morris(1975)}]{efron1975data}
+\bibinfo{author}{Efron, B.}, \bibinfo{author}{Morris, C.},
+  \bibinfo{year}{1975}.
+\newblock \bibinfo{title}{Data analysis using {S}tein's estimator and its
+  generalizations}.
+\newblock \bibinfo{journal}{Journal of the American Statistical Association}
+  \bibinfo{volume}{70}, \bibinfo{pages}{311--319}.
+\newblock \DOIprefix\doi{10.1080/01621459.1975.10479864}.
+%Type = Misc
+\bibitem[{Fazli et~al.(2011)Fazli, Ghodsi, Habibi, Jalaly~Khalilabadi, Mirrokni
+  and Sadeghian~Sadeghabad}]{fazli2011nonprogressive}
+\bibinfo{author}{Fazli, M.}, \bibinfo{author}{Ghodsi, M.},
+  \bibinfo{author}{Habibi, J.}, \bibinfo{author}{Jalaly~Khalilabadi, P.},
+  \bibinfo{author}{Mirrokni, V.}, \bibinfo{author}{Sadeghian~Sadeghabad, S.},
+  \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{On the non-progressive spread of influence through
+  social networks}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:1106.3826}.
+%Type = Article
+\bibitem[{Feige(1998)}]{feige1998threshold}
+\bibinfo{author}{Feige, U.}, \bibinfo{year}{1998}.
+\newblock \bibinfo{title}{A threshold of ln n for approximating set cover}.
+\newblock \bibinfo{journal}{Journal of the ACM} \bibinfo{volume}{45}.
+%Type = Inproceedings
+\bibitem[{Fish et~al.(2019)Fish, Bashardoust, boyd, Friedler, Scheidegger and
+  Venkatasubramanian}]{fish2019gaps}
+\bibinfo{author}{Fish, B.}, \bibinfo{author}{Bashardoust, A.},
+  \bibinfo{author}{boyd, d.}, \bibinfo{author}{Friedler, S.},
+  \bibinfo{author}{Scheidegger, C.}, \bibinfo{author}{Venkatasubramanian, S.},
+  \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Gaps in information access in social networks}, in:
+  \bibinfo{booktitle}{Proceedings of the 2019 World Wide Web Conference (WWW)}.
+\newblock \href{http://arxiv.org/abs/1903.02047}{{\tt arXiv:1903.02047}}.
+%Type = Article
+\bibitem[{Frank and Wolfe(1956)}]{frank1956algorithm}
+\bibinfo{author}{Frank, M.}, \bibinfo{author}{Wolfe, P.}, \bibinfo{year}{1956}.
+\newblock \bibinfo{title}{An algorithm for quadratic programming}.
+\newblock \bibinfo{journal}{Naval Research Logistics Quarterly}
+  \bibinfo{volume}{3}, \bibinfo{pages}{95--110}.
+\newblock \DOIprefix\doi{10.1002/nav.3800030109}.
+%Type = Inproceedings
+\bibitem[{Gast and Narasimha(2025)}]{gast2025model}
+\bibinfo{author}{Gast, N.}, \bibinfo{author}{Narasimha, D.},
+  \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Model predictive control is almost optimal for
+  restless bandits}, in: \bibinfo{booktitle}{Proceedings of the Thirty Eighth
+  Conference on Learning Theory}, pp. \bibinfo{pages}{2326--2361}.
+%Type = Article
+\bibitem[{Gleeson(2013)}]{gleeson2013binary}
+\bibinfo{author}{Gleeson, J.P.}, \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{Binary-state dynamics on complex networks: Pair
+  approximation and beyond}.
+\newblock \bibinfo{journal}{Physical Review X} \bibinfo{volume}{3},
+  \bibinfo{pages}{021004}.
+\newblock \DOIprefix\doi{10.1103/PhysRevX.3.021004}.
+%Type = Inproceedings
+\bibitem[{Golnari et~al.(2015)Golnari, Asiaee, Banerjee and
+  Zhang}]{golnari2014revisiting}
+\bibinfo{author}{Golnari, G.}, \bibinfo{author}{Asiaee, A.},
+  \bibinfo{author}{Banerjee, A.}, \bibinfo{author}{Zhang, Z.L.},
+  \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{Revisiting non-progressive influence models: Scalable
+  influence maximization}, in: \bibinfo{booktitle}{Proceedings of the 31st
+  Conference on Uncertainty in Artificial Intelligence (UAI)}.
+\newblock \href{http://arxiv.org/abs/1412.5718}{{\tt arXiv:1412.5718}}.
+%Type = Article
+\bibitem[{Golovin and Krause(2011)}]{golovin2011adaptive}
+\bibinfo{author}{Golovin, D.}, \bibinfo{author}{Krause, A.},
+  \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{Adaptive submodularity: Theory and applications in
+  active learning and stochastic optimization}.
+\newblock \bibinfo{journal}{Journal of Artificial Intelligence Research}
+  \bibinfo{volume}{42}, \bibinfo{pages}{427--486}.
+%Type = Article
+\bibitem[{G{\'o}mez et~al.(2010)G{\'o}mez, Arenas, Borge-Holthoefer, Meloni and
+  Moreno}]{gomez2010discrete}
+\bibinfo{author}{G{\'o}mez, S.}, \bibinfo{author}{Arenas, A.},
+  \bibinfo{author}{Borge-Holthoefer, J.}, \bibinfo{author}{Meloni, S.},
+  \bibinfo{author}{Moreno, Y.}, \bibinfo{year}{2010}.
+\newblock \bibinfo{title}{Discrete-time {Markov} chain approach to
+  contact-based disease spreading in complex networks}.
+\newblock \bibinfo{journal}{Europhysics Letters} \bibinfo{volume}{89},
+  \bibinfo{pages}{38009}.
+\newblock \DOIprefix\doi{10.1209/0295-5075/89/38009}.
+%Type = Article
+\bibitem[{Guilbeault and Centola(2021)}]{guilbeault2021topological}
+\bibinfo{author}{Guilbeault, D.}, \bibinfo{author}{Centola, D.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Topological measures for identifying and predicting
+  the spread of complex contagions}.
+\newblock \bibinfo{journal}{Nature Communications} \bibinfo{volume}{12},
+  \bibinfo{pages}{4430}.
+\newblock \DOIprefix\doi{10.1038/s41467-021-24704-6}.
+%Type = Inproceedings
+\bibitem[{He et~al.(2012)He, Song, Chen and Jiang}]{he2012influence}
+\bibinfo{author}{He, X.}, \bibinfo{author}{Song, G.}, \bibinfo{author}{Chen,
+  W.}, \bibinfo{author}{Jiang, Q.}, \bibinfo{year}{2012}.
+\newblock \bibinfo{title}{Influence blocking maximization in social networks
+  under the competitive linear threshold model}, in:
+  \bibinfo{booktitle}{Proceedings of the 2012 SIAM International Conference on
+  Data Mining (SDM)}.
+\newblock \href{http://arxiv.org/abs/1110.4723}{{\tt arXiv:1110.4723}}.
+%Type = Inproceedings
+\bibitem[{Herlihy and Dickerson(2023)}]{herlihy2023networked}
+\bibinfo{author}{Herlihy, C.}, \bibinfo{author}{Dickerson, J.P.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Networked restless bandits with positive
+  externalities}, in: \bibinfo{booktitle}{Proceedings of the AAAI Conference on
+  Artificial Intelligence}.
+\newblock \bibinfo{note}{ArXiv:2212.05144}.
+%Type = Article
+\bibitem[{Holme and Kim(2002)}]{holme2002growing}
+\bibinfo{author}{Holme, P.}, \bibinfo{author}{Kim, B.J.}, \bibinfo{year}{2002}.
+\newblock \bibinfo{title}{Growing scale-free networks with tunable clustering}.
+\newblock \bibinfo{journal}{Physical Review E} \bibinfo{volume}{65},
+  \bibinfo{pages}{026107}.
+\newblock \DOIprefix\doi{10.1103/PhysRevE.65.026107}.
+%Type = Article
+\bibitem[{Hui et~al.(2027)Hui, Wang, Chekol, Rudinac and
+  Zwetsloot}]{hui2024nonprogressive}
+\bibinfo{author}{Hui, Y.}, \bibinfo{author}{Wang, S.}, \bibinfo{author}{Chekol,
+  M.W.}, \bibinfo{author}{Rudinac, S.}, \bibinfo{author}{Zwetsloot, I.M.},
+  \bibinfo{year}{2027}.
+\newblock \bibinfo{title}{Non-progressive influence maximization in temporal
+  social networks}.
+\newblock \bibinfo{journal}{Expert Systems with Applications}
+  \bibinfo{volume}{334}, \bibinfo{pages}{134390}.
+\newblock \DOIprefix\doi{10.1016/j.eswa.2026.134390}.
+%Type = Inproceedings
+\bibitem[{Jaggi(2013)}]{jaggi2013revisiting}
+\bibinfo{author}{Jaggi, M.}, \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{Revisiting {F}rank--{W}olfe: Projection-free sparse
+  convex optimization}, in: \bibinfo{booktitle}{Proceedings of the 30th
+  International Conference on Machine Learning}, pp. \bibinfo{pages}{427--435}.
+%Type = Article
+\bibitem[{Kandhway and Kuri(2017)}]{kandhway2017using}
+\bibinfo{author}{Kandhway, K.}, \bibinfo{author}{Kuri, J.},
+  \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Using node centrality and optimal control to maximize
+  information diffusion in social networks}.
+\newblock \bibinfo{journal}{IEEE Transactions on Systems, Man, and Cybernetics:
+  Systems} \bibinfo{volume}{47}, \bibinfo{pages}{1099--1110}.
+\newblock \DOIprefix\doi{10.1109/TSMC.2016.2531690}.
+%Type = Inproceedings
+\bibitem[{Kempe et~al.(2003)Kempe, Kleinberg and Tardos}]{kempe2003maximizing}
+\bibinfo{author}{Kempe, D.}, \bibinfo{author}{Kleinberg, J.},
+  \bibinfo{author}{Tardos, {\'E}.}, \bibinfo{year}{2003}.
+\newblock \bibinfo{title}{Maximizing the spread of influence through a social
+  network}, in: \bibinfo{booktitle}{Proceedings of the Ninth ACM SIGKDD
+  International Conference on Knowledge Discovery and Data Mining (KDD)}.
+%Type = Article
+\bibitem[{Khuller et~al.(1999)Khuller, Moss and Naor}]{khuller1999budgeted}
+\bibinfo{author}{Khuller, S.}, \bibinfo{author}{Moss, A.},
+  \bibinfo{author}{Naor, J.}, \bibinfo{year}{1999}.
+\newblock \bibinfo{title}{The budgeted maximum coverage problem}.
+\newblock \bibinfo{journal}{Information Processing Letters}
+  \bibinfo{volume}{70}, \bibinfo{pages}{39--45}.
+\newblock \DOIprefix\doi{10.1016/S0020-0190(99)00031-9}.
+%Type = Inproceedings
+\bibitem[{Killian et~al.(2021)Killian, Perrault and Tambe}]{killian2021beyond}
+\bibinfo{author}{Killian, J.A.}, \bibinfo{author}{Perrault, A.},
+  \bibinfo{author}{Tambe, M.}, \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Beyond ``to act or not to act'': Fast lagrangian
+  approaches to general multi-action restless bandits}, in:
+  \bibinfo{booktitle}{Proceedings of the 20th International Conference on
+  Autonomous Agents and MultiAgent Systems (AAMAS)}.
+%Type = Book
+\bibitem[{Lenhart and Workman(2007)}]{lenhart2007optimal}
+\bibinfo{author}{Lenhart, S.}, \bibinfo{author}{Workman, J.T.},
+  \bibinfo{year}{2007}.
+\newblock \bibinfo{title}{Optimal Control Applied to Biological Models}.
+\newblock \bibinfo{publisher}{Chapman and Hall/CRC}, \bibinfo{address}{Boca
+  Raton}.
+%Type = Article
+\bibitem[{Leskovec et~al.(2007a)Leskovec, Kleinberg and
+  Faloutsos}]{leskovec2007graph}
+\bibinfo{author}{Leskovec, J.}, \bibinfo{author}{Kleinberg, J.},
+  \bibinfo{author}{Faloutsos, C.}, \bibinfo{year}{2007}a.
+\newblock \bibinfo{title}{Graph evolution: Densification and shrinking
+  diameters}.
+\newblock \bibinfo{journal}{ACM Transactions on Knowledge Discovery from Data}
+  \bibinfo{volume}{1}, \bibinfo{pages}{2}.
+\newblock \DOIprefix\doi{10.1145/1217299.1217301}.
+%Type = Inproceedings
+\bibitem[{Leskovec et~al.(2007b)Leskovec, Krause, Guestrin, Faloutsos,
+  VanBriesen and Glance}]{leskovec2007cost}
+\bibinfo{author}{Leskovec, J.}, \bibinfo{author}{Krause, A.},
+  \bibinfo{author}{Guestrin, C.}, \bibinfo{author}{Faloutsos, C.},
+  \bibinfo{author}{VanBriesen, J.}, \bibinfo{author}{Glance, N.},
+  \bibinfo{year}{2007}b.
+\newblock \bibinfo{title}{Cost-effective outbreak detection in networks}, in:
+  \bibinfo{booktitle}{Proceedings of the 13th ACM SIGKDD International
+  Conference on Knowledge Discovery and Data Mining (KDD)}.
+%Type = Misc
+\bibitem[{Leskovec and Krevl(2014a)}]{snap_cagrqc}
+\bibinfo{author}{Leskovec, J.}, \bibinfo{author}{Krevl, A.},
+  \bibinfo{year}{2014}a.
+\newblock \bibinfo{title}{{[dataset]} {SNAP} datasets: ca-grqc}.
+\newblock \bibinfo{howpublished}{Stanford Large Network Dataset Collection,
+  \url{https://snap.stanford.edu/data/ca-GrQc.html}}.
+%Type = Misc
+\bibitem[{Leskovec and Krevl(2014b)}]{snap_egofacebook}
+\bibinfo{author}{Leskovec, J.}, \bibinfo{author}{Krevl, A.},
+  \bibinfo{year}{2014}b.
+\newblock \bibinfo{title}{{[dataset]} {SNAP} datasets: ego-facebook}.
+\newblock \bibinfo{howpublished}{Stanford Large Network Dataset Collection,
+  \url{https://snap.stanford.edu/data/ego-Facebook.html}}.
+%Type = Misc
+\bibitem[{Leskovec and Krevl(2014c)}]{snap_emaileucore}
+\bibinfo{author}{Leskovec, J.}, \bibinfo{author}{Krevl, A.},
+  \bibinfo{year}{2014}c.
+\newblock \bibinfo{title}{{[dataset]} {SNAP} datasets: email-eu-core}.
+\newblock \bibinfo{howpublished}{Stanford Large Network Dataset Collection,
+  \url{https://snap.stanford.edu/data/email-Eu-core.html}}.
+%Type = Inproceedings
+\bibitem[{Li et~al.(2013)Li, Chen, Wang and Zhang}]{li2014influence}
+\bibinfo{author}{Li, Y.}, \bibinfo{author}{Chen, W.}, \bibinfo{author}{Wang,
+  Y.}, \bibinfo{author}{Zhang, Z.L.}, \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{Influence diffusion dynamics and influence
+  maximization in social networks with friend and foe relationships}, in:
+  \bibinfo{booktitle}{Proceedings of the Sixth ACM International Conference on
+  Web Search and Data Mining (WSDM)}, pp. \bibinfo{pages}{657--666}.
+\newblock \DOIprefix\doi{10.1145/2433396.2433478}.
+%Type = Article
+\bibitem[{Lokhov and Saad(2017)}]{lokhov2017optimal}
+\bibinfo{author}{Lokhov, A.Y.}, \bibinfo{author}{Saad, D.},
+  \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Optimal deployment of resources for maximizing impact
+  in spreading processes}.
+\newblock \bibinfo{journal}{Proceedings of the National Academy of Sciences}
+  \bibinfo{volume}{114}, \bibinfo{pages}{E8138--E8146}.
+\newblock \DOIprefix\doi{10.1073/pnas.1614694114}.
+%Type = Misc
+\bibitem[{Lou et~al.(2014)Lou, Bhagat, Lakshmanan and
+  Vaswani}]{lou2014modeling}
+\bibinfo{author}{Lou, V.Y.}, \bibinfo{author}{Bhagat, S.},
+  \bibinfo{author}{Lakshmanan, L.V.S.}, \bibinfo{author}{Vaswani, S.},
+  \bibinfo{year}{2014}.
+\newblock \bibinfo{title}{Modeling non-progressive phenomena for influence
+  propagation}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:1408.6466}.
+\newblock \href{http://arxiv.org/abs/1408.6466}{{\tt arXiv:1408.6466}}.
+%Type = Inproceedings
+\bibitem[{Mate et~al.(2022)Mate, Madaan, Taneja, Madhiwalla, Verma, Singh,
+  Hegde, Varakantham and Tambe}]{mate2022field}
+\bibinfo{author}{Mate, A.}, \bibinfo{author}{Madaan, L.},
+  \bibinfo{author}{Taneja, A.}, \bibinfo{author}{Madhiwalla, N.},
+  \bibinfo{author}{Verma, S.}, \bibinfo{author}{Singh, G.},
+  \bibinfo{author}{Hegde, A.}, \bibinfo{author}{Varakantham, P.},
+  \bibinfo{author}{Tambe, M.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Field study in deploying restless multi-armed
+  bandits: Assisting non-profits in improving maternal and child health}, in:
+  \bibinfo{booktitle}{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, pp. \bibinfo{pages}{12017--12025}.
+\newblock \DOIprefix\doi{10.1609/aaai.v36i11.21460}.
+%Type = Article
+\bibitem[{Mayne et~al.(2000)Mayne, Rawlings, Rao and
+  Scokaert}]{mayne2000constrained}
+\bibinfo{author}{Mayne, D.Q.}, \bibinfo{author}{Rawlings, J.B.},
+  \bibinfo{author}{Rao, C.V.}, \bibinfo{author}{Scokaert, P.O.M.},
+  \bibinfo{year}{2000}.
+\newblock \bibinfo{title}{Constrained model predictive control: Stability and
+  optimality}.
+\newblock \bibinfo{journal}{Automatica} \bibinfo{volume}{36},
+  \bibinfo{pages}{789--814}.
+\newblock \DOIprefix\doi{10.1016/S0005-1098(99)00214-9}.
+%Type = Inproceedings
+\bibitem[{McAuley and Leskovec(2012)}]{mcauley2012learning}
+\bibinfo{author}{McAuley, J.}, \bibinfo{author}{Leskovec, J.},
+  \bibinfo{year}{2012}.
+\newblock \bibinfo{title}{Learning to discover social circles in ego networks},
+  in: \bibinfo{booktitle}{Advances in Neural Information Processing Systems
+  (NIPS)}.
+%Type = Article
+\bibitem[{Nemhauser et~al.(1978)Nemhauser, Wolsey and
+  Fisher}]{nemhauser1978analysis}
+\bibinfo{author}{Nemhauser, G.L.}, \bibinfo{author}{Wolsey, L.A.},
+  \bibinfo{author}{Fisher, M.L.}, \bibinfo{year}{1978}.
+\newblock \bibinfo{title}{An analysis of approximations for maximizing
+  submodular set functions---i}.
+\newblock \bibinfo{journal}{Mathematical Programming} \bibinfo{volume}{14}.
+%Type = Article
+\bibitem[{Nowzari et~al.(2016)Nowzari, Preciado and
+  Pappas}]{nowzari2016analysis}
+\bibinfo{author}{Nowzari, C.}, \bibinfo{author}{Preciado, V.M.},
+  \bibinfo{author}{Pappas, G.J.}, \bibinfo{year}{2016}.
+\newblock \bibinfo{title}{Analysis and control of epidemics: A survey of
+  spreading processes on complex networks}.
+\newblock \bibinfo{journal}{IEEE Control Systems Magazine}
+  \bibinfo{volume}{36}, \bibinfo{pages}{26--46}.
+\newblock \DOIprefix\doi{10.1109/MCS.2015.2495000}.
+%Type = Inproceedings
+\bibitem[{Ou et~al.(2022)Ou, Siebenbrunner, Killian, Brooks, Kempe, Vorobeychik
+  and Tambe}]{ou2022networked}
+\bibinfo{author}{Ou, H.C.}, \bibinfo{author}{Siebenbrunner, C.},
+  \bibinfo{author}{Killian, J.}, \bibinfo{author}{Brooks, M.},
+  \bibinfo{author}{Kempe, D.}, \bibinfo{author}{Vorobeychik, Y.},
+  \bibinfo{author}{Tambe, M.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Networked restless multi-armed bandits for mobile
+  interventions}, in: \bibinfo{booktitle}{Proceedings of the 21st International
+  Conference on Autonomous Agents and MultiAgent Systems (AAMAS)}.
+\newblock \href{http://arxiv.org/abs/2201.12408}{{\tt arXiv:2201.12408}}.
+%Type = Article
+\bibitem[{Pastor-Satorras et~al.(2015)Pastor-Satorras, Castellano, Van~Mieghem
+  and Vespignani}]{pastorsatorras2015epidemic}
+\bibinfo{author}{Pastor-Satorras, R.}, \bibinfo{author}{Castellano, C.},
+  \bibinfo{author}{Van~Mieghem, P.}, \bibinfo{author}{Vespignani, A.},
+  \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{Epidemic processes in complex networks}.
+\newblock \bibinfo{journal}{Reviews of Modern Physics} \bibinfo{volume}{87},
+  \bibinfo{pages}{925--979}.
+\newblock \DOIprefix\doi{10.1103/RevModPhys.87.925}.
+%Type = Article
+\bibitem[{Pastor-Satorras and Vespignani(2001)}]{pastorsatorras2001epidemic}
+\bibinfo{author}{Pastor-Satorras, R.}, \bibinfo{author}{Vespignani, A.},
+  \bibinfo{year}{2001}.
+\newblock \bibinfo{title}{Epidemic spreading in scale-free networks}.
+\newblock \bibinfo{journal}{Physical Review Letters} \bibinfo{volume}{86},
+  \bibinfo{pages}{3200--3203}.
+\newblock \DOIprefix\doi{10.1103/PhysRevLett.86.3200}.
+%Type = Misc
+\bibitem[{Po{\v{z}}ar(2026a)}]{pozar2026exact}
+\bibinfo{author}{Po{\v{z}}ar, M.}, \bibinfo{year}{2026}a.
+\newblock \bibinfo{title}{Exact greedy influence maximization in linear time on
+  bounded-treewidth graphs}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2609.19960}.
+%Type = Misc
+\bibitem[{Po{\v{z}}ar(2026b)}]{pozar2026scalable}
+\bibinfo{author}{Po{\v{z}}ar, M.}, \bibinfo{year}{2026}b.
+\newblock \bibinfo{title}{Highly scalable influence maximization: All marginal
+  gain estimates for the cost of one}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2611.36498}.
+%Type = Inproceedings
+\bibitem[{Rahmattalabi et~al.(2021)Rahmattalabi, Jabbari, Lakkaraju, Vayanos,
+  Izenberg, Brown, Rice and Tambe}]{rahmattalabi2021fair}
+\bibinfo{author}{Rahmattalabi, A.}, \bibinfo{author}{Jabbari, S.},
+  \bibinfo{author}{Lakkaraju, H.}, \bibinfo{author}{Vayanos, P.},
+  \bibinfo{author}{Izenberg, M.}, \bibinfo{author}{Brown, R.},
+  \bibinfo{author}{Rice, E.}, \bibinfo{author}{Tambe, M.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Fair influence maximization: A welfare optimization
+  approach}, in: \bibinfo{booktitle}{Proceedings of the 35th AAAI Conference on
+  Artificial Intelligence (AAAI)}.
+\newblock \href{http://arxiv.org/abs/2006.07906}{{\tt arXiv:2006.07906}}.
+%Type = Article
+\bibitem[{Tang et~al.(2021)Tang, Tang, Lim, Han, Li and
+  Yuan}]{tang2021revisiting}
+\bibinfo{author}{Tang, J.}, \bibinfo{author}{Tang, X.}, \bibinfo{author}{Lim,
+  A.}, \bibinfo{author}{Han, K.}, \bibinfo{author}{Li, C.},
+  \bibinfo{author}{Yuan, J.}, \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Revisiting modified greedy algorithm for monotone
+  submodular maximization with a knapsack constraint}.
+\newblock \bibinfo{journal}{Proceedings of the ACM on Measurement and Analysis
+  of Computing Systems} \bibinfo{volume}{5}.
+\newblock \DOIprefix\doi{10.1145/3447386}.
+%Type = Inproceedings
+\bibitem[{Tang et~al.(2017)Tang, Tang and Yuan}]{tang2017hop}
+\bibinfo{author}{Tang, J.}, \bibinfo{author}{Tang, X.}, \bibinfo{author}{Yuan,
+  J.}, \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Influence maximization meets efficiency and
+  effectiveness: A hop-based approach}, in: \bibinfo{booktitle}{Proceedings of
+  the 2017 IEEE/ACM International Conference on Advances in Social Networks
+  Analysis and Mining (ASONAM)}, pp. \bibinfo{pages}{64--71}.
+\newblock \DOIprefix\doi{10.1145/3110025.3110041}.
+%Type = Inproceedings
+\bibitem[{Tang et~al.(2015)Tang, Shi and Xiao}]{tang2015influence}
+\bibinfo{author}{Tang, Y.}, \bibinfo{author}{Shi, Y.}, \bibinfo{author}{Xiao,
+  X.}, \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{Influence maximization in near-linear time: A
+  martingale approach}, in: \bibinfo{booktitle}{Proceedings of the 2015 ACM
+  SIGMOD International Conference on Management of Data (SIGMOD)}, pp.
+  \bibinfo{pages}{1539--1554}.
+%Type = Article
+\bibitem[{Tong et~al.(2017)Tong, Wu, Tang and Du}]{tong2017adaptive}
+\bibinfo{author}{Tong, G.}, \bibinfo{author}{Wu, W.}, \bibinfo{author}{Tang,
+  S.}, \bibinfo{author}{Du, D.Z.}, \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Adaptive influence maximization in dynamic social
+  networks}.
+\newblock \bibinfo{journal}{IEEE/ACM Transactions on Networking}
+  \bibinfo{volume}{25}, \bibinfo{pages}{112--125}.
+\newblock \DOIprefix\doi{10.1109/TNET.2016.2563397}.
+%Type = Inproceedings
+\bibitem[{Tsang et~al.(2019)Tsang, Wilder, Rice, Tambe and
+  Zick}]{tsang2019group}
+\bibinfo{author}{Tsang, A.}, \bibinfo{author}{Wilder, B.},
+  \bibinfo{author}{Rice, E.}, \bibinfo{author}{Tambe, M.},
+  \bibinfo{author}{Zick, Y.}, \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{Group-fairness in influence maximization}, in:
+  \bibinfo{booktitle}{Proceedings of the 28th International Joint Conference on
+  Artificial Intelligence (IJCAI)}.
+\newblock \href{http://arxiv.org/abs/1903.00967}{{\tt arXiv:1903.00967}}.
+%Type = Article
+\bibitem[{Van~Mieghem et~al.(2009)Van~Mieghem, Omic and
+  Kooij}]{vanmieghem2009virus}
+\bibinfo{author}{Van~Mieghem, P.}, \bibinfo{author}{Omic, J.},
+  \bibinfo{author}{Kooij, R.E.}, \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{Virus spread in networks}.
+\newblock \bibinfo{journal}{IEEE/ACM Transactions on Networking}
+  \bibinfo{volume}{17}, \bibinfo{pages}{1--14}.
+\newblock \DOIprefix\doi{10.1109/TNET.2008.925623}.
+%Type = Inproceedings
+\bibitem[{Wilder et~al.(2018)Wilder, Onasch-Vera, Hudson, Luna, Wilson,
+  Petering, Woo, Tambe and Rice}]{wilder2018end}
+\bibinfo{author}{Wilder, B.}, \bibinfo{author}{Onasch-Vera, L.},
+  \bibinfo{author}{Hudson, J.}, \bibinfo{author}{Luna, J.},
+  \bibinfo{author}{Wilson, N.}, \bibinfo{author}{Petering, R.},
+  \bibinfo{author}{Woo, D.}, \bibinfo{author}{Tambe, M.},
+  \bibinfo{author}{Rice, E.}, \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{End-to-end influence maximization in the field}, in:
+  \bibinfo{booktitle}{Proceedings of the 17th International Conference on
+  Autonomous Agents and Multiagent Systems (AAMAS)}, pp.
+  \bibinfo{pages}{1414--1422}.
+%Type = Inproceedings
+\bibitem[{Yadav et~al.(2016)Yadav, Chan, Jiang, Xu, Rice and
+  Tambe}]{yadav2016using}
+\bibinfo{author}{Yadav, A.}, \bibinfo{author}{Chan, H.},
+  \bibinfo{author}{Jiang, A.X.}, \bibinfo{author}{Xu, H.},
+  \bibinfo{author}{Rice, E.}, \bibinfo{author}{Tambe, M.},
+  \bibinfo{year}{2016}.
+\newblock \bibinfo{title}{Using social networks to aid homeless shelters:
+  Dynamic influence maximization under uncertainty}, in:
+  \bibinfo{booktitle}{Proceedings of the 2016 International Conference on
+  Autonomous Agents and Multiagent Systems (AAMAS)}, pp.
+  \bibinfo{pages}{740--748}.
+%Type = Inproceedings
+\bibitem[{Yin et~al.(2017)Yin, Benson, Leskovec and Gleich}]{yin2017local}
+\bibinfo{author}{Yin, H.}, \bibinfo{author}{Benson, A.R.},
+  \bibinfo{author}{Leskovec, J.}, \bibinfo{author}{Gleich, D.F.},
+  \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Local higher-order graph clustering}, in:
+  \bibinfo{booktitle}{Proceedings of the 23rd ACM SIGKDD International
+  Conference on Knowledge Discovery and Data Mining}, pp.
+  \bibinfo{pages}{555--564}.
+\newblock \DOIprefix\doi{10.1145/3097983.3098069}.
+%Type = Inproceedings
+\bibitem[{Zhang and Wang(2025)}]{zhang2025networked}
+\bibinfo{author}{Zhang, H.}, \bibinfo{author}{Wang, K.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Networked restless multi-arm bandits with
+  reinforcement learning}, in: \bibinfo{booktitle}{Planning and Reinforcement
+  Learning (PRL) Workshop at AAAI 2025}.
+
+\end{thebibliography}

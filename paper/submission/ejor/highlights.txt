@@ -1,0 +1,5 @@
+Spread two rounds ahead is computed exactly, in linear time, on loopless graphs
+Gradients give exact marginal gains; action interactions have a closed form
+A worst-case tight condition on lapse and backfire keeps actions substitutes
+With known rates: 99.8% of the optimum on average on 360 small instances
+Spread averaged over 18 networks is within 1% of a planner knowing the true rates

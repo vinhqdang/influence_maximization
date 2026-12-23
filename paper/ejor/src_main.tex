@@ -1,0 +1,1561 @@
+\documentclass[review,authoryear,11pt,a4paper]{elsarticle}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx,multirow,amsmath,amssymb,amsthm,xcolor,textcomp,booktabs}
+\usepackage{algorithm,algorithmicx,algpseudocode,url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\emergencystretch=2em
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\eqdef}{:=}
+\newsavebox{\widetabbox}
+\journal{European Journal of Operational Research}
+\begin{document}
+\begin{frontmatter}
+\title{Exact two-round marginal planning for budgeted sequential influence control with lapse and backfire}
+\author{Quang-Vinh Dang\corref{cor1}}
+\ead{vinh.dq4@buv.edu.vn}
+\cortext[cor1]{Corresponding author. ORCID: 0000-0002-3877-8024}
+\affiliation{organization={British University Vietnam},city={Hung Yen},country={Vietnam}}
+\begin{abstract}
+A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread need not be submodular. We show that the expected weighted spread two rounds ahead can be evaluated exactly, in time linear in the network size, on any loopless directed graph with independent trials. This short-horizon surrogate is multilinear in the first-round actions, so its gradient gives the exact marginal gain of every action, and the interaction of two actions has a closed form. Actions are substitutes, and greedy selection has a constant-factor guarantee, when backfire is absent or small relative to lapse (the threshold is tight); beyond it they can be complements. The resulting policy optimises the surrogate heuristically, by two greedy passes, values later rounds through an indexable per-node problem, and learns the unknown rates online. On 360 fresh small instances it attains 99.8\% of the optimum on average and 97.0\% at worst, where a per-node index policy falls to 39\%. Across 18 networks, with random tie-breaking common to all policies, its mean spread is statistically equivalent, within a $\pm1\%$ margin, to that of a 64-sample planner that knows the true rates, at a median of 1/36 of its runtime. Its gain over an index policy with a spillover correction is small (0.5\% over 19 networks, with an interval that reaches zero), and it matches a relaxation heuristic.
+\end{abstract}
+\begin{keyword}
+Networks \sep Influence maximization \sep Restless bandits \sep Backfire \sep Sequential resource allocation
+\end{keyword}
+\end{frontmatter}
+\onehalfspacing
+
+\section{Introduction}
+\label{sec:intro}
+
+Public-health programmes, product communities and information campaigns
+share a recurring decision problem. They must keep a behaviour alive in
+a population over a long period, people who adopt it drop it again, and
+in every round there is only a limited budget of contacts, reminders or
+incentives to spend. The organiser therefore has to decide, round after
+round, whom to contact: which non-adopters to try to convert and which
+adopters to help stay. In a vaccination-reminder or peer-support
+programme, converting corresponds to an outreach visit and
+maintaining to a cheaper reminder. A decision method for this task has
+to model how people influence one another through their social network,
+learn the strength of that influence from what it observes, and choose
+an allocation quickly enough to be rerun every round.
+
+Most influence-maximization methods rest on three assumptions. The first
+is that adoption is permanent. The classical formulation of
+\citet{kempe2003maximizing} uses the
+independent-cascade and linear-threshold models, in which an activated
+node stays active, and asks for a one-off choice of seed nodes. Because
+the expected spread is then monotone and submodular, the greedy algorithm is within a factor $1-1/e$ of the
+optimum~\citep{nemhauser1978analysis}, and later algorithms make it scale
+to large
+graphs~\citep{leskovec2007cost,chen2009efficient,borgs2014maximizing,tang2015influence};
+adaptive variants re-select seeds as the cascade is
+observed~\citep{golovin2011adaptive,tong2017adaptive}, but adoption is
+still permanent. The second assumption, shared by the non-progressive
+models that relax the
+first~\citep{fazli2011nonprogressive,lou2014modeling,hui2024nonprogressive},
+by SIS-type epidemic
+models~\citep{pastorsatorras2001epidemic,pastorsatorras2015epidemic} and
+by models of complex contagion~\citep{centola2007complex,centola2010spread},
+is that influence only helps: every additional active contact makes a
+person more likely to adopt or to stay active. The third is that the
+value of acting on a person can be scored largely on its own. Restless
+bandit index policies for health outreach~\citep{killian2021beyond,mate2022field}
+model each beneficiary as an independent arm, and networked variants couple
+arms only through positive
+externalities~\citep{ou2022networked,herlihy2023networked,zhang2025networked}.
+
+Each assumption fails in a way that matters for the allocation decision.
+People drop behaviours, so a one-off seed set says nothing about how to
+keep reinforcing a behaviour. Influence does not only help:
+persuasion can backfire, exposure to an over-zealous adopter can provoke
+reactance, and negative opinions are known to emerge and propagate in
+social networks~\citep{chen2011influence,li2014influence}. An active
+contact is then both a source of re-activation and a source of
+deactivation, and the spread need not be submodular, so the classical greedy guarantee does not apply in general. Finally, when a person's state depends on
+their neighbours' states, acting on one person changes the neighbours'
+prospects. With backfire this spillover can be negative, it depends on
+the neighbours' current states, and it arises between people who share
+neighbours.
+
+The third failure is the one that separates the available controllers.
+A per-node index policy solves a small decision problem for each node
+with its neighbours frozen and ranks nodes by the resulting index; it is
+fast, but it does not see what an action does to the rest of the
+network, and it ranks the nodes once, before any action of the round is
+chosen. A planner that simulates the network for every candidate action
+sees the coupling but needs many Monte Carlo samples per candidate, and
+a mean-field model replaces sampling by a closure whose error is not
+controlled. This paper starts from an observation that removes the
+dilemma for a short horizon. Given the observed state, the states of the
+nodes after one round are independent, whatever the graph. The
+expectation after two rounds is therefore a product formula, exact on
+any directed graph without self-loops when the trials are independent, once the positive and the backfire trial
+of a neighbour, which depend on the same activation, are treated jointly. Two rounds are also the shortest
+horizon that contains the effect of an action on the neighbours.
+
+In our model each active contact of a person can persuade them (with
+probability $p$) or turn them off (backfire, with probability $\beta
+p$), an active person also lapses on their own (probability $q$), and a
+successful persuasion overrides both. In each round
+the controller may pay to convert an inactive node or to maintain an
+active one, within a budget, without knowing $p$, $\beta$ or $q$. Our
+contributions are as follows.
+
+\begin{enumerate}
+\item \textbf{An exact two-round objective.} The expected weighted spread over the next
+  two rounds, as a function of the probabilities with which the
+  first-round actions are applied, is computed exactly in $O(n+|E|)$
+  operations (Theorem~\ref{thm:exact}). It is multilinear, so its
+  partial derivatives are the exact gains of adding single actions
+  (Corollary~\ref{cor:gain}); no sampling and no closure is involved.
+\item \textbf{The interaction between actions in closed form.} Without backfire all actions are
+  substitutes and a greedy rule is within a constant factor of the optimum of the per-round problem.
+  With backfire, two actions that share an active out-neighbour can be
+  complements (Proposition~\ref{prop:interaction}). We give a condition on the lapse and backfire rates, tight
+  in the worst case, under which they cannot, so that submodularity and
+  the guarantee survive (Proposition~\ref{prop:bounded}, Corollary~\ref{cor:greedy}).
+\item \textbf{A policy built on these results.} The policy, E2,
+  selects actions by two greedy passes on the exact gains, recomputed after every
+  selection. Later rounds enter through a
+  terminal value from a per-node problem under a
+  budget price, which we prove indexable with a closed-form index
+  (Theorem~\ref{thm:indexability}). The unknown rates are learned online with
+  empirical-Bayes pooling.
+\item \textbf{An evaluation that separates planning from learning.} On
+  360 fresh instances with a computable optimum the policy with known parameters
+  attains $99.84\%$ of the optimum on average and $97.0\%$ at worst; a
+  per-node index policy attains $98.9\%$ and $39\%$. With learned parameters, its mean spread
+  over 18 graphs is statistically equivalent, within a $\pm1\%$
+  margin, to that of a 64-sample repeated-greedy planner that knows the true
+  parameters ($+0.28\%$, 95\% interval over graphs $[0.02,0.54]$), and it is
+  2 to 91 times faster. Against an index policy with a
+  spillover correction the gain is $0.55\%$ over
+  19 graphs, with an interval that reaches zero ($[-0.003,1.10]$): $4.6\%$
+  on a sparse collaboration network, $2.1\%$ on a near-lattice and below
+  $1\%$ elsewhere. The policy is behind the
+  sampling planner on five of the 18 graphs (by at most $0.6\%$) and by $1.4\%$ when edge probabilities and lapse
+  rates are heterogeneous, is not shown equivalent to a sampler that recomputes gains, and only matches the spread
+  of a relaxation heuristic. We also show that breaking ties by node index, in graphs whose generator numbers neighbours
+  consecutively, costs policies that rank once up to $28\%$ of their spread.
+\end{enumerate}
+
+All results are obtained in simulation, with dynamics that follow the model the
+controller assumes and with every trial observed; we have no field data.
+It is the evaluation of the two-round surrogate that is exact, not the
+optimisation of the campaign: the action set is chosen greedily, later
+rounds are handled by a heuristic terminal value, and
+for arbitrary backfire parameters the selection rule has no guarantee. Greedy selection under a budget, empirical-Bayes
+shrinkage and closed-form gains in other spreading models are established tools; what is new is the exact two-round objective with lapse and backfire, its
+interaction structure and the policy built on them.
+Sections~\ref{sec:related} and~\ref{sec:theory} review related work and define the model,
+Section~\ref{sec:twostep} derives the objective and the
+policy, Sections~\ref{sec:baselines}--\ref{sec:results} describe the baselines, the
+design and the results, and Section~\ref{sec:discussion} discusses them. Sections, tables, figures and
+statements whose number starts with S are in the online supplement.
+
+\section{Related work}
+\label{sec:related}
+
+\textbf{Influence maximization and non-progressive models.} \citet{kempe2003maximizing} proved monotone submodularity of the
+expected spread under the independent cascade and linear threshold
+models, which gives the greedy guarantee $1-1/e$~\citep{nemhauser1978analysis};
+the factor is tight~\citep{feige1998threshold}.
+Non-progressive variants have been studied under threshold
+rules~\citep{chan2015influence,fazli2011nonprogressive} and
+as estimation or learning problems~\citep{lou2014modeling,hui2024nonprogressive}.
+\citet{golnari2014revisiting} define a heat
+conduction model in which the influence of a seed set and the greedy
+choice of the next seed have closed forms; it is built to be submodular,
+neighbours only help, and seeds are chosen once. Negative influence appears as negative opinions that
+propagate~\citep{chen2011influence}, in competitive
+cascades~\citep{bharathi2007competitive,he2012influence} and on signed
+networks~\citep{li2014influence}, in models that are progressive or
+built to remain submodular. In studies of complex contagion several active contacts
+reinforce each other~\citep{centola2010spread,guilbeault2021topological}; in our model they can also hurt.
+
+\textbf{Exact and fast marginal gains.} Hop-limited estimates avoid sampling in one-shot influence maximization under
+progressive models~\citep{tang2017hop}. Two recent preprints
+obtain all marginal gains at once by differentiation for the
+progressive independent cascade model: exactly on graphs of bounded
+treewidth~\citep{pozar2026exact}, and approximately on general
+graphs~\citep{pozar2026scalable}. They share with our
+Corollary~\ref{cor:gain} the observation that derivatives of a
+multilinear influence function are marginal gains. The settings are
+complementary: theirs is one-shot seeding with permanent adoption and
+positive influence; ours is exact on arbitrary graphs for two rounds, with
+lapse and backfire, and is used for repeated control.
+
+\textbf{Sequential intervention and restless bandits.} Adaptive influence
+maximization selects seeds in stages after observing the
+cascade~\citep{golovin2011adaptive,tong2017adaptive}, and field-oriented work
+chooses participants over several sessions~\citep{yadav2016using,wilder2018end}. Restless-bandit index
+policies allocate limited outreach calls in a deployed maternal-health
+programme~\citep{mate2022field}. These methods assume
+progressive adoption, or treat beneficiaries as independent arms. Networked
+restless bandits couple arms through actions~\citep{ou2022networked}, through partial benefits passed to
+neighbours~\citep{herlihy2023networked}, or through an independent-cascade model that keeps the Bellman
+equation submodular~\citep{zhang2025networked}; the externalities are positive in all of them. In our model the effect
+of an action on a neighbour has either sign and depends on the neighbour's state, so a submodularity property of that kind
+is not available, and adapting a heuristic designed for positive externalities would be a new method rather than a baseline. Our index
+baseline specialises the Lagrangian template
+of \citet{killian2021beyond} to a two-state, three-action
+arm, and the problem behind it supplies the terminal value of
+our policy. For independent, statistically identical arms, \citet{gast2025model} show that re-solving a finite-horizon relaxation every round is
+asymptotically optimal without indexability; terminal costs that summarise the tail of the horizon are
+standard in model-predictive control~\citep{mayne2000constrained}.
+
+\textbf{Optimal control of spreading.} Pontryagin-type control of epidemic and information-spreading models is well
+established~\citep{lenhart2007optimal,nowzari2016analysis,kandhway2017using}. The closest work on an explicit
+graph is that of \citet{lokhov2017optimal}, who allocate
+a per-step budget of node-level control probabilities in
+a susceptible--infected--recovered model, compute the
+marginals with dynamic message passing and iterate forward and backward equations; they also describe
+re-planning from the observed state. Their model is progressive,
+influence only helps, the controls are continuous with a uniform
+cost, the marginals are approximate on graphs with
+loops, and the parameters are known. Here nodes return to the inactive state, a neighbour can both
+activate and deactivate, the two actions are discrete with
+state-dependent costs, and the parameters are learned. Instead of approximating a long horizon we use one
+on which the expectation is exact. The model is a discrete-time instance of binary-state
+dynamics~\citep{gleeson2013binary} with a non-monotone deactivation response; its mean-field closure is of the kind
+studied for epidemics~\citep{vanmieghem2009virus,gomez2010discrete,pastorsatorras2015epidemic}.
+
+\textbf{Submodular optimisation and fairness.} The two-round objective is
+monotone submodular without backfire and when backfire is small relative to
+lapse, and need be neither otherwise. Continuous relaxations with rounding~\citep{calinescu2011maximizing} and Frank--Wolfe
+methods~\citep{bian2017guaranteed} have guarantees for submodular objectives; one policy that we compare against uses such steps, without a guarantee. Group fairness has been formulated as maximin and diversity
+constraints~\citep{tsang2019group,fish2019gaps,becker2021fairness} and as
+isoelastic welfare~\citep{rahmattalabi2021fair}, which we use to weight rewards.
+
+\section{Model and control problem}
+\label{sec:theory}
+
+\subsection{Problem formulation}
+\label{sec:model}
+
+Let $G=(V,E)$ be a directed graph, $n=|V|$, with a partition of $V$
+into groups $G_1,\dots,G_M$. Rounds are $t=0,1,\dots,T$; the active set
+$A_t\subseteq V$ starts at $A_0=S$, the seed set. Each round draws
+independent randomness: for every edge $(u,v)$, a positive trial
+$X^t_{uv}\sim\mathrm{Bern}(p_{uv})$ and a backfire trial
+$Y^t_{uv}\sim\mathrm{Bern}(\beta p_{uv})$, for a global backfire intensity
+$\beta\in[0,1)$; for every node $v$, a recovery trial
+$R^t_v\sim\mathrm{Bern}(q_v)$.
+
+\textbf{Transition (layered semantics).} $v\in A_{t+1}$ iff
+\begin{equation}
+\label{eq:transition}
+\begin{split}
+\big[\,v\in A_t \wedge R^t_v=0 \wedge \forall u\in A_t\cap N_{\mathrm{in}}(v): Y^t_{uv}=0\,\big]\\
+\vee\ \big[\,\exists u\in A_t\cap N_{\mathrm{in}}(v): X^t_{uv}=1\,\big].
+\end{split}
+\end{equation}
+An active node stays active unless it recovers or is backfired by an active
+in-neighbor, and any node -- active or not -- is (re-)activated by a
+successful positive trial from an active in-neighbor; in particular a
+positive trial can \emph{rescue} an active node in the same round it would
+otherwise have recovered or been backfired. Figure~\ref{fig:state-transition} illustrates the rule.
+
+\begin{figure}[t]
+\centering
+\resizebox{0.55\linewidth}{!}{
+\begin{tikzpicture}[
+  >=Stealth, node distance=2.6cm, thick,
+  state/.style={circle, draw, minimum size=1.5cm, align=center},
+  every loop/.style={min distance=10mm, looseness=8},
+]
+\node[state] (I) {INACTIVE};
+\node[state, right=of I] (A) {ACTIVE};
+\draw[->] (I) to[bend left=35] node[above=1mm, align=center, font=\scriptsize]
+  {$u\in N_{\mathrm{in}}(v)$ active,\\positive trial ($p_{uv}$)} (A);
+\draw[->] (A) to[bend left=35] node[below=1mm, align=center, font=\scriptsize]
+  {recovery ($q_v$) or\\backfire from active $u$ ($\beta p_{uv}$),\\
+  no rescuing positive trial} (I);
+\path (I) edge[loop left, font=\scriptsize] node {else} (I);
+\path (A) edge[loop right, font=\scriptsize] node {else} (A);
+\end{tikzpicture}
+}
+\caption{Per-node round transition, illustrated for a single active
+in-neighbor $u$ (the full rule, Eq.~(\ref{eq:transition}), depends jointly on \emph{every}
+active in-neighbor: any one successful positive trial rescues or
+activates $v$, overriding recovery/backfire that same round).}
+\label{fig:state-transition}
+\end{figure}
+
+The objective is the cumulative expected spread $\mathbb{E}[\sum_{t=1}^T |A_t|]$, or its average over rounds.
+
+\textbf{Fairness weights.} Let $u_g$ denote group $g$'s time-averaged realized reach
+fraction and $N_g$ its size. With the isoelastic welfare~\citep{rahmattalabi2021fair}
+$W_\alpha(u)=\sum_gN_gu_g^\alpha/\alpha$ ($\sum_gN_g\log u_g$ at $\alpha=0$),
+the marginal welfare of one more reached node in group $g$ is $u_g^{\alpha-1}$;
+$\alpha=1$ is utilitarian and $\alpha=0$ proportional fairness. The controllers use the reward weight
+$w_v=\max\{\bar u_{g(v)},10^{-3}\}^{\alpha-1}$, where $\bar u_g$ is the running average of $u_g$. This is a
+reweighting of rewards: it does not maximise $W_\alpha$ and gives no guarantee on the reach of any group.
+
+\subsection{What backfire changes}
+\label{sec:local}
+
+Three properties of the model, proved in Section~\ref{sec:slocal}, motivate the design. First, consider
+an active node with $m$ active in-neighbours and homogeneous parameters. The probability that it switches off
+in one round,
+\begin{equation}
+\label{eq:fm}
+f(m)=(1-p)^m\big[1-(1-q)(1-\beta p)^m\big],
+\end{equation}
+rises with $m$ to a single peak and then falls whenever $q$ is below about $\beta/(1+\beta)$
+(Proposition~\ref{prop:local}). For $p=0.1$, $\beta=0.3$ and $q=0.05$ it exceeds the isolated value $q$ up to
+$m\approx22$, so for these values, on a graph with mean degree 6, almost every active node
+is in the range where active neighbours hurt.
+Second, the long-run probability that a node with a frozen neighbourhood is active always increases with $m$
+(Proposition~\ref{prop:stationary}): the harm is a short-run effect. Third, without backfire the cumulative spread is
+monotone and submodular in the seed set (Lemma~\ref{lem:recovery-submodular}), but with backfire it need not
+be (Proposition~\ref{prop:nonsubmodular}): a second backfiring neighbour costs an active node
+less than the first one did, so an action can be worth more when others are already taken.
+
+\subsection{The control problem and its per-node surrogate}
+\label{sec:index-short}
+
+\textbf{Sequential problem.} In each round $t=0,\dots,T-1$ the controller
+observes $A_t$ and chooses a set of CONVERT actions on inactive nodes
+(cost $c_C$ each, forcing activation) and MAINTAIN actions on active
+nodes (cost $c_M$ each, preventing deactivation) of total cost at most
+$B$; the remaining nodes evolve by Eq.~(\ref{eq:transition}). The goal is
+to maximize the expected cumulative spread
+$\mathbb{E}[\sum_{t=1}^{T}|A_t|]$ or its weighted version. With known parameters
+and the cumulative spread as objective, this is a finite-horizon Markov decision process on the $2^n$ network configurations with a
+combinatorial action set; the weighted objective additionally needs the cumulative group reach in the state, and unknown
+parameters an information state. Its one-shot special case is already
+hard to approximate beyond $1-1/e$ (Remark~\ref{thm:hardness}).
+
+\textbf{Information.} The parameters $p_{uv}$, $\beta$ and $q_v$ are
+unknown. After each round the controller observes the new state and the
+outcome of every Bernoulli trial that was drawn. Trials are drawn only
+for nodes that receive NONE: for such a node $v$ and each active
+in-neighbour $u$, a positive trial on $(u,v)$ whatever the state of $v$,
+and a backfire trial on $(u,v)$ if $v$ is active; and a recovery trial at
+$v$ if $v$ is active. A node under CONVERT or MAINTAIN draws no trials
+and yields no observations. This is a strong assumption.
+It corresponds to a programme that records, for each contact, whether it
+was persuaded or put off and whether a lapse was spontaneous; when only
+adoption states are recorded, the parameters must be estimated
+indirectly; we do not treat that case (Section~\ref{sec:discussion}).
+
+\textbf{Per-node priced problem.} A per-node index policy does not solve
+this problem. Each round it replaces it by $n$ decoupled per-node problems: node $v$ is a two-state
+Markov decision process with three actions (NONE; CONVERT at $s=0$;
+MAINTAIN at $s=1$), a reward $w_v$ per round in the active state,
+discount
+$\gamma\in(0,1)$, and natural transition probabilities computed from the
+current states of its in-neighbours, which are held fixed over the
+discounted horizon. The budget is priced by a Lagrange multiplier
+$\lambda$. The discount replaces the finite horizon $T$ so that the
+per-node problem is stationary, and freezing the neighbours removes the
+coupling; neither approximation is bounded, and the spillover
+correction of Section~\ref{sec:baselines} is a first-order repair of
+the second. The surrogate is re-solved every round from the observed
+state, which corrects the predicted state but not the approximations in the
+objective; we claim no guarantee for the resulting closed loop.
+
+\textbf{Index.} Each arm is indexable: the
+set of prices at which paying is optimal is an interval with a closed-form endpoint.
+\begin{theorem}[Indexability and closed-form index]
+\label{thm:indexability}
+Consider one arm with reward $w>0$ per round in the active state, discount
+$\gamma\in(0,1)$, costs $c_C,c_M>0$, and natural (NONE) transition
+probabilities $a$ ($0\to1$) and $b$ ($1\to0$), and let the paid action be taken
+only when it is strictly better than NONE. Define
+\[
+H(z)\eqdef z-\max\{\gamma(1-b)z,\;\gamma z-c_M\}+\max\{\gamma a z,\;\gamma z-c_C\},
+\]
+\[
+\theta_0\eqdef\frac{c_C}{\gamma(1-a)},\qquad \theta_1\eqdef\frac{c_M}{\gamma b}.
+\]
+Then the set of prices at which the paid action is optimal at state $s$
+is the down-set $[0,\lambda^\star_s)$ with
+\[
+\lambda^\star_s=\frac{w}{H(\theta_s)},
+\]
+where $\lambda^\star_0=0$ (never paid) if $a=1$ and $\lambda^\star_1=0$
+if $b=0$. In particular the arm is indexable.
+\end{theorem}
+The proof is in Section~\ref{sec:index}. Sufficient conditions for the indexability of
+two-state restless bandits are known~\citep{akbarzadeh2022conditions};
+what Theorem~\ref{thm:indexability} adds is an explicit index for the
+case of two forced actions with state-dependent costs (CONVERT at $s=0$,
+MAINTAIN at $s=1$), which lets a controller rank all nodes with one
+closed-form evaluation each and gives the budget price and the terminal
+value used in Section~\ref{sec:terminal}.
+
+\textbf{Evaluation.} We evaluate policies on the original problem, by
+the time-averaged spread $\frac1T\sum_t|A_t|$ and the minimum group
+reach $\min_g u_g$, not on the surrogate.
+
+\section{Exact two-round planning}
+\label{sec:twostep}
+
+The policy is run once per round. It takes the observed state
+$s\in\{0,1\}^n$ and the current parameter estimates $\hat p^+_{uv}$,
+$\hat p^-_{uv}$ and $\hat q_v$ (Section~\ref{sec:learning}), and returns
+a set of actions of total cost at most $B$, chosen by its effect on the next two rounds.
+
+\subsection{The two-round objective in closed form}
+\label{sec:exact}
+
+Each node has one admissible action in a round: CONVERT if it is
+inactive and MAINTAIN if it is active. Let $z_v\in[0,1]$ be the
+probability that this action is applied to $v$, independently across
+nodes; a set $Z\subseteq V$ of actions is the vertex $z=\mathbf 1_Z$. For
+a vector $x\in[0,1]^n$ write
+\begin{equation}
+\label{eq:products}
+\Pi^+_v(x)\eqdef\prod_{u\in N_{\mathrm{in}}(v)}(1-\hat p^+_{uv}x_u),\qquad
+\Pi^\pm_v(x)\eqdef\prod_{u\in N_{\mathrm{in}}(v)}(1-\hat r_{uv}x_u),
+\end{equation}
+with $\hat r_{uv}\eqdef\hat p^+_{uv}+\hat p^-_{uv}-\hat p^+_{uv}\hat p^-_{uv}$,
+and
+\begin{equation}
+\label{eq:survive}
+\phi_v(x)\eqdef1-\Pi^+_v(x),\qquad
+\sigma_v(x)\eqdef1-\Pi^+_v(x)+(1-\hat q_v)\,\Pi^\pm_v(x).
+\end{equation}
+Here $\hat r_{uv}$ is the probability that at least one of the two
+trials of an active in-neighbour $u$ succeeds. At a binary $x$,
+$\phi_v$ is the probability that an inactive node activates and
+$\sigma_v$ the probability that an active node stays active
+(Eq.~(\ref{eq:transition})): it is rescued, or it neither lapses nor is
+hit by a backfire trial. Let
+$\xi_v\eqdef\sigma_v(s)$ if $s_v=1$ and $\xi_v\eqdef\phi_v(s)$ if
+$s_v=0$ be the probability that $v$ is active in the next round without
+an action, and define
+\begin{align}
+\label{eq:x1}
+x^{(1)}_v(z)&\eqdef z_v+(1-z_v)\,\xi_v ,\\
+\label{eq:x2}
+x^{(2)}_v(z)&\eqdef x^{(1)}_v\,\sigma_v\big(x^{(1)}\big)
++\big(1-x^{(1)}_v\big)\,\phi_v\big(x^{(1)}\big)
+=1-\Pi^+_v\big(x^{(1)}\big)+x^{(1)}_v(1-\hat q_v)\,\Pi^\pm_v\big(x^{(1)}\big).
+\end{align}
+For reward weights $w_v>0$ (Section~\ref{sec:model}) and
+terminal weights $\omega_v\ge0$ (Section~\ref{sec:terminal}) the
+two-round objective is
+\begin{equation}
+\label{eq:F}
+F(z)\eqdef\sum_v w_v\,x^{(1)}_v(z)+\gamma\sum_v\omega_v\,x^{(2)}_v(z).
+\end{equation}
+
+\begin{theorem}[Exact two-round objective]
+\label{thm:exact}
+Let the graph have no self-loops, and let the process follow
+Eq.~(\ref{eq:transition}) with parameters $\hat p^+,\hat p^-,\hat q$
+from the observed state $s$. Apply the admissible action to each node
+$v$ independently with probability $z_v$ in the first round and no
+action in the second. Then the states of the nodes after the first
+round are independent, $v$ is active after one round with probability
+$x^{(1)}_v(z)$ and after two rounds with probability $x^{(2)}_v(z)$, and
+\begin{equation}
+F(z)=\mathbb E\Big[\sum_v w_v\mathbf 1\{v\in A_1\}
++\gamma\sum_v\omega_v\mathbf 1\{v\in A_2\}\Big].
+\end{equation}
+$F$ and all its partial derivatives are computed in $O(n+|E|)$
+arithmetic operations.
+\end{theorem}
+\begin{proof}
+Given $s$, whether $v$ is active after the first round is a function of
+the coin that decides its action, its recovery trial and the trials on
+its incoming edges. These sets of random variables are disjoint for
+different nodes, so the indicators $a_v\eqdef\mathbf 1\{v\in A_1\}$ are
+independent, with $\mathbb E a_v=z_v+(1-z_v)\xi_v$. In the second round,
+by Eq.~(\ref{eq:transition}),
+\begin{equation*}
+\mathbb P(v\in A_2\mid A_1)=1-\prod_{u\in N_{\mathrm{in}}(v)}(1-\hat p^+_{uv}a_u)
++a_v(1-\hat q_v)\prod_{u\in N_{\mathrm{in}}(v)}(1-\hat p^+_{uv}a_u)(1-\hat p^-_{uv}a_u).
+\end{equation*}
+Since $a_u^2=a_u$, $(1-\hat p^+_{uv}a_u)(1-\hat p^-_{uv}a_u)=1-\hat
+r_{uv}a_u$. Each product is over distinct independent indicators, none
+of which is $a_v$ because $v\notin N_{\mathrm{in}}(v)$, so taking
+expectations factor by factor gives Eq.~(\ref{eq:x2}). The cost is that
+of the products in Eq.~(\ref{eq:products}); the derivatives are given in
+Corollary~\ref{cor:gain}.
+\end{proof}
+
+The individual-based mean-field
+closure~\citep{vanmieghem2009virus,gomez2010discrete} is usually applied
+to each product separately, which gives
+$(1-\hat p^+_{uv}x_u)(1-\hat p^-_{uv}x_u)$ in place of $1-\hat
+r_{uv}x_u$ and underestimates the factor by $\hat p^+_{uv}\hat
+p^-_{uv}\,x_u(1-x_u)$, because it treats the two trials of one neighbour
+as trials of two independent copies of it. With the joint product the
+closure is exact for two rounds. It is not exact for three: after two
+rounds the states of nodes that share an in-neighbour are correlated.
+The statement is about the process with the parameters given to the
+planner; with estimated parameters $F$ is the exact expectation under
+the estimates.
+
+\begin{corollary}[Gradients are marginal gains]
+\label{cor:gain}
+$F$ is affine in each coordinate $z_v$. Consequently
+$\partial F/\partial z_v=F(z_{-v},1)-F(z_{-v},0)$, and for a set $Z$ and
+$v\notin Z$
+\begin{equation}
+\label{eq:gain}
+\Delta_v(Z)\eqdef F(Z\cup\{v\})-F(Z)=(1-\xi_v)\,g_v\big(x^{(1)}(\mathbf 1_Z)\big),
+\end{equation}
+where, with all functions evaluated at $x=x^{(1)}$,
+\begin{equation}
+\label{eq:g}
+g_v\eqdef\frac{\partial F}{\partial x^{(1)}_v}
+=w_v+\gamma\,\omega_v(1-\hat q_v)\Pi^\pm_v
++\gamma\sum_{j\in N_{\mathrm{out}}(v)}\omega_j\Big[\hat p^+_{vj}\,\Pi^+_{j\setminus v}
+-x_j(1-\hat q_j)\,\hat r_{vj}\,\Pi^\pm_{j\setminus v}\Big],
+\end{equation}
+and $\Pi_{j\setminus v}$ denotes the product without the factor of $v$.
+\end{corollary}
+\begin{proof}
+$x^{(1)}_v$ is affine in $z_v$ and does not depend on the other
+coordinates. In Eq.~(\ref{eq:x2}) each product is affine in each
+$x^{(1)}_u$, $u\in N_{\mathrm{in}}(v)$, and is multiplied at most by
+$x^{(1)}_v$, a different coordinate. So $F$ is multilinear in $x^{(1)}$
+and in $z$. An affine function of one variable has a constant
+derivative, equal to its increment over $[0,1]$; Eq.~(\ref{eq:g}) follows
+by differentiating Eqs.~(\ref{eq:x1})--(\ref{eq:F}).
+\end{proof}
+
+The gain of an action is the value of the node being active in the next
+round, $g_v$, times the probability $1-\xi_v$ that the action changes
+the outcome. The value $g_v$ has three parts: the immediate reward; the
+value of $v$ staying active one round longer; and the effect on each
+out-neighbour, which is positive through the positive trial and
+negative, for an out-neighbour that is likely to be active, through the
+backfire trial. The sign of the last part is the sign of the local
+response of Proposition~\ref{prop:local}. One evaluation of
+Eq.~(\ref{eq:g}) gives the exact gains of all $n$ candidate actions at
+the cost of two passes over the arcs; no sampling is involved.
+
+\subsection{When actions are substitutes and when they are complements}
+\label{sec:interaction}
+
+Because $F$ is multilinear, the interaction of two actions is a mixed
+partial derivative: for $u\ne v$ outside $Z$,
+\begin{equation}
+\label{eq:second-difference}
+F(Z\cup\{u,v\})-F(Z\cup\{u\})-F(Z\cup\{v\})+F(Z)
+=(1-\xi_u)(1-\xi_v)\,\frac{\partial^2F}{\partial x^{(1)}_u\,\partial x^{(1)}_v}\Big|_{x^{(1)}(\mathbf 1_Z)}.
+\end{equation}
+
+\begin{proposition}[Interaction of two actions]
+\label{prop:interaction}
+For $u\ne v$,
+\begin{equation}
+\label{eq:mixed}
+\begin{split}
+\frac{1}{\gamma}\frac{\partial^2F}{\partial x_u\,\partial x_v}
+={}&-\omega_v(1-\hat q_v)\,\hat r_{uv}\,\Pi^\pm_{v\setminus u}\,\mathbf 1\{u\to v\}
+-\omega_u(1-\hat q_u)\,\hat r_{vu}\,\Pi^\pm_{u\setminus v}\,\mathbf 1\{v\to u\}\\
+&+\sum_{j:\,u,v\in N_{\mathrm{in}}(j)}\omega_j\Big[x_j(1-\hat q_j)\,\hat r_{uj}\hat r_{vj}\,\Pi^\pm_{j\setminus uv}
+-\hat p^+_{uj}\hat p^+_{vj}\,\Pi^+_{j\setminus uv}\Big].
+\end{split}
+\end{equation}
+\begin{enumerate}
+\item If $\hat p^-\equiv0$, every term is non-positive and every
+$g_v$ is non-negative: the set function $Z\mapsto F(\mathbf 1_Z)$ is
+monotone and submodular.
+\item If $\hat p^-\not\equiv0$, the term of a common out-neighbour $j$
+with $\omega_j>0$ is positive if and only if
+$x_j(1-\hat q_j)\,\hat r_{uj}\hat r_{vj}\,\Pi^\pm_{j\setminus uv}>\hat
+p^+_{uj}\hat p^+_{vj}\,\Pi^+_{j\setminus uv}$; it is zero when
+$\omega_j=0$. In particular $F$ need not be submodular.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Write $F=\sum_j[w_jx_j+\gamma\omega_jh_j(x)]$ with
+$h_j=1-\Pi^+_j+x_j(1-\hat q_j)\Pi^\pm_j$ and differentiate twice; $h_j$
+depends on $x_u$ and $x_v$ only if $j\in\{u,v\}$ and the other node is
+an in-neighbour, or both are in-neighbours of $j$. For item~1, $\hat
+r=\hat p^+$ and $\Pi^\pm=\Pi^+$, so the bracket equals $-\hat
+p^+_{uj}\hat p^+_{vj}\Pi^+_{j\setminus uv}\,[1-x_j(1-\hat q_j)]\le0$, and
+the bracket of Eq.~(\ref{eq:g}) equals $\hat
+p^+_{vj}\Pi^+_{j\setminus v}[1-x_j(1-\hat q_j)]\ge0$. Non-positive mixed
+partials on the cube are non-positive second differences by
+Eq.~(\ref{eq:second-difference}). Item~2 is read off the bracket. For
+two nodes $u,v$ whose only arcs go to a common out-neighbour $j$ with
+$\omega_j>0$ and $x_j=1$, $\hat p^+=0.1$, $\hat p^-=0.03$ and $\hat q_j=0.05$, the bracket
+is $0.95\cdot0.127^2-0.1^2=0.0053>0$.
+\end{proof}
+
+Two actions that share an out-neighbour are substitutes as far as
+activating it is concerned, since one successful positive trial is
+enough, and complements as far as backfire on an active out-neighbour is
+concerned, since a second backfiring neighbour does less additional harm
+than the first. A direct arc between the two nodes contributes a
+non-positive term: an active in-neighbour can rescue the node that MAINTAIN
+would have held. The sign of the total interaction is that of the sum,
+so two adjacent nodes can still be complements through a shared
+out-neighbour, and by Eq.~(\ref{eq:second-difference}) two actions do not
+interact at all if one of them does not change the outcome ($\xi=1$) or
+at the last decision, where $\omega=0$. All of these terms come from pairs of actions at
+distance at most two in the graph, so they are large exactly where
+neighbourhoods overlap. A ranking of the nodes that is computed once
+ignores them; Section~\ref{sec:results-topology} measures what that costs.
+
+Backfire does not always destroy submodularity. The positive term of
+Eq.~(\ref{eq:mixed}) is weighted by $1-\hat q_j$, the probability that
+the common neighbour would not have lapsed anyway, so it is dominated
+when lapse is frequent relative to backfire.
+
+\begin{proposition}[Monotone submodularity under bounded backfire]
+\label{prop:bounded}
+For an arc with $\hat p^+_{uj}>0$ let $\rho_{uj}\eqdef\hat r_{uj}/\hat
+p^+_{uj}\ge1$, and let $\hat p^-_{uj}=0$ where $\hat p^+_{uj}=0$. Let
+$\rho_j^{(1)}\ge\rho_j^{(2)}$ be the two largest values of $\rho_{uj}$ over the in-arcs
+of $j$ with $\hat p^+_{uj}>0$; a value that does not exist, because $j$ has fewer than two such arcs,
+is set to $1$. If
+\begin{equation}
+\label{eq:bounded}
+(1-\hat q_j)\,\rho_j^{(1)}\rho_j^{(2)}\;\le\;1
+\qquad\text{for every } j \text{ with } \omega_j>0,
+\end{equation}
+then $Z\mapsto F(\mathbf 1_Z)$ is monotone and submodular from every
+observed state. When $\hat p^-=\beta\hat p^+$ with $\beta\in[0,1]$,
+$\rho_{uj}=1+\beta(1-\hat p^+_{uj})$, and it is sufficient that
+\begin{equation}
+\label{eq:bounded-simple}
+\hat q_j\;\ge\;1-\frac{1}{(1+\beta)^2}\qquad\text{for every } j.
+\end{equation}
+Eq.~(\ref{eq:bounded}) is tight in the following sense: if $u$ and $v$ have the single out-neighbour $j$
+and no in-neighbours, $j$ has no other in-neighbours, $\omega_j>0$ and
+$(1-\hat q_j)\rho_{uj}\rho_{vj}>1$, then $F$ is not submodular at the state
+in which only $j$ is active.
+\end{proposition}
+\begin{proof}
+Since $\hat r\ge\hat p^+$, $\Pi^\pm\le\Pi^+$ for products over the same
+nodes, and $x_j\le1$. The bracket in Eq.~(\ref{eq:mixed}) is therefore at
+most $\hat p^+_{uj}\hat p^+_{vj}\Pi^+_{j\setminus uv}\big[(1-\hat
+q_j)\rho_{uj}\rho_{vj}-1\big]$ if both probabilities are positive, and zero otherwise. The bound is non-positive because $u\ne v$ gives
+$\rho_{uj}\rho_{vj}\le\rho_j^{(1)}\rho_j^{(2)}$, and the other two terms are
+non-positive, so all mixed partials are non-positive and $F$ is
+submodular by Eq.~(\ref{eq:second-difference}). Because $\rho_j^{(2)}\ge1$,
+Eq.~(\ref{eq:bounded}) implies $(1-\hat q_j)\rho_{vj}\le1$, so the
+bracket in Eq.~(\ref{eq:g}) is at least $\hat p^+_{vj}\Pi^+_{j\setminus
+v}\big[1-(1-\hat q_j)\rho_{vj}\big]\ge0$, every $g_v$ is
+non-negative and $F$ is monotone. Under $\hat p^-=\beta\hat p^+$, $\hat
+r=\hat p^+(1+\beta-\beta\hat p^+)$ and $\rho\le1+\beta$, which gives
+Eq.~(\ref{eq:bounded-simple}). In the last statement take $Z=\{j\}$: then
+$x_j=1$, $\xi_u=\xi_v=0$, both products over the remaining in-neighbours of $j$
+are empty, and the second difference equals $\gamma\omega_j\hat
+p^+_{uj}\hat p^+_{vj}[(1-\hat q_j)\rho_{uj}\rho_{vj}-1]>0$.
+\end{proof}
+Eq.~(\ref{eq:bounded-simple}) is simpler but looser, and approaches
+Eq.~(\ref{eq:bounded}) only for small $\hat p^+$. Its threshold is $\hat q\ge0.17$ for $\beta=0.1$ and
+$0.41$ for $\beta=0.3$; at a lapse rate of $0.05$ it allows
+$\beta\le0.026$. It therefore does not cover the settings of
+Section~\ref{sec:results} with $\beta\ge0.1$ and $q=0.05$. Its use there is
+different: an estimator that keeps every estimate positive returns a small
+$\hat\beta$ when there is no backfire, and Eq.~(\ref{eq:bounded}) can be
+checked on the estimates, at the cost of one pass over the arcs, to
+certify the round at hand, as far as the estimates are right. We computed this certificate after the runs, for the first
+tie-breaking order of each job. At the last
+decision $\omega=0$, so that $F$ is modular and the condition is void. In the runs
+of Section~\ref{sec:results-neutral}, where the true lapse rate violates
+Eq.~(\ref{eq:bounded-simple}) as soon as $\beta\ge0.15$, the condition held on the
+estimates in $93\%$ of the other 30 decisions of E2 when $\beta=0$, and in $7\%$ when
+$\beta\ge0.15$, almost all of them the first two decisions, where the
+estimates still rest on the prior.
+
+\begin{corollary}[Guarantee of the ratio greedy]
+\label{cor:greedy}
+Let $\hat p^-\equiv0$ or, more generally, let Eq.~(\ref{eq:bounded}) hold,
+and let $c_{\max}=\max(c_C,c_M)\le B$. The greedy
+rule that repeatedly adds the action with the largest $\Delta_v(Z)$ per
+unit cost among those that fit in the remaining budget returns a set
+$Z$ with
+\begin{equation}
+F(\mathbf 1_Z)-F(\mathbf 0)\;\ge\;\Big(1-e^{-(1-c_{\max}/B)}\Big)\,\max_{Z':\,\mathrm{cost}(Z')\le B}\big[F(\mathbf 1_{Z'})-F(\mathbf 0)\big].
+\end{equation}
+\end{corollary}
+\begin{proof}
+By Propositions~\ref{prop:interaction} and~\ref{prop:bounded}, $F$ is monotone submodular. Let
+$Z_i$ be the greedy set after $i$ additions and $C_i$ its cost, and
+consider the steps before the first time the best-ratio action does not
+fit. The standard argument for a knapsack constraint~\citep{khuller1999budgeted}
+gives $F^\star-F(Z_i)\le(1-c_i/B)\,(F^\star-F(Z_{i-1}))$, where $c_i$ is
+the cost of the $i$-th added action and $F^\star$ the optimum, hence $F(Z_i)-F(\mathbf 0)\ge(1-e^{-C_i/B})(F^\star-F(\mathbf 0))$. If the greedy rule stops
+because no action has a positive gain, $Z_i$ is optimal by
+submodularity. Otherwise the best-ratio action does not fit at some
+step, at which point $C_i>B-c_{\max}$; later additions do not decrease
+$F$.
+\end{proof}
+The bound is on the increase over taking no action, so it is not helped
+by the spread that would occur anyway; since $F(\mathbf 0)\ge0$ it implies
+the same factor for $F$ itself.
+On the 19 graphs of the control experiments the budget is at least ten
+CONVERT actions, $c_{\max}/B\le0.1$, and the factor is at least $0.59$; when $B=c_{\max}$
+the bound is void. The factor cannot be improved beyond
+$1-1/e$ in polynomial time unless P${}={}$NP when the terminal weights
+are positive. To see this, take a max-$k$-cover instance, a set-node for
+every set and $M$ element-nodes for every element, an arc with
+$p^+=1$ from a set-node to the nodes of its elements, $q=0$, uniform
+$w$ and $\omega>0$, all nodes inactive, and a budget of $k$ CONVERT
+actions. Any $k$ actions contribute the same amount in the first round
+and keep $k$ nodes active in the second, so $F$ equals
+$\gamma\omega M$ times the number of elements covered by the converted
+set-nodes, up to a term of order $k$ that does not grow with $M$.
+
+Two limits of the guarantee should be explicit. It concerns the
+two-round objective under the planner's parameters, not the value of
+the campaign. And it requires Eq.~(\ref{eq:bounded}): for arbitrary
+backfire parameters neither submodularity nor the bound is guaranteed;
+Section~\ref{sec:results-fresh} measures the gap
+to the optimal policy on small instances.
+
+\subsection{Selecting the action set}
+\label{sec:select}
+
+The policy does not solve the maximisation of $F$ over sets of actions
+of cost at most $B$ exactly; it selects a set with
+two greedy passes, both started from the empty set and both using
+Eq.~(\ref{eq:gain}). Each pass repeatedly evaluates the gains of all
+remaining actions at the current set, discards the actions with a
+non-positive gain or a cost above the remaining budget, adds one action,
+and stops when no action is left. The \emph{ratio} pass adds the action
+with the largest gain per unit cost and the \emph{gain} pass the action
+with the largest gain. The policy returns whichever of the two sets has
+the larger $F$. 
+
+Recomputing the gains after every addition is what accounts for the
+interactions of Proposition~\ref{prop:interaction}: once a node is
+selected, the gains of its in- and out-neighbours and of the nodes that
+share an out-neighbour with it change, with either sign. The second pass
+addresses a known weakness of the ratio rule under a knapsack
+constraint~\citep{khuller1999budgeted}: a cheap action with a slightly
+better ratio can use up the budget that a more valuable expensive action
+needed. Here MAINTAIN costs one unit and CONVERT five, so this happens
+when the budget is a small multiple of $c_C$. Running both orders is a
+standard device; here the comparison between the two sets is exact. When Eq.~(\ref{eq:bounded}) holds, in particular when
+$\hat p^-\equiv0$, the pair also has a guarantee that does not
+depend on the budget. The ratio pass is the cost-benefit greedy for a
+monotone submodular function under a knapsack constraint, and the gain
+pass selects the best single affordable action first and only adds
+actions with a positive gain, so its value is at least that of the best
+single action. The better of the two is therefore at least as good as
+the modified greedy algorithm, which has an approximation factor of
+$0.405$~\citep{tang2021revisiting}, improving the classical
+$\tfrac12(1-1/e)$~\citep{khuller1999budgeted,leskovec2007cost}. Applied to
+$F-F(\mathbf 0)$ and combined with Corollary~\ref{cor:greedy}, the
+returned set $Z$ satisfies
+\begin{equation}
+\label{eq:best2bound}
+F(\mathbf 1_Z)-F(\mathbf 0)\;\ge\;\max\big\{0.405,\ 1-e^{-(1-c_{\max}/B)}\big\}\,\max_{Z':\,\mathrm{cost}(Z')\le B}\big[F(\mathbf 1_{Z'})-F(\mathbf 0)\big],
+\end{equation}
+where the second term exceeds the first when $c_{\max}/B<0.48$. When
+Eq.~(\ref{eq:bounded}) fails, neither bound is guaranteed.
+
+\subsection{Terminal value from the per-node priced problem}
+\label{sec:terminal}
+
+With $\omega=w$, a node that is active after two rounds is credited with
+one more round of reward, which undervalues nodes that would stay active
+for long. We set the terminal weight to the value difference between the
+two states in the per-node priced problem of
+Section~\ref{sec:index-short}. For node $v$ let $a_v=\phi_v(s)$ and
+$b_v=1-\sigma_v(s)$ be its natural activation and deactivation
+probabilities at the observed state, and let $\lambda^B$ be the budget
+price of the relaxed per-node problem: the nodes are sorted by the
+closed-form index $\lambda^\star_v$ of Theorem~\ref{thm:indexability},
+and $\lambda^B$ is the index of the first node whose paid action no
+longer fits in the budget, or $0$ if all fit. This is the price at which
+a fractional allocation exhausts the budget; with discrete costs it is a
+heuristic price. Let $V^{(R)}_s$ be the optimal value of state $s$ in
+the per-node problem at price $\lambda^B$ with $R$ rounds to go,
+\begin{equation}
+\label{eq:pernode}
+\begin{split}
+V^{(R)}_1&=w+\max\big\{\gamma[(1-b)V^{(R-1)}_1+bV^{(R-1)}_0],\ \gamma V^{(R-1)}_1-\lambda^Bc_M\big\},\\
+V^{(R)}_0&=\max\big\{\gamma[aV^{(R-1)}_1+(1-a)V^{(R-1)}_0],\ \gamma V^{(R-1)}_1-\lambda^Bc_C\big\},
+\end{split}
+\end{equation}
+with $V^{(0)}\equiv0$.
+
+\begin{proposition}[Terminal value]
+\label{prop:terminal}
+For $w>0$, $\gamma\in(0,1)$, $a,b\in[0,1]$, $c_C,c_M>0$ and a price
+$\lambda\ge0$, the map
+\begin{equation}
+\label{eq:gap}
+\mathcal T(\zeta)\eqdef w+\max\{\gamma(1-b)\zeta,\ \gamma \zeta-\lambda c_M\}-\max\{\gamma a\zeta,\ \gamma \zeta-\lambda c_C\}
+\end{equation}
+is a contraction on $\mathbb R$ with modulus $\gamma$. The value
+differences of Eq.~(\ref{eq:pernode}) are its iterates,
+$V^{(R)}_1-V^{(R)}_0=\mathcal T^R(0)$, and they converge to its unique
+fixed point $\zeta^\star$, the value difference of the infinite-horizon
+problem. For $\lambda>0$, $\zeta^\star$ is the unique solution of
+$\lambda\,H(\zeta/\lambda)=w$ with $H$ as in
+Theorem~\ref{thm:indexability}, and $\zeta^\star=w$ for $\lambda=0$.
+\end{proposition}
+The proof is in Section~\ref{sec:sproofs}.
+
+At a decision after which $R$ further rounds of the campaign remain
+beyond the next one, the policy sets
+$\omega_v=\max\{\mathcal T_v^{R}(0),0\}$, the clip being a numerical
+guard. So $\omega=0$ at the last decision, where only the next state
+counts, $\omega=w$ at the one before, and $\omega$ approaches
+$\zeta^\star$ early in a long campaign. When the budget is slack
+($\lambda^B=0$) the terminal weight is $w_v$ for every $R\ge1$. When the price is positive it is largest for a node whose state
+persists (small $a_v$ and small $b_v$), for which being active is worth
+many later rounds. The terminal value is a heuristic closure: it is
+computed with the neighbours frozen at the observed state and a price
+fixed for the rest of the campaign. 
+
+\subsection{Algorithm and complexity}
+\label{sec:complexity}
+
+\begin{algorithm}[t]
+\caption{Exact two-round policy (E2), one round}
+\label{alg:e2}
+\begin{algorithmic}[1]
+\Require observed state $s$; estimates $\hat p^+,\hat p^-,\hat q$; weights $w$; budget $B$; rounds $R$ remaining after the next
+\State $a\gets \phi(s)$, $b\gets 1-\sigma(s)$; price $\lambda^B$ from the indices of Theorem~\ref{thm:indexability}
+\State $\omega\gets\max\{\mathcal T^{R}(0),0\}$, Eq.~(\ref{eq:gap}) \Comment{terminal value}
+\For{rule $\in\{$ratio, gain$\}$}
+  \State $Z\gets\emptyset$, $x\gets\xi$, spend $\gets0$
+  \Loop
+    \State $g\gets$ Eq.~(\ref{eq:g}) at $x$; $\Delta_v\gets(1-\xi_v)\,g_v$ for $v\notin Z$ \Comment{exact gains, $O(n+|E|)$}
+    \State $C\gets\{v\notin Z:\Delta_v>0,\ \mathrm{spend}+\mathrm{cost}(v)\le B\}$; \textbf{if} $C=\emptyset$ \textbf{break}
+    \State $v^\star\gets\arg\max_{v\in C}\Delta_v/\mathrm{cost}(v)$ (ratio) or $\arg\max_{v\in C}\Delta_v$ (gain)
+    \State $Z\gets Z\cup\{v^\star\}$; $x_{v^\star}\gets1$; spend $\gets$ spend $+\,\mathrm{cost}(v^\star)$
+  \EndLoop
+  \State $Z_{\mathrm{rule}}\gets Z$
+\EndFor
+\State $Z\gets$ the set among $Z_{\mathrm{ratio}},Z_{\mathrm{gain}}$ with the larger $F$, Eq.~(\ref{eq:F})
+\State \Return CONVERT on the inactive and MAINTAIN on the active nodes of $Z$
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:e2} summarises one round. Evaluating $F$ and all gains at one action set costs $O(n+|E|)$; this is what
+linear time refers to. Recomputing all gains after each of up to $B/c_M$ selections would be
+quadratic when the budget grows with the network, but it is not needed: selecting $v$ changes only the gains of its
+in- and out-neighbours and of the nodes that share an out-neighbour with it (Lemma~\ref{lem:local}). The implementation
+updates these gains only, with the same selections as a full recomputation. With degrees
+bounded by $\Delta$ a selection costs $O(\Delta^3+n)$; on a dense graph it can cost $O(n+|E|)$. Ties go to the first node
+in a given order, and a tie in $F$ to the ratio pass. No part of the procedure solves the budgeted problem exactly.
+
+\subsection{Learning with structured pooling}
+\label{sec:learning}
+
+The policy is certainty-equivalent: it plans with point estimates of
+$p^+_{uv}=p_{uv}$, $p^-_{uv}=\beta p_{uv}$ and $q_v$ and does not value
+exploration. Every drawn trial is observed
+(Section~\ref{sec:index-short}), so each edge and each node carries a
+count of successes $y_i$ out of $n_i$ trials. The simplest estimate, the
+posterior mean $(y_i+1)/(n_i+2)$ under an independent
+$\mathrm{Beta}(1,1)$ prior per item, is $1/2$ for an edge that has not
+been tried and moves slowly, because an edge is tried only in rounds in
+which its source is active and its target receives no action. With true
+probabilities near $0.1$ the planner then works for many rounds with
+transmission and backfire rates that are several times too large.
+
+We pool instead, in the spirit of empirical-Bayes
+shrinkage~\citep{efron1975data}, and use two pieces of structure. For a
+set of items of one type, the pooled rate and the estimates are
+\begin{equation}
+\label{eq:eb}
+\bar\theta=\frac{\sum_iy_i+1}{\sum_in_i+2},\qquad
+\hat\theta_i=\frac{y_i+\tau\bar\theta}{n_i+\tau},
+\end{equation}
+where the concentration $\tau$ maximises the beta-binomial marginal
+likelihood of the counts,
+\[
+\prod_i\mathrm{Be}\big(y_i+\tau\bar\theta,\,n_i-y_i+\tau(1-\bar\theta)\big)\big/\mathrm{Be}\big(\tau\bar\theta,\tau(1-\bar\theta)\big),
+\]
+over the grid $\{1,2,5,10,20,50,100,200,500,1000\}$, and
+$\mathrm{Be}$ is the beta function. An item without observations gets
+$\bar\theta$. Similar rates give a large $\tau$ and estimates near the pooled rate; dispersed rates give a small $\tau$.
+
+\emph{In-degree bins.} Transmission probabilities often decrease with the
+in-degree of the target, as under the weighted-cascade convention
+$p_{uv}=1/d_v$, and a single pooled rate is then wrong for most edges.
+The positive-trial counts are therefore pooled by Eq.~(\ref{eq:eb})
+separately within bins $\lfloor\log_2 d_v\rfloor$ of the target's
+in-degree; bins with fewer than 50 trials in total are merged into one.
+\emph{Shared backfire factor.} The model has one backfire intensity
+(Section~\ref{sec:model}), so the backfire probabilities are not
+estimated edge by edge. With $n^-_{uv}$ backfire trials and $y^-_{uv}$
+successes on edge $(u,v)$,
+\begin{equation}
+\label{eq:betahat}
+\hat\beta=\min\Big\{1,\ \frac{\sum_{uv}y^-_{uv}+\tfrac12}{\sum_{uv}n^-_{uv}\,\hat p^+_{uv}+1}\Big\},\qquad
+\hat p^-_{uv}=\hat\beta\,\hat p^+_{uv},
+\end{equation}
+a smoothed moment estimate, equal to $\tfrac12$ before any backfire trial is observed. It is a heuristic
+plug-in, not a posterior mean. The recovery probabilities are pooled over
+all nodes by Eq.~(\ref{eq:eb}). The estimates are recomputed every round
+at a cost of $O(|E|)$ per grid value. 
+
+\section{Baselines}
+\label{sec:baselines}
+
+\textbf{Per-node index policy (Index).} Each round, every node is
+treated as the two-state arm of Section~\ref{sec:index-short}, with
+natural transition probabilities $a_v=\phi_v(s)$ and $b_v=1-\sigma_v(s)$
+computed from the observed states of its in-neighbours and the current
+estimates, and reward weight $w_v$. Nodes are sorted by the closed-form
+index $\lambda^\star_v$ of Theorem~\ref{thm:indexability} and funded in
+that order, each node whose action still fits in the remaining budget
+being selected. This is the Lagrangian index template of \citet{killian2021beyond} with arms whose transition probabilities
+are recomputed every round from a network model. It costs
+$O(|E|+n\log n)$ per round.
+
+\textbf{Index with spillover correction (Index+S).} The index sees no
+value in a node whose main effect is on its neighbours. Let
+$\Delta_{vj}$ be the change in the probability that out-neighbour $j$ is
+active in the next round when $v$ is active rather than inactive, with
+the other in-neighbours of $j$ at their observed states. Index+S
+replaces the reward weight by
+\begin{equation}
+\label{eq:spill}
+w^{\mathrm{eff}}_v=\max\Big\{0,\;w_v+\gamma\sum_{j\in N_{\mathrm{out}}(v)}w_j\,\Delta_{vj}\Big\}
+\end{equation}
+and is otherwise the Index policy. $\Delta_{vj}$ is the finite
+difference, at the observed state, of the quantity whose derivative is
+the bracket of Eq.~(\ref{eq:g}).  Index+S adds the neighbour effect
+once, at the observed state, to the reward of a decoupled problem, whereas E2 evaluates it at the predicted next state, makes it part of
+an exact gain, and recomputes it after every selected action.
+
+\textbf{Relaxation with staged rounding (CI).} An earlier design of
+ours, kept as a comparison. It relaxes the actions to probabilities,
+propagates the mean-field map with the two products applied separately
+over a two-round lookahead, computes the gradient of the relaxed
+objective by a backward (costate) pass, runs six
+Frank--Wolfe iterations~\citep{frank1956algorithm,jaggi2013revisiting}
+with a fractional-knapsack step, and rounds in ten stages, recomputing
+the gradient between stages with the unselected nodes left at their
+fractional controls. Its terminal weight is the fixed point
+$\zeta^\star$ of Proposition~\ref{prop:terminal}.  Its objective is a closure and it has three more design parameters than E2.
+
+\textbf{Learning in the baselines.} Index, Index+S, CI and E2 all use
+the structured pooled estimates of Section~\ref{sec:learning} unless a
+variant is named, so that differences between them are differences in
+planning. E2-static is E2 with the gains computed once per round, and E2-true is E2 with the true parameters.
+
+\textbf{Repeated greedy (RG).} RG re-selects actions every round under
+the same budget. Each candidate action (CONVERT if inactive, MAINTAIN if
+active) is scored by its Monte Carlo gain in active nodes after a
+two-round lookahead, per unit cost, with a fixed number of
+common-random-number samples, and candidates are funded in decreasing order of this ratio
+until the estimated ratio is no longer positive. The scores are computed
+once per round, each for a single action added to no others, and are
+not recomputed after a selection: RG is a sampled planner with a static
+ranking within the round, not a greedy algorithm that re-evaluates
+marginal gains, which would cost a factor of the number of selections
+more. RG$_{16}$ and RG$_{64}$
+use the \emph{true} parameters with 16 and 64 samples and serve as
+oracle references. RG$_{16}$ is a weak reference: its scores are noisy and it spends about 95 of 100
+budget units on average. RG maximises the number of active nodes and
+uses no reward weights, whereas the other policies
+maximise the weighted objective with $\alpha=0$; we compare all of them
+on the unweighted spread, which favours RG if anything, and the
+min-group reach comparison with RG is not like for like. 
+
+\section{Experimental design}
+\label{sec:setup}
+
+\textbf{Graphs.} Controllers are compared on 19 graphs with 60 to 4{,}158 nodes (Table~\ref{tab:graphs}): five synthetic
+graphs of different size and type, among them a 120-node block model that serves as the main benchmark; five real networks from
+SNAP, namely three ego-Facebook graphs~\citep{mcauley2012learning}, email-Eu-core~\citep{leskovec2007graph,yin2017local}
+and the ca-GrQc co-authorship network~\citep{leskovec2007graph}; and nine graphs with $n=500$ and mean degree about 6
+(Erd\H{o}s--R\'enyi, regular, configuration model, Watts--Strogatz (WS) and block models) that
+vary one structural property at a time. Edge probabilities are drawn from $U(0.05,0.15)$, except on the real graphs, which use
+weighted-cascade probabilities $1/d_v$~\citep{kempe2003maximizing}; $q=0.05$.
+
+\textbf{Budget, horizon and metrics.} The per-round budget is $B=100$ on
+most graphs and scaled with size on four synthetic ones (Section~\ref{app:settings}); CONVERT
+costs $c_C=5$ and MAINTAIN $c_M=1$, and all nodes start inactive. A campaign has
+31 decisions; the first acts on an empty network and is a warm-up, and
+the spread is averaged over the 30 states that follow the others. The
+discount is $\gamma=0.9$ and $\alpha=0$ unless stated. Metrics are the time-averaged
+number of active nodes (spread), the minimum over groups of the
+time-averaged reach fraction, and wall-clock time, one thread per process on a 2.3\,GHz Xeon.
+
+\textbf{Neutral design.} A policy that ranks nodes has to break ties, and
+with equal parameters ties are frequent. An earlier round of experiments, with ties broken by the lowest node index, showed that this is not innocuous:
+the Watts--Strogatz generator numbers the nodes along the ring, so that
+policies that rank once per round select blocks of adjacent nodes, and
+their deficit to E2 was inflated (Section~\ref{app:labels}). The main
+comparisons therefore use the
+following design. A job is one graph, one $\beta$ and one draw of the
+parameters, which are fixed within the job. Three tie-breaking orders are drawn at random for
+each job and shared by every policy, and the value of a policy is its mean
+over the three. The environment uses common random numbers attached to
+each arc and node in each round, so all policies face the same realised trials. The sampling planners
+are run on the first order only and compared with E2 on that order.
+
+\textbf{Statistics.} The gap of $X$ to $Y$ is $(X-Y)/Y$ in spread, computed
+per job. The primary analysis pools graphs: the independent unit is
+the graph, and the 95\% $t$-interval is over the per-graph means. The graphs were chosen by us and are not a
+random sample of social networks, so this interval describes the variation over the
+tested set only. Within a graph, jobs that differ
+only in $\beta$ or in the budget share one draw of the parameters and are not independent; we
+average over them first and report $t$-intervals over the draws. (On the real graphs the probabilities are fixed, and the
+draws differ only in the random numbers.) With four to eight draws per graph
+these intervals are wide, and they are not simultaneous. Where only two graphs were run we also give intervals over the
+draws of all graphs together, which are conditional on those graphs. An interval that contains zero is not evidence of equivalence. The protocols had specified intervals over jobs within a graph; we changed the unit
+after the runs, which does not affect the primary analysis. Where we claim statistical equivalence we use two
+one-sided tests of the mean difference on the graph means with a margin of $\pm1\%$; the margin is our choice, fixed before the runs of the
+neutral design but after earlier runs had been seen. No correction is
+made for the number of comparisons.
+
+\textbf{Selection of the configuration.} The form of E2 was chosen among about twenty variants in pilot runs on
+\emph{development trials} of ten of the graphs and on 80 small instances (Section~\ref{sec:results-dp}), and
+then frozen. Experiments (i)--(vi) below were designed after that. Their instances, policies, outcomes and analyses were written
+down and committed to the public repository before they were run;
+analyses added afterwards are marked. The scaling measurements
+(vii) were not specified in advance.
+
+\textbf{Experiments.}
+\begin{enumerate}
+\item[(i)] \emph{Exact optimum}: 360 small instances ($n=6$, 8, 10) on which the optimal policy is computed by
+dynamic programming and every policy is evaluated exactly, with known parameters and $\alpha=1$. Drawn independently for each instance are one of
+five graph families (directed random graphs of two densities, a star, a ring with chords, and a graph in which all
+nodes point to two shared targets), $\beta\in\{0,0.3,0.6,0.9\}$, homogeneous or heterogeneous $p$
+and $q$, costs $(c_C,c_M)\in\{(5,1),(3,1),(2,1),(1,1)\}$, budget
+$B\in\{3,5,7,10\}$ with $c_C\le B$, and horizon $T\in\{6,10\}$.
+\item[(ii)] \emph{All graphs}, neutral design, the primary comparison: the 19 graphs,
+$\beta\in\{0,0.15,0.3,0.5\}$ and four draws that no earlier
+experiment had used (304 jobs). On ca-GrQc RG$_{64}$ was not run and RG$_{16}$ was run on four jobs only,
+because of their runtime.
+\item[(iii)] \emph{Same objective, sampled}: a planner identical to
+E2-true in which $F$ and all gains are estimated from $S\in\{16,64,256\}$
+simulated two-round outcomes, common to all candidates and selections of
+a round (MC-$S$); four graphs, $\beta\in\{0,0.3\}$, four draws.
+\item[(iv)] \emph{Sampling greedy with recomputed gains} (RGR$_S$): RG with the gains of all remaining
+candidates re-estimated after every selection; the same four graphs. This experiment precedes the neutral design and uses
+the original node numbering.
+\item[(v)] \emph{Controlled topology}, neutral design: 30
+graphs with $n=500$, Watts--Strogatz with mean degree
+$k\in\{4,8,16\}$ and rewiring $r\in\{0,0.01,0.05,0.2,1\}$, and
+Holme--Kim graphs~\citep{holme2002growing} with $m\in\{2,4,8\}$ and
+triangle probability in $\{0,0.25,0.5,0.75,1\}$; $\beta\in\{0,0.3\}$,
+$B\in\{50,100\}$, five draws (600 jobs).
+\item[(vi)] \emph{Harder parameter regimes}, neutral design, on ER and WS $r=0.01$, 24 jobs per regime: lapse rates drawn per
+node from $\{0.01,0.05,0.15\}$ with probabilities $(0.4,0.4,0.2)$; weighted-cascade probabilities
+$p_{uv}=\min\{0.95,1.5/d_v\}$; and edge probabilities multiplied by $0.25$ or $1.75$ at random, combined with the heterogeneous lapse rates.
+\item[(vii)] \emph{Scaling}: seconds
+per decision on Barab\'asi--Albert graphs of up to $10^5$ nodes with
+a budget proportional to $n$.
+\end{enumerate}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Distance to the exact optimum}
+\label{sec:results-fresh}
+
+\begin{lrbox}{\widetabbox}\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{tabular}{lcrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{All 360} & \multicolumn{3}{c}{Mean by $n$} & \multicolumn{2}{c}{Improvement} & Paired E2 minus \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+Policy & Mean & Worst & 6 & 8 & 10 & Mean & Worst & policy \\
+\midrule
+E2 & 99.84 [99.80, 99.88] & 96.98 & 99.94 & 99.78 & 99.74 & 99.68 & 94.87 & -- \\
+Exact maximiser of $F$ & 99.89 [99.86, 99.91] & 98.33 & 99.94 & 99.85 & 99.84 & 99.77 & 96.55 & $-0.05$ [$-0.07$, $-0.02$] \\
+Ratio pass only & 98.74 [98.35, 99.13] & 68.94 & 98.60 & 98.72 & 99.15 & 97.81 & 56.68 & $+1.10$ [0.72, 1.49] \\
+Gain pass only & 98.96 [98.67, 99.24] & 74.18 & 99.30 & 98.56 & 99.09 & 97.85 & 55.63 & $+0.88$ [0.62, 1.15] \\
+Index & 98.94 [98.51, 99.37] & 39.05 & 98.65 & 99.07 & 99.32 & 98.22 & 33.96 & $+0.91$ [0.48, 1.33] \\
+Index+S & 99.04 [98.72, 99.36] & 68.40 & 98.96 & 99.00 & 99.37 & 98.27 & 55.92 & $+0.80$ [0.48, 1.12] \\
+CI & 98.77 [98.38, 99.16] & 67.42 & 98.64 & 98.73 & 99.20 & 97.84 & 55.28 & $+1.07$ [0.69, 1.46] \\
+\bottomrule
+\end{tabular}%
+\end{lrbox}
+\begin{table}[t]
+\caption{Fresh exact-optimum validation: percent of the optimal value of the $T$-round problem on 360 new instances (150 with $n=6$, 150 with $n=8$, 60 with $n=10$) with randomly drawn graph family, $\beta$, probabilities, costs, budget and horizon, true parameters. Mean with 95\% $t$-interval over instances, and worst instance; `improvement': gain over taking no action, as a percentage of the gain of the optimal policy (computed after the runs); the last column is the paired difference in percent of the optimum. The design was fixed before the runs.}
+\label{tab:fresh}
+\begin{tabular}{@{}c@{}}
+\ifdim\wd\widetabbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\widetabbox}}\else\usebox{\widetabbox}\fi
+\end{tabular}
+\end{table}
+
+On the 80 instances that informed the selection rule E2 attains $99.93\%$ of the optimum
+(Section~\ref{sec:results-dp}). Table~\ref{tab:fresh} gives the 360 new instances. E2 attains $99.84\%$ of the optimum on average
+($[99.80,99.88]$) and $96.98\%$ in the worst instance; with $n=10$ the
+mean is $99.74\%$. No instance is below $95\%$ for E2, against 14 to 21
+instances for each of the five other heuristics, whose worst cases lie
+between $39\%$ (Index) and $74\%$. The $39\%$ arises when the budget
+equals the cost of one CONVERT action: the index policy spends on
+MAINTAIN actions in every round and never converts a node. The margins in the mean are small: $0.91$ points over Index ($[0.48,1.33]$), $0.80$ over
+Index+S ($[0.48,1.12]$) and $1.07$ over CI ($[0.69,1.46]$). The worst case separates the policies more than the mean does.
+
+A percentage of the optimum can flatter all policies when much of the value
+is obtained without any action. We therefore also computed, after the runs,
+the improvement over taking no action, as a percentage of the improvement
+that the optimum achieves. E2 attains $99.68\%$ ($[99.60,99.76]$) and
+$94.9\%$ at worst; the exact maximiser of $F$ attains $99.77\%$ and
+$96.5\%$; Index, Index+S and CI attain $97.8$ to $98.3\%$ on average and
+$34$ to $56\%$ at worst. E2 remains ahead of the other heuristics, by gaps that are
+$1.6$ to $2.1$ times as large.
+
+The loss over the campaign can be compared with that of the exact
+maximiser of $F$. That maximiser loses
+$0.113\%$ of the optimum ($[0.086,0.140]$): this is the error of
+replacing the campaign by two rounds and a per-node terminal value, and
+it reaches $1.7\%$ on single instances. The campaign value of E2 is a
+further $0.046\%$ lower
+($[0.017,0.074]$). This is a signed difference between two campaigns; the
+protocol called it a selection error, which it is not, since maximising $F$ in every round does not
+maximise the campaign. The two greedy passes attain the value of the exact maximiser on 257 of the 360
+instances ($71\%$). They return a maximiser of $F$ in every state and round in 128 instances and, averaged over instances, in
+$97.5\%$ of states and rounds. The
+difference is concentrated where the budget is about two CONVERT actions
+($0.15\%$, with the greedy value matching in $42\%$ of these instances)
+and is zero within the interval when CONVERT
+and MAINTAIN cost the same or the budget is five or more CONVERT
+actions (the paired differences and the inspection of the worst cases were added after the runs). In the three worst instances the
+greedy set
+keeps all active nodes with MAINTAIN actions and leaves a remainder too
+small for a CONVERT action, where the optimal set gives up one MAINTAIN
+action to afford it. This is a knapsack packing effect that neither
+greedy order removes. An exchange step is the natural remedy; we did not
+add or test one after seeing these results. The gap of E2 grows with the size of the
+instance ($0.06$, $0.22$ and $0.26\%$ for $n=6,8,10$), so these figures say little about hundreds of nodes.
+
+\subsection{All graphs under the neutral design}
+\label{sec:results-neutral}
+
+\begin{lrbox}{\widetabbox}\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{tabular}{lccccc}
+\toprule
+Graph & E2 vs Index+S & E2 vs E2-static & E2 vs CI & E2 vs RG$_{64}$ & E2-true vs RG$_{64}$ \\
+\midrule
+main & $-0.09\pm0.11$ & $+0.08\pm0.19$ & $+0.19\pm0.22$ & $+0.50\pm0.53$ & $+1.05\pm0.40$ \\
+\texttt{small\_sbm} & $-0.62\pm0.57$ & $-0.31\pm0.76$ & $+1.32\pm0.62$ & $-0.45\pm0.94$ & $+0.98\pm0.39$ \\
+BA & $-0.07\pm0.16$ & $-0.06\pm0.13$ & $-0.00\pm0.12$ & $+0.28\pm0.11$ & $+0.59\pm0.14$ \\
+\texttt{large\_sbm} & $+0.09\pm0.30$ & $+0.18\pm0.32$ & $+0.07\pm0.10$ & $+0.39\pm0.29$ & $+0.86\pm0.28$ \\
+\texttt{large\_comm.} & $+0.27\pm0.40$ & $+0.44\pm0.30$ & $+0.01\pm0.14$ & $+0.20\pm0.40$ & $+0.83\pm0.49$ \\
+ego-Facebook 686 & $-0.44\pm0.30$ & $-0.44\pm0.38$ & $-0.14\pm0.19$ & $-0.41\pm0.39$ & $+0.76\pm0.29$ \\
+ego-Facebook 348 & $-0.02\pm0.26$ & $-0.00\pm0.28$ & $-0.04\pm0.08$ & $-0.15\pm0.24$ & $+0.65\pm0.20$ \\
+ego-Facebook 3437 & $+0.78\pm0.32$ & $+0.85\pm0.32$ & $-0.02\pm0.12$ & $-0.54\pm0.37$ & $+0.21\pm0.33$ \\
+email-Eu-core & $+0.26\pm0.31$ & $+0.21\pm0.21$ & $-0.09\pm0.07$ & $-0.60\pm0.27$ & $+0.09\pm0.13$ \\
+ca-GrQc & $+4.64\pm0.47$ & $+5.07\pm0.51$ & $-0.05\pm0.08$ & -- & -- \\
+ER & $+0.04\pm0.46$ & $+0.14\pm0.35$ & $-0.06\pm0.35$ & $+0.27\pm0.42$ & $+1.13\pm0.53$ \\
+regular & $+0.86\pm0.24$ & $+0.77\pm0.15$ & $-0.08\pm0.28$ & $+0.11\pm0.62$ & $+1.33\pm0.17$ \\
+CM $\gamma=2.5$ & $+0.27\pm0.35$ & $+0.35\pm0.61$ & $+0.04\pm0.22$ & $+0.97\pm0.11$ & $+1.31\pm0.27$ \\
+WS $r=0.01$ & $+2.09\pm0.39$ & $+2.76\pm0.23$ & $+0.03\pm0.31$ & $+0.99\pm0.30$ & $+1.22\pm1.00$ \\
+WS $r=0.2$ & $+0.82\pm0.25$ & $+1.01\pm0.48$ & $-0.01\pm0.14$ & $+0.53\pm0.34$ & $+0.73\pm0.50$ \\
+WS $r=1$ & $+0.37\pm0.28$ & $+0.42\pm0.20$ & $+0.15\pm0.21$ & $+0.73\pm0.20$ & $+1.19\pm0.49$ \\
+SBM $\mu=0.05$ & $+0.47\pm0.44$ & $+0.64\pm0.42$ & $+0.17\pm0.34$ & $+0.81\pm0.23$ & $+1.37\pm0.46$ \\
+SBM $\mu=0.2$ & $+0.39\pm0.72$ & $+0.28\pm0.69$ & $-0.14\pm0.51$ & $+0.68\pm0.22$ & $+1.28\pm0.40$ \\
+SBM $\mu=0.5$ & $+0.29\pm0.33$ & $+0.53\pm0.13$ & $+0.05\pm0.17$ & $+0.79\pm0.77$ & $+1.18\pm0.44$ \\
+\midrule
+Mean over graphs & $+0.55\pm0.55$ & $+0.68\pm0.61$ & $+0.07\pm0.15$ & $+0.28\pm0.26$ & $+0.93\pm0.19$ \\
+Without ca-GrQc & $+0.32\pm0.29$ & $+0.43\pm0.35$ & $+0.08\pm0.16$ & -- & -- \\
+\bottomrule
+\end{tabular}%
+\end{lrbox}
+\begin{table}[t]
+\caption{All 19 graphs, neutral design: gap of E2 to each policy in spread, percent, with half-widths of 95\% $t$-intervals over the four draws of a graph, each averaged over $\beta\in\{0,0.15,0.3,0.5\}$ (16 jobs per graph). All policies of a job share the parameters, three random tie-breaking orders and the environment's random numbers. RG$_{64}$ knows the true parameters; the other policies except E2-true learn. The columns with RG$_{64}$ use the first tie-breaking order only. Lower rows: mean of the graph means with its interval over graphs, which is the primary analysis. BA: Barab\'asi--Albert; ER: Erd\H{o}s--R\'enyi; CM: configuration model with degree exponent 2.5; WS: Watts--Strogatz with rewiring $r$; SBM: stochastic block model, $\mu$ controls the mixing between blocks; \texttt{main}, \texttt{small\_sbm}, \texttt{large\_sbm} and \texttt{large\_comm.}: block models of 120, 60, 240 and 1{,}065 nodes.}
+\label{tab:neutral}
+\begin{tabular}{@{}c@{}}
+\ifdim\wd\widetabbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\widetabbox}}\else\usebox{\widetabbox}\fi
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:neutral} gives the primary comparison (plotted in Fig.~\ref{fig:gap}). It separates into three questions.
+
+\textbf{E2 against sampling planners that know the parameters.} With
+learned parameters E2 is $0.28\%$ above RG$_{64}$ over the 18 graphs
+where RG$_{64}$ was run ($[0.02,0.54]$ over graphs), and the mean spreads are
+statistically equivalent within a $\pm1\%$ margin ($p<10^{-4}$). The average hides a pattern: E2
+is ahead on 13 graphs, all synthetic, and behind on the three
+ego-Facebook graphs and the email network, by $0.15$ to $0.60\%$, and on the
+60-node \texttt{small\_sbm} by $0.45\%$. E2 gains on RG$_{64}$ as backfire
+grows, from $-0.03\%$ at $\beta=0$ to $+0.60\%$ at $\beta=0.5$. Against
+RG$_{16}$ it is $1.33\%$ ahead ($[0.91,1.75]$, 17 of 19 graphs). With the
+true parameters E2 is above RG$_{64}$ on all 18 graphs, by $0.93\%$ on
+average ($[0.74,1.12]$). What E2 loses on the dense real graphs it loses to
+learning: over the 19 graphs, E2 is $0.55\%$ below E2-true
+($[0.34,0.77]$).
+
+\textbf{E2 against rankings computed once, with the same learning.} The
+gain over Index+S is $0.55\%$, and its interval over graphs reaches zero
+($[-0.003,1.10]$). It is $4.6\%$ on ca-GrQc and $2.1\%$ on WS $r=0.01$, and
+below $1\%$ on the other 17 graphs, on two of which, \texttt{small\_sbm} and
+ego-Facebook 686, E2 is behind by $0.6\%$ and $0.4\%$ with intervals over
+draws that exclude zero. Without
+ca-GrQc the mean is $0.32\%$ ($[0.03,0.62]$). The gain grows with
+$\beta$, from $0.36\%$ at $\beta=0$ to $0.80\%$ at $\beta=0.5$. Over the plain index
+without the spillover correction the gain is $2.9\%$ ($[0.9,4.9]$), of
+which $18\%$ on ca-GrQc and $7.9\%$ on email-Eu-core.
+
+\textbf{E2 against the relaxation heuristic, with the same learning.} The
+difference to CI is $0.07\%$ ($[-0.08,0.23]$ over graphs). On 18 graphs it
+is at most $0.2\%$ in either direction, and on \texttt{small\_sbm} E2 is
+$1.3\%$ ahead. The two planners achieved very similar spread
+on the tested networks.
+
+The minimum group reach of E2 is $1.6$ percentage points above that of
+RG$_{16}$ ($[1.2,1.9]$ over graphs), which uses no reward weights, and
+$0.5$ points above that of Index+S ($[-0.02,1.00]$).
+
+\textbf{Runtime.} The median run of 31 decisions takes $0.74$\,s for E2, $0.46$\,s for CI and
+$0.32$\,s for Index+S (Table~\ref{tab:runtime}). Comparing medians graph by graph, RG$_{64}$ takes
+between 2 and 91 times as long as E2, with a median over graphs of
+36; the ratio is below 7 on six of the 18 graphs. CI is faster than E2 on every graph, and RG$_{16}$ on three. In these runs
+E2 recomputed all gains after every selection; the times that follow are for the local updates of Section~\ref{sec:complexity}. On Barab\'asi--Albert graphs with a budget proportional to $n$, a decision
+of E2, including the estimation step, takes $0.24$\,s at $n=10^4$ and $4.1$\,s at $n=10^5$, with a fitted exponent
+of $1.21$ (Section~\ref{sec:results-scaling}).
+
+\subsection{The same objective evaluated by sampling}
+\label{sec:results-matched}
+
+\begin{lrbox}{\widetabbox}\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{tabular}{lcccrrrr}
+\toprule
+ & \multicolumn{3}{c}{Gap in spread to E2-true} & \multicolumn{4}{c}{Seconds per run} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+Graph & MC-16 & MC-64 & MC-256 & E2-true & MC-16 & MC-64 & MC-256 \\
+\midrule
+main & $-1.05$ [$-1.59$, $-0.51$] & $-0.46$ [$-0.90$, $-0.02$] & $-0.33$ [$-0.60$, $-0.06$] & 0.36 & 0.83 & 3.25 & 15 \\
+\texttt{small\_sbm} & $-1.49$ [$-2.46$, $-0.51$] & $-0.72$ [$-1.18$, $-0.25$] & $-0.55$ [$-1.24$, 0.15] & 0.16 & 0.25 & 0.68 & 2.77 \\
+ego-Fb.\ 686 & $-0.84$ [$-1.18$, $-0.50$] & $-0.22$ [$-0.41$, $-0.03$] & $+0.08$ [$-0.17$, 0.33] & 0.87 & 4.30 & 31 & 273 \\
+WS $r=0.01$ & $-1.01$ [$-2.59$, 0.58] & $-0.38$ [$-1.26$, 0.51] & $-0.15$ [$-0.76$, 0.46] & 0.47 & 3.37 & 14 & 127 \\
+\midrule
+Four graphs & $-1.09$ [$-1.53$, $-0.66$] & $-0.44$ [$-0.77$, $-0.11$] & $-0.24$ [$-0.66$, 0.19] & & & & \\
+Difference in $F$ & $-0.76$ & $-0.24$ & $-0.12$ & & & & \\
+\bottomrule
+\end{tabular}%
+\end{lrbox}
+\begin{table}[t]
+\caption{Same objective, same selection rule, true parameters: $F$ and its gains estimated from $S$ simulated two-round outcomes (MC-$S$) instead of evaluated exactly (E2-true). Gap in spread of MC-$S$ to E2-true, percent, with 95\% $t$-intervals over the four draws of a graph, each averaged over $\beta\in\{0,0.3\}$; the lower rows give the mean over the four graph means with its interval and the signed difference in the exact $F$ between the set chosen by MC-$S$ and the set E2 chooses in the same state, in percent (E2 is itself a heuristic for $F$). Right: median seconds per run, all planners recomputing every gain after every selection.}
+\label{tab:matched}
+\begin{tabular}{@{}c@{}}
+\ifdim\wd\widetabbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\widetabbox}}\else\usebox{\widetabbox}\fi
+\end{tabular}
+\end{table}
+
+RG differs from E2 in its objective, its selection rule and its way of
+evaluating the gains. To isolate the last of these, MC-$S$ keeps the objective
+and the selection rule of E2 and replaces only the exact evaluation by $S$ simulated
+two-round outcomes (Table~\ref{tab:matched}). Sampling
+loses $1.09\%$ of the spread with 16 samples, $0.44\%$ with 64 and
+$0.24\%$ with 256; the last interval over graphs includes zero
+($[-0.66,0.19]$). The exact objective of the sets chosen by sampling is
+$0.76$, $0.24$ and $0.12\%$ lower on average than that of the set that E2 chooses in the same
+state; this is a signed difference between two heuristics, since the set of E2 need not
+maximise $F$. With the same recomputation of all gains after every selection, a
+run takes 1.6 to 7 times as long as E2-true with 16 samples and 18 to 314
+times with 256. Sampling can therefore reach nearly the same objective value and spread,
+at a cost that exact evaluation removes; the sets themselves differ in $98\%$ of the
+decisions even with 256 samples, since many sets have almost equal value. The sampler is vectorised over
+arcs and samples but not otherwise tuned; an implementation with
+incremental updates would narrow the ratio.
+
+\begin{table}[t]
+\caption{Sampling greedy with recomputed gains (RGR$_{64}$, true parameters): paired difference in time-averaged spread, percent, with 95\% $t$-intervals over the four draws of a graph (trials 4--7), each averaged over $\beta\in\{0,0.3\}$, and seconds per run measured in one batch. The last row gives the mean over the four graph means with its $t$-interval. The design was fixed before the runs.}
+\label{tab:rgr}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccccrrr}
+\toprule
+ & \shortstack{E2 vs\\RGR$_{64}$} & \shortstack{E2-true vs\\RGR$_{64}$} & \shortstack{RGR$_{64}$ vs\\RG$_{64}$} & \shortstack{E2 vs\\RG$_{64}$} & \multicolumn{3}{c}{Seconds per run} \\
+\cmidrule(lr){6-8}
+Graph &  &  &  &  & E2 & RG$_{64}$ & RGR$_{64}$ \\
+\midrule
+main & \begin{tabular}[t]{@{}c@{}}$+0.04$\\{}[$-1.23$, 1.31]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.67$\\{}[$-0.22$, 1.56]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.34$\\{}[$-0.54$, 1.23]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.39$\\{}[$-1.00$, 1.77]\end{tabular} & 0.43 & 1.2 & 66 \\
+\texttt{small\_sbm} & \begin{tabular}[t]{@{}c@{}}$-2.49$\\{}[$-4.15$, $-0.83$]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.33$\\{}[$-0.03$, 0.70]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.42$\\{}[$-0.52$, 1.36]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-2.07$\\{}[$-4.43$, 0.28]\end{tabular} & 0.20 & 0.4 & 13 \\
+ego-Fb.\ 686 & \begin{tabular}[t]{@{}c@{}}$-0.17$\\{}[$-0.58$, 0.23]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.96$\\{}[0.48, 1.43]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.04$\\{}[$-0.34$, 0.26]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.21$\\{}[$-0.69$, 0.26]\end{tabular} & 1.15 & 4.8 & 242 \\
+WS $r=0.01$ & \begin{tabular}[t]{@{}c@{}}$+0.28$\\{}[$-0.48$, 1.03]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.65$\\{}[$-0.09$, 1.38]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.36$\\{}[$-0.39$, 1.11]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.64$\\{}[$-0.58$, 1.85]\end{tabular} & 0.68 & 25.5 & 1221 \\
+\midrule
+Four graphs & \begin{tabular}[t]{@{}c@{}}$-0.59$\\{}[$-2.63$, 1.46]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.65$\\{}[0.25, 1.06]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$+0.27$\\{}[$-0.06$, 0.60]\end{tabular} & \begin{tabular}[t]{@{}c@{}}$-0.32$\\{}[$-2.27$, 1.63]\end{tabular} &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+RG also ranks the candidates only once per round. RGR adds recomputation to it (Table~\ref{tab:rgr}), which
+is worth $0.27\%$ to the 64-sample planner ($[-0.06,0.60]$ over
+the four graph means) at 64 to 1{,}800 times the runtime of E2. With the
+true parameters E2 is $0.65\%$ above RGR$_{64}$ ($[0.25,1.06]$). With learned parameters it is $0.59\%$ below
+($[-2.63,1.46]$), and equivalence within $\pm1\%$ is not established ($p=0.28$): E2 is within $0.3\%$ of
+RGR$_{64}$ on three graphs and $2.5\%$ behind on \texttt{small\_sbm}, where part of the deficit may come from
+tie-breaking, since this experiment uses the original numbering. On the two graphs with 256 samples E2 with learned
+parameters is $1.21\%$ below RGR$_{256}$ ($[-2.40,-0.02]$ over draws; Section~\ref{sec:results-rgr}).
+
+\subsection{What each element contributes}
+\label{sec:results-design}
+
+\emph{Learning} matters most. In an earlier battery on the 19 graphs with the original node
+numbering (Section~\ref{app:labels}), where E2 was compared with variants of itself, independent
+$\mathrm{Beta}(1,1)$ estimates lose $3.1\%$ ($[2.2,4.1]$ over graphs), and
+the two pieces of structure in the pooling add $0.30\%$ over global
+pooling ($[0.03,0.57]$); on five synthetic graphs, where edge
+probabilities do not depend on degree, they add nothing. \emph{Recomputing
+the gains} after each selection adds $0.68\%$ under the neutral design
+($[0.07,1.29]$), of which $5.1\%$ on ca-GrQc, $2.8\%$ on WS $r=0.01$ and
+$1.0\%$ on WS $r=0.2$, and at most $0.9\%$ elsewhere; without ca-GrQc
+the mean is $0.43\%$ ($[0.09,0.78]$). \emph{The second greedy pass} decides
+$2.1\%$ of the decisions on these graphs, where the budget is 10 to 40
+times the cost of a CONVERT action; its role is the small-budget case of
+Section~\ref{sec:results-fresh}. \emph{The exact objective with greedy
+selection}, compared with the relaxation and staged rounding of CI,
+changes the spread by $0.07\%$.
+
+\subsection{When do interactions matter?}
+\label{sec:results-topology}
+
+\begin{table}[t]
+\caption{Controlled topology, $n=500$, neutral design: gap of E2 to E2-static and to Index+S, percent, with 95\% $t$-intervals over the five draws of a graph, each averaged over $\beta\in\{0,0.3\}$ and $B\in\{50,100\}$ (20 jobs per graph). WS: Watts--Strogatz with mean degree $k$ and rewiring $r$. The 15 Holme--Kim graphs ($m$ arcs per new node, triangle probability $p_\triangle\in\{0,0.25,0.5,0.75,1\}$) are summarised by $m$: range of the structural measures and mean, with the interval over the five graphs. Deficit: loss in $F$ of the statically ranked set, computed by the planner.}
+\label{tab:topology}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccccc}
+\toprule
+Graph & Clustering & \shortstack{Two-hop\\Jaccard} & Deficit & E2 vs E2-static & E2 vs Index+S \\
+\midrule
+WS $k=4$, $r=0$ & 0.50 & 0.24 & 0.72 & $+3.5$ [3.2, 3.9] & $+3.1$ [2.7, 3.5] \\
+WS $k=4$, $r=0.01$ & 0.49 & 0.23 & 0.60 & $+3.4$ [3.0, 3.8] & $+3.5$ [2.8, 4.2] \\
+WS $k=4$, $r=0.05$ & 0.42 & 0.20 & 0.69 & $+2.9$ [2.6, 3.3] & $+2.5$ [2.2, 2.7] \\
+WS $k=4$, $r=0.2$ & 0.27 & 0.15 & 0.53 & $+1.6$ [1.2, 1.9] & $+1.1$ [0.8, 1.5] \\
+WS $k=4$, $r=1$ & 0.01 & 0.11 & 0.24 & $+0.8$ [0.7, 0.9] & $+0.9$ [0.6, 1.3] \\
+\midrule
+WS $k=8$, $r=0$ & 0.64 & 0.30 & 0.77 & $+2.0$ [1.7, 2.3] & $+1.6$ [1.2, 1.9] \\
+WS $k=8$, $r=0.01$ & 0.62 & 0.27 & 0.77 & $+2.3$ [2.0, 2.7] & $+2.1$ [1.9, 2.3] \\
+WS $k=8$, $r=0.05$ & 0.56 & 0.21 & 0.95 & $+2.3$ [2.0, 2.7] & $+1.7$ [1.5, 1.9] \\
+WS $k=8$, $r=0.2$ & 0.35 & 0.11 & 0.48 & $+1.1$ [0.9, 1.3] & $+0.8$ [0.5, 1.1] \\
+WS $k=8$, $r=1$ & 0.01 & 0.06 & 0.18 & $+0.3$ [0.1, 0.5] & $+0.3$ [$-0.0$, 0.5] \\
+\midrule
+WS $k=16$, $r=0$ & 0.70 & 0.34 & 0.72 & $+1.1$ [0.8, 1.3] & $+0.9$ [0.7, 1.1] \\
+WS $k=16$, $r=0.01$ & 0.68 & 0.29 & 0.62 & $+0.9$ [0.8, 1.1] & $+0.7$ [0.4, 0.9] \\
+WS $k=16$, $r=0.05$ & 0.60 & 0.18 & 0.63 & $+0.9$ [0.7, 1.1] & $+0.5$ [0.4, 0.6] \\
+WS $k=16$, $r=0.2$ & 0.38 & 0.08 & 0.31 & $+0.4$ [0.2, 0.7] & $+0.3$ [0.1, 0.5] \\
+WS $k=16$, $r=1$ & 0.03 & 0.04 & 0.12 & $+0.1$ [$-0.1$, 0.3] & $-0.0$ [$-0.2$, 0.2] \\
+\midrule
+HK $m=2$ (5 graphs) & 0.04--0.75 & 0.14--0.18 & 0.10--0.13 & $+0.4$ [0.2, 0.6] & $+0.3$ [0.0, 0.5] \\
+HK $m=4$ (5 graphs) & 0.05--0.51 & 0.07--0.10 & 0.03--0.09 & $+0.2$ [0.1, 0.3] & $+0.2$ [0.1, 0.3] \\
+HK $m=8$ (5 graphs) & 0.08--0.39 & 0.05--0.07 & 0.02--0.05 & $+0.0$ [$-0.0$, 0.1] & $+0.0$ [$-0.0$, 0.1] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/fig_e2_structure.pdf}
+\caption{Loss from not recomputing gains on the 30 graphs of the controlled
+experiment. Horizontal axis: mean relative deficit in the two-round
+objective $F$ of the statically ranked set, as computed by the planner.
+Vertical axis: gap in spread between E2 and E2-static, with 95\%
+$t$-intervals over the five parameter draws of a graph.}
+\label{fig:structure}
+\end{figure}
+
+Proposition~\ref{prop:interaction} locates the interactions in pairs of
+actions at distance at most two. Experiment (v) varies clustering in two ways, by rewiring a ring lattice and by triangle
+formation in a growing scale-free graph, at three mean degrees. Over the
+30 graphs (Table~\ref{tab:topology}) a static ranking loses $0.90\%$ ($[0.51,1.29]$), and Index+S is
+$0.74\%$ behind E2 ($[0.38,1.09]$). The loss is between $0.9$ and $3.5\%$ on the
+nine Watts--Strogatz graphs with $r\le0.05$ and at most $1.6\%$ for $r\ge0.2$. On the
+15 Holme--Kim graphs, whose clustering coefficient ranges from $0.04$ to
+$0.75$, it is $0.22\%$ on average ($[0.10,0.33]$) and at most $0.62\%$.
+
+The hypothesis we wrote down in advance, a positive effect of clustering
+and a negative interaction of clustering with the logarithm of the degree
+in a linear model of the 120 cell means, is not supported: with standard
+errors clustered by graph, neither coefficient is distinguishable from
+zero ($p=0.59$ and $p=0.92$), and the interaction has the opposite sign. In
+that model the loss decreases with degree ($-0.56$ points per doubling,
+$p=0.03$) and with the budget ratio ($p=0.003$) and increases with $\beta$
+($p<0.001$); $R^2=0.38$. The rank correlation over the 30 graphs of this loss, the gap between E2 and E2-static, with the clustering
+coefficient is $0.57$, with the two-hop overlap $0.86$ and with the
+planner's own static deficit $0.91$ (Fig.~\ref{fig:structure}); the
+deficit alone explains $61\%$ of the variance of the cell means.
+
+What the experiment supports is modest. Recomputing gains is worth
+$1$ to $3.5\%$ on sparse graphs in which the neighbourhoods of nearby
+nodes overlap, less at higher degree and larger budgets, and about a fifth
+of a percent on scale-free graphs whatever their clustering coefficient. The static
+deficit, which the planner computes along its own run, tracks the loss
+across these graphs. Clustering and two-hop overlap are strongly correlated within
+the Watts--Strogatz family and the two families also differ in their
+degree distributions, so the experiment does not isolate a cause.
+
+\subsection{Node numbering and harder regimes}
+\label{sec:results-robust}
+
+\begin{lrbox}{\widetabbox}\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{tabular}{llccccc}
+\toprule
+Regime & Graph & E2 vs Index+S & E2 vs CI & E2 vs RG$_{64}$ & E2 vs E2-true & E2-true vs RG$_{64}$ \\
+\midrule
+Heterogeneous lapse & ER & $+0.05\pm0.29$ & $-0.16\pm0.33$ & $+0.13\pm0.53$ & $-0.59\pm0.34$ & $+0.68\pm0.42$ \\
+ & WS $r=0.01$ & $+1.93\pm0.25$ & $+0.10\pm0.10$ & $-0.16\pm0.42$ & $-1.05\pm0.45$ & $+0.98\pm0.48$ \\
+ & both & $+0.99\pm0.64$ & $-0.03\pm0.17$ & $-0.02\pm0.29$ & $-0.82\pm0.28$ & $+0.83\pm0.28$ \\
+\midrule
+Weighted cascade & ER & $-0.02\pm0.12$ & $-0.08\pm0.11$ & $-0.17\pm0.16$ & $-0.46\pm0.27$ & $+0.33\pm0.28$ \\
+ & WS $r=0.01$ & $+1.40\pm0.25$ & $+0.13\pm0.07$ & $+0.74\pm0.43$ & $-0.03\pm0.12$ & $+0.79\pm0.40$ \\
+ & both & $+0.69\pm0.48$ & $+0.02\pm0.09$ & $+0.28\pm0.36$ & $-0.24\pm0.19$ & $+0.56\pm0.25$ \\
+\midrule
+Het. edges and lapse & ER & $-0.05\pm0.35$ & $-0.01\pm0.21$ & $-1.38\pm0.64$ & $-1.74\pm0.40$ & $+0.50\pm0.39$ \\
+ & WS $r=0.01$ & $+2.07\pm0.39$ & $+0.21\pm0.34$ & $-1.44\pm0.38$ & $-2.48\pm0.70$ & $+1.01\pm0.65$ \\
+ & both & $+1.01\pm0.73$ & $+0.10\pm0.18$ & $-1.41\pm0.30$ & $-2.11\pm0.41$ & $+0.75\pm0.35$ \\
+\bottomrule
+\end{tabular}%
+\end{lrbox}
+\begin{table}[t]
+\caption{Harder parameter regimes, neutral design: paired difference in spread, percent, mean over 12 jobs per graph and 24 per regime, with half-widths of 95\% $t$-intervals over the draws (six per graph, each averaged over $\beta\in\{0,0.3\}$).}
+\label{tab:stress}
+\begin{tabular}{@{}c@{}}
+\ifdim\wd\widetabbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\widetabbox}}\else\usebox{\widetabbox}\fi
+\end{tabular}
+\end{table}
+
+\textbf{Numbering.} Comparing each policy with itself, with ties broken by the original node index
+instead of a random order (Table~\ref{tab:labeleffect}), the original index costs
+E2-static 10 to $26\%$ and Index+S 11 to $28\%$ of their spread on ring lattices. Nodes with adjacent indices are then neighbours,
+and a policy that ranks once funds blocks of nodes whose neighbourhoods
+overlap. E2 recomputes the gains after each selection and loses at most
+$1.3\%$. Measured with the original index alone, the gain of E2 over
+Index+S on the ring with $k=4$ would be $45\%$; under the neutral design it
+is $3.1\%$. A comparison with a deterministic policy that breaks ties by index should
+report the result under a random order.
+
+\textbf{Harder regimes} (Table~\ref{tab:stress}). With heterogeneous lapse rates and with weighted-cascade
+probabilities E2 is within $0.3\%$ of RG$_{64}$ on average. With
+heterogeneous edge probabilities and lapse rates together it is $1.4\%$
+behind ($[1.1,1.7]$ over the 12 parameter draws), while with the true parameters it is $0.8\%$ ahead: pooling
+within in-degree bins cannot represent a two-point mixture of edge
+probabilities at equal degree, and learning costs E2 $2.1\%$ there. With two graphs, no statement over graphs can be made.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{What exactness adds.} On instances with a known optimum, maximising the two-round objective with a
+per-node terminal value loses $0.1\%$; we do not know how far this carries to large
+graphs, where the evidence is the comparison with sampling planners. There E2 and the relaxation
+with staged rounding (CI) differ by $0.07\%$ in spread, and CI is faster, by a factor of $1.5$ at the
+median, so on these networks exact evaluation does not give a higher spread than CI. What it gives is a
+closed form of the interactions; an exact objective and a greedy rule, without numerical design parameters, in place of a closure, a
+Frank--Wolfe loop and a rounding rule with three such parameters; a constant-factor
+guarantee for the per-round problem when backfire is absent or small
+relative to lapse; and much smaller failures at small budgets: the worst case on the fresh instances is
+$97.0\%$ of the optimum, against $67\%$ for CI. Against a sampler of the same objective the case is one of cost.
+
+\textbf{When a per-node index suffices.} A
+per-node index with a spillover correction and the same
+learning is within $0.5\%$ of E2 on 13 of the 19 graphs and within $1\%$
+on 17, and it is ahead on two of them by about half a percent.
+E2 made a clear difference on the collaboration network
+ca-GrQc ($4.6\%$), on a near-lattice ($2.1\%$) and on the sparse near-lattices of the controlled experiment
+($0.5$--$3.5\%$). The planner's own static deficit tracks the gain over Index+S (rank correlation $0.83$ over
+the 30 controlled graphs), but our pre-stated linear
+model in clustering and degree was not supported, so we do not offer a
+structural rule. A practitioner who does not
+know the structure in advance can use E2 throughout at about twice the
+cost per decision of the index.
+
+\textbf{Learning limits the controller.} With the true parameters E2 is
+above RG$_{64}$ on all 18 graphs; with learned
+parameters it is behind on five of them, and by $1.4\%$
+when edge probabilities are heterogeneous at equal degree. Effort spent on estimation, for example
+through covariates of the edges, looks more promising than a longer
+lookahead.
+
+\textbf{Limitations.}
+\begin{itemize}
+\item \emph{Evidence.} All results are simulated; we have no field data,
+  and the 5:1 cost ratio is assumed. The dynamics follow the model the
+  controller assumes; duration-dependent lapse,
+  dose-dependent backfire or a misspecified graph were not tested.
+\item \emph{Observation.} Every drawn trial is observed, including
+  which neighbour's trial succeeded. In practice often only adoption
+  states are recorded; the learning step would then have to change, and its error
+  would be larger.
+\item \emph{Scope of exactness and guarantees.} Exactness holds for two
+  rounds, without self-loops, and under the parameters given
+  to the planner. The greedy guarantee concerns the per-round problem and requires
+  Eq.~(\ref{eq:bounded}), which the
+  true parameters of our settings with backfire do not satisfy; there the selection rule is a
+  heuristic that we verified on small instances. A bound that degrades
+  with the size of the positive interactions is open.
+\item \emph{Held-out data.} The neutral comparison uses new draws, but on the same 19 graphs, and its design was fixed after the results of
+  earlier batteries were known.
+\item \emph{Comparators.} Statistical equivalence with
+  RG$_{64}$ is claimed for the mean over the 18 tested graphs, not for single graphs, and does not hold in the
+  regime with heterogeneous edges. RG$_{64}$ was not run on ca-GrQc, the graph on which E2 gains most over Index+S. The sampling
+  greedy that recomputes gains was run on four graphs only, on the original node numbering, and E2 with learned
+  parameters is not shown equivalent to it. We did not
+  run dynamic message
+  passing~\citep{lokhov2017optimal}, which is defined for a progressive
+  model, or networked restless-bandit
+  heuristics~\citep{herlihy2023networked,zhang2025networked}, which assume
+  positive externalities. All baselines are our own implementations.
+\item \emph{Selection rule.} On fresh small instances the greedy passes
+  return a set that does not maximise $F$ in at least one state in $64\%$ of instances, and their campaign value
+  differs from that of the exact maximiser in $29\%$; the loss is largest when the budget is about two CONVERT actions. An exchange step
+  is a natural remedy that we did not add or test after seeing the
+  confirmatory results.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+When adopters lapse and active contacts can backfire, the effect of an
+action on the rest of the network changes sign with the neighbours'
+states and the spread need not be submodular. We showed that the expected
+weighted spread two rounds ahead is nevertheless exact and cheap: it is
+multilinear in the first-round actions, its gradient is the vector of
+exact marginal gains, and the interaction between two
+actions has a closed form and is never positive when backfire is absent or small
+relative to lapse. A policy that selects actions by two greedy passes on
+these exact gains, with a terminal value from an indexable per-node problem and
+structured pooled learning, attains $99.8\%$ of the optimum on 360 fresh
+small instances with known parameters and $97.0\%$ at worst, where each
+of the other heuristics has cases below $75\%$. Its mean spread over 18 graphs is
+statistically equivalent, within a $\pm1\%$ margin, to that of
+a 64-sample planner that knows the parameters, at a median of $1/36$ of
+its runtime, and it takes $4$\,s per decision on $10^5$ nodes. It is not shown
+equivalent to a sampling planner that recomputes gains after every selection. With the same
+learning it matches the spread of a relaxation heuristic, and its gain over a
+per-node index with a spillover correction is
+$0.55\%$ on average over 19 graphs, with an interval that reaches zero.
+The next steps are learning from state transitions only, tests under
+model misspecification and on field data, a selection rule with an
+exchange step, a guarantee that degrades with the size of the positive interactions, and an experiment that separates neighbourhood overlap from
+clustering.
+
+\section*{Data and code availability}
+All code, protocols, raw result files and figure scripts are available at
+\url{https://github.com/vinhqdang/influence_maximization}; the results are in the folder
+\url{experiments/results_revision}. In the repository E2 is the class \texttt{TwoStepPolicy}, CI is \texttt{CostatePolicy}, and the
+index policies are named MF-BWI-Fair and MF-BWI-Fair+S. The protocols were added in commits \texttt{e02b197} (experiments (i), (iv) and a first version of
+(v)), \texttt{ee7d82e} (random numbering) and \texttt{93168fe} (neutral design), each before the runs it describes. The
+real networks are public SNAP
+datasets~\citep{snap_egofacebook,snap_emaileucore,snap_cagrqc}.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Quang-Vinh Dang}: Conceptualization, Methodology, Software, Formal analysis, Investigation, Writing -- original draft, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The author declares that there are no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies
+in the public, commercial, or not-for-profit sectors.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+AI tools were used to support coding and writing. All ideas in this work
+are the author's own. The author reviewed all AI-assisted output and
+takes full responsibility for the content of this article.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

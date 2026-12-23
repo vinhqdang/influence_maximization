@@ -1,0 +1,69 @@
+\begin{thebibliography}{7}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Inproceedings
+\bibitem[{Chen et~al.(2009)Chen, Wang and Yang}]{chen2009efficient}
+\bibinfo{author}{Chen, W.}, \bibinfo{author}{Wang, Y.}, \bibinfo{author}{Yang,
+  S.}, \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{Efficient influence maximization in social networks},
+  in: \bibinfo{booktitle}{Proceedings of the 15th ACM SIGKDD International
+  Conference on Knowledge Discovery and Data Mining (KDD)}.
+%Type = Article
+\bibitem[{Feige(1998)}]{feige1998threshold}
+\bibinfo{author}{Feige, U.}, \bibinfo{year}{1998}.
+\newblock \bibinfo{title}{A threshold of ln n for approximating set cover}.
+\newblock \bibinfo{journal}{Journal of the ACM} \bibinfo{volume}{45}.
+%Type = Inproceedings
+\bibitem[{Kempe et~al.(2003)Kempe, Kleinberg and Tardos}]{kempe2003maximizing}
+\bibinfo{author}{Kempe, D.}, \bibinfo{author}{Kleinberg, J.},
+  \bibinfo{author}{Tardos, {\'E}.}, \bibinfo{year}{2003}.
+\newblock \bibinfo{title}{Maximizing the spread of influence through a social
+  network}, in: \bibinfo{booktitle}{Proceedings of the Ninth ACM SIGKDD
+  International Conference on Knowledge Discovery and Data Mining (KDD)}.
+%Type = Inproceedings
+\bibitem[{Killian et~al.(2021)Killian, Perrault and Tambe}]{killian2021beyond}
+\bibinfo{author}{Killian, J.A.}, \bibinfo{author}{Perrault, A.},
+  \bibinfo{author}{Tambe, M.}, \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Beyond ``to act or not to act'': Fast lagrangian
+  approaches to general multi-action restless bandits}, in:
+  \bibinfo{booktitle}{Proceedings of the 20th International Conference on
+  Autonomous Agents and MultiAgent Systems (AAMAS)}.
+%Type = Article
+\bibitem[{Leskovec et~al.(2007)Leskovec, Kleinberg and
+  Faloutsos}]{leskovec2007graph}
+\bibinfo{author}{Leskovec, J.}, \bibinfo{author}{Kleinberg, J.},
+  \bibinfo{author}{Faloutsos, C.}, \bibinfo{year}{2007}.
+\newblock \bibinfo{title}{Graph evolution: Densification and shrinking
+  diameters}.
+\newblock \bibinfo{journal}{ACM Transactions on Knowledge Discovery from Data}
+  \bibinfo{volume}{1}, \bibinfo{pages}{2}.
+\newblock \DOIprefix\doi{10.1145/1217299.1217301}.
+%Type = Inproceedings
+\bibitem[{McAuley and Leskovec(2012)}]{mcauley2012learning}
+\bibinfo{author}{McAuley, J.}, \bibinfo{author}{Leskovec, J.},
+  \bibinfo{year}{2012}.
+\newblock \bibinfo{title}{Learning to discover social circles in ego networks},
+  in: \bibinfo{booktitle}{Advances in Neural Information Processing Systems
+  (NIPS)}.
+%Type = Inproceedings
+\bibitem[{Yin et~al.(2017)Yin, Benson, Leskovec and Gleich}]{yin2017local}
+\bibinfo{author}{Yin, H.}, \bibinfo{author}{Benson, A.R.},
+  \bibinfo{author}{Leskovec, J.}, \bibinfo{author}{Gleich, D.F.},
+  \bibinfo{year}{2017}.
+\newblock \bibinfo{title}{Local higher-order graph clustering}, in:
+  \bibinfo{booktitle}{Proceedings of the 23rd ACM SIGKDD International
+  Conference on Knowledge Discovery and Data Mining}, pp.
+  \bibinfo{pages}{555--564}.
+\newblock \DOIprefix\doi{10.1145/3097983.3098069}.
+
+\end{thebibliography}

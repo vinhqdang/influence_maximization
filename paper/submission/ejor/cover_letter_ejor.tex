@@ -1,0 +1,52 @@
+\documentclass[10pt]{letter}
+\usepackage[margin=0.9in,top=0.6in,bottom=0.6in]{geometry}
+\signature{Quang-Vinh Dang\\British University Vietnam, Hung Yen, Vietnam\\vinh.dq4@buv.edu.vn\\ORCID 0000-0002-3877-8024}
+\address{British University Vietnam\\Hung Yen, Vietnam}
+\begin{document}
+\begin{letter}{The Editors\\European Journal of Operational Research}
+\opening{Dear Editors,}
+
+I submit the manuscript ``Exact two-round marginal planning for budgeted
+sequential influence control with lapse and backfire'' for consideration
+as a research article.
+
+The paper studies a sequential resource-allocation problem on a network: in
+every round a decision maker with a limited budget chooses whom to convert
+and whom to maintain, while adopters lapse and an active contact can
+either persuade or backfire. The effect of an action on a
+neighbour can then be negative and depends on the neighbour's state, so the
+submodularity behind the usual greedy guarantees is lost in general.
+
+The contribution to operational research is threefold. First, the
+expected weighted spread two rounds ahead is evaluated exactly, without
+sampling, in time linear in the size of the network. The function is
+multilinear in the actions, so its gradient gives all exact marginal
+gains, and the interaction of two actions has a closed form. Second, a
+sufficient condition on the lapse and backfire rates, tight in the worst case,
+guarantees that actions remain substitutes and that a greedy rule under the budget constraint keeps a
+constant-factor guarantee for the per-round problem. Third, these results
+give a simple policy, with a terminal value from a restless-bandit
+type problem that is proved indexable with a closed-form index, and online
+learning of the unknown rates.
+
+With known parameters the policy attains 99.8\% of the optimum on average
+on 360 fresh small instances solved by dynamic programming, and 97.0\% at worst,
+where a per-node index policy falls to 39\%. With learned parameters its
+mean spread over 18 networks is statistically equivalent, within a
+$\pm1\%$ margin, to that of a 64-sample planner that knows the true
+rates, at a median of 1/36 of its runtime. The paper also reports where the
+method does not help: the average gain over an index policy with a spillover
+correction is small (0.5\% over 19 networks, with an interval that reaches
+zero), and a relaxation heuristic reaches the same spread. All results are
+simulated. Protocols, code and raw results are public. Secondary proofs,
+settings and additional tables are in an online supplement.
+
+The manuscript is original, has not been published, and is not under
+consideration elsewhere. I am the sole author and have no competing
+interests. AI tools were used to support coding and writing; all ideas
+are my own, and I reviewed all AI-assisted output and take full
+responsibility for the content.
+
+\closing{Yours sincerely,}
+\end{letter}
+\end{document}

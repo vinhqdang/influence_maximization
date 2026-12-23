@@ -1,0 +1,765 @@
+\documentclass[review,authoryear,11pt,a4paper]{elsarticle}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx,multirow,amsmath,amssymb,amsthm,xcolor,textcomp,booktabs}
+\usepackage{algorithm,algorithmicx,algpseudocode,url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\emergencystretch=2em
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\eqdef}{:=}
+\newsavebox{\widetabbox}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetheorem}{S\arabic{theorem}}
+\renewcommand{\thelemma}{S\arabic{lemma}}
+\renewcommand{\theproposition}{S\arabic{proposition}}
+\renewcommand{\thecorollary}{S\arabic{corollary}}
+\renewcommand{\thedefinition}{S\arabic{definition}}
+\renewcommand{\theremark}{S\arabic{remark}}
+\journal{European Journal of Operational Research}
+\begin{document}
+\begin{frontmatter}
+\title{Online supplement to ``Exact two-round marginal planning for budgeted sequential influence control with lapse and backfire''}
+\author{Quang-Vinh Dang}
+\affiliation{organization={British University Vietnam},city={Hung Yen},country={Vietnam}}
+\end{frontmatter}
+\singlespacing
+\noindent Numbers without the prefix S, and policy names such as E2 and CI, refer to the main text.
+
+\section{Local response and submodularity of the spread}
+\label{sec:slocal}
+
+\subsection{Local response: when active neighbours hurt}
+
+Consider a node with $m$ active in-neighbours, homogeneous edge
+probability $p$, backfire factor $\beta$ and recovery rate $q$, and write
+$\eta\eqdef(1-p)(1-\beta p)$. By Eq.~(1) an inactive node
+activates with probability $a(m)=1-(1-p)^m$, which increases in $m$. An
+active node switches off if it recovers or is backfired and no positive
+trial rescues it, which happens with probability
+\begin{equation}
+\label{eq:sfm}
+f(m)=(1-p)^m\big[1-(1-q)(1-\beta p)^m\big]=(1-p)^m-(1-q)\,\eta^m,
+\qquad f(0)=q .
+\end{equation}
+Here $f$ is a per-round deactivation probability, not a rate per
+neighbour. The first factor is the probability of no rescue and the bracket the
+probability of recovery or backfire. More active neighbours raise the
+second and lower the first, so the sign of the net effect is not obvious.
+Let $L_1\eqdef-\ln(1-p)$ and $L_\beta\eqdef-\ln(1-\beta p)$.
+
+\begin{proposition}[Non-monotone local response]
+\label{prop:local}
+Treat $m\ge0$ as continuous and let $0<p<1$, $0<\beta\le1$ and $0<q<1$.
+\begin{enumerate}
+\item $f'(0)>0$ if and only if $q<L_\beta/(L_1+L_\beta)$. For small $p$
+  this condition reads $q<\beta/(1+\beta)$.
+\item Under this condition $f$ has a unique stationary point, a maximum, at
+  \begin{equation}
+  m_{\mathrm{peak}}=\frac{1}{L_\beta}\ln\frac{(1-q)(L_1+L_\beta)}{L_1}>0 ,
+  \end{equation}
+  and a unique $m_c>m_{\mathrm{peak}}$ with $f(m_c)=q$. Active
+  neighbourhoods raise the deactivation probability above the isolated
+  value $q$ for $0<m<m_c$ and lower it for $m>m_c$.
+\item Otherwise $f$ is decreasing on $[0,\infty)$ and every active
+  neighbour protects.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Differentiating Eq.~(\ref{eq:sfm}),
+$f'(m)=-L_1(1-p)^m+(1-q)(L_1+L_\beta)\eta^m$, so $f'(m)=0$ if and only if
+$(1-\beta p)^{-m}=(1-q)(L_1+L_\beta)/L_1$. The left side is strictly
+increasing in $m$, so $f'$ has at most one zero, and
+$f'(0)=(1-q)L_\beta-qL_1$ gives item~1. If $f'(0)>0$, the zero exists, is
+the stated $m_{\mathrm{peak}}$, and is a maximum because $f'$ changes sign
+from positive to negative there. Since $f(0)=q$, $f$ is increasing on
+$(0,m_{\mathrm{peak}})$ and $f(m)\to0$ as $m\to\infty$, $f$ exceeds $q$
+on $(0,m_{\mathrm{peak}}]$ and, being strictly decreasing afterwards,
+crosses $q$ exactly once more. If $f'(0)\le0$, $f'$ has no zero in
+$(0,\infty)$ and is negative there.
+\end{proof}
+
+For $p=0.1$, $\beta=0.3$, $q=0.05$, the peak is $f=0.111$ at
+$m\approx6.6$ and $m_c\approx22$. With $p=q=0.1$ the threshold of item~1
+is $0.22$, $0.37$ and $0.47$ at $\beta=0.3$, $0.6$ and $0.9$, and $m_c$
+is 13, 19 and 21. On a sparse graph with mean degree 6, almost every
+active node is therefore in the harmful range. The non-monotonicity concerns deactivation only. Let
+$a(m)\eqdef1-(1-p)^m$ be the activation probability of an inactive node
+with $m$ active in-neighbours. A node whose neighbourhood is frozen at
+$m$ active in-neighbours is a two-state chain that is active in the long
+run with probability $\pi(m)\eqdef a(m)/(a(m)+f(m))$.
+
+\begin{proposition}[Monotone stationary response]
+\label{prop:stationary}
+For $0<p<1$, $\beta\in[0,1)$ and $0<q\le1$, $\pi(m)$ is strictly
+increasing in $m\ge0$.
+\end{proposition}
+\begin{proof}
+Let $\rho\eqdef(1-p)^m\in(0,1]$ and $k\eqdef L_\beta/L_1\ge0$, so that
+$(1-\beta p)^m=\rho^k$, $a=1-\rho$ and $f=\rho\,[1-(1-q)\rho^k]$. For
+$\rho<1$,
+\begin{equation*}
+\frac{d}{d\rho}\,\frac{f}{a}
+=\frac{1-(1-q)\,\rho^k\,[1+k(1-\rho)]}{(1-\rho)^2} .
+\end{equation*}
+Since $\rho^{-k}=e^{-k\ln\rho}\ge1-k\ln\rho\ge1+k(1-\rho)$, the numerator
+is at least $q>0$. So $f/a$ increases in $\rho$, and $\rho$ decreases in
+$m$; hence $f/a$ decreases in $m$ and $\pi=1/(1+f/a)$ increases, with
+$\pi(0)=0$.
+\end{proof}
+A few active neighbours make an active node more likely to switch off,
+but they make an inactive node more likely to switch on by more: the
+short-run effect of an active neighbour on an active node can be
+negative while its long-run effect, with the neighbourhood held fixed,
+is never negative. Since $m$ is an integer on a graph, the condition of item~1, which
+concerns the slope at $m=0$, differs slightly from the condition that a
+single active neighbour already raises the deactivation probability,
+$f(1)>f(0)$, which is
+\begin{equation}
+q<\frac{\beta(1-p)}{1+\beta(1-p)} .
+\end{equation}
+Both thresholds tend to $\beta/(1+\beta)$ as $p\to0$; their difference
+is $\beta p/(2(1+\beta))+O(p^2)$, of order $p$. For $p=0.5$, $\beta=0.5$,
+$q=0.25$ the slope at $0$ is positive but $f(1)=0.219<f(0)=0.25$. Under the weighted-cascade
+convention, $p_{uv}=1/d_v$ for an in-degree-$d_v$ node, the edge
+probability shrinks with degree and the protective range can disappear.
+
+\begin{corollary}[Weighted cascade]
+\label{cor:wc}
+With $p=1/d$, the deactivation probability of a node whose $d$
+in-neighbours are all active tends to
+$e^{-1}\big[1-(1-q)e^{-\beta}\big]$ as $d\to\infty$. If this limit
+exceeds $q$, then for large in-degree even a fully active neighbourhood is
+net harmful.
+\end{corollary}
+For $q=0.05$ and $\beta=0.3$ the limit is $0.109$, more than twice $q$.
+The limit exceeds $q$ when $q<0.131$ at $\beta=0.3$ and when $q<0.257$ at
+$\beta=0.9$.
+The proof is the limit $(1-1/d)^d\to e^{-1}$ and $(1-\beta/d)^d\to
+e^{-\beta}$ in Eq.~(\ref{eq:sfm}).
+
+\subsection{What carries over from influence maximization}
+\label{sec:opt}
+
+The results in this subsection instantiate known frameworks for our model;
+we state them because they fix what can and cannot be guaranteed, and give
+proofs only where the instantiation needs an argument. We write
+$f_\beta(S)=\mathbb E[\sum_{t=1}^T|A_t|]$ for the cumulative expected spread from the seed set $A_0=S$ without control.
+
+\begin{lemma}[Recovery alone preserves monotone submodularity]
+\label{lem:recovery-submodular}
+For $\beta=0$ and any recovery rates $q_v\in[0,1]$, the expected
+cumulative spread $f_0(S)$ is monotone and submodular in the seed set $S$.
+\end{lemma}
+\begin{proof}
+Build a layered graph on $V\times\{0,\dots,T\}$ with a self-edge
+$(v,t)\to(v,t{+}1)$ that is live iff $R^t_v=0$ and a cross-edge
+$(u,t)\to(v,t{+}1)$ for each $(u,v)\in E$ that is live iff $X^t_{uv}=1$.
+By induction on $t$, at $\beta=0$ the transition rule says exactly that
+$A_t$ is the set of layer-$t$ nodes reachable from $S\times\{0\}$ along
+live edges. For each realization $|A_t|$ is therefore a coverage function
+of $S$, and sums and expectations of monotone submodular functions are
+monotone submodular.
+\end{proof}
+This is the time-expanded reduction of \citet{kempe2003maximizing} for non-progressive processes, with
+spontaneous recovery represented as a random self-edge. Backfire breaks this reduction,
+because an active in-neighbour can remove a node from the reachable set.
+With backfire the spread need not be submodular.
+
+\begin{proposition}[Backfire breaks submodularity]
+\label{prop:nonsubmodular}
+Consider the graph $a\to v\leftarrow b$ with $p_{av}=p_{bv}=p$, recovery
+$q$ at every node, backfire intensity $\beta$, and $T=1$. If
+$(1-q)(1-\eta)^2>p^2$, with $\eta=(1-p)(1-\beta p)$, then
+$f_\beta(\{v,a,b\})-f_\beta(\{v,a\})>f_\beta(\{v,b\})-f_\beta(\{v\})$, so
+$f_\beta$ is not submodular.
+\end{proposition}
+\begin{proof}
+Nodes $a$ and $b$ have no in-neighbours, so each seeded one is active at
+$t=1$ with probability $1-q$, a contribution that cancels in the
+comparison. By Eq.~(\ref{eq:sfm}) the seeded node $v$ is active at $t=1$
+with probability $h(m)=1-f(m)=1-(1-p)^m+(1-q)\eta^m$ when $m$ of its
+in-neighbours are seeded. The claim is $h(2)-h(1)>h(1)-h(0)$, and
+$h(2)-2h(1)+h(0)=(1-q)(1-\eta)^2-p^2$.
+\end{proof}
+For $p=0.1$, $\beta=0.3$, $q=0.05$ the second difference is
+$0.0153-0.0100=0.0053>0$. A second backfiring neighbour costs the seed
+less than the first one did, so adding a seed can be worth more when the
+seed set is larger. At $\beta=0$ the condition becomes
+$(1-q)p^2>p^2$, which never holds, as Lemma~\ref{lem:recovery-submodular}
+requires.
+
+\textbf{Hardness.} The $1-1/e$ barrier of max-$k$-cover~\citep{feige1998threshold}
+applies for every $\beta$, for a simple reason. On a bipartite digraph from
+set-nodes to element-nodes with edge probability 1 and $q=0$, every active
+in-neighbour's positive trial succeeds, so rescue always overrides backfire
+($f(m)=0$ for $m\ge1$) and $f_\beta=f_0$ on these instances; $f_0(S)$ counts
+the seeds and covered elements in every round.
+\begin{remark}
+\label{thm:hardness}
+For every fixed $\beta\in[0,1)$, approximating $\max_{|S|\le k}f_\beta(S)$
+within $1-1/e+\varepsilon$ for any $\varepsilon>0$ is NP-hard.
+\end{remark}
+\noindent\emph{Proof sketch.} The argument is the standard reduction from max-$k$-cover on the instances
+above, with elements replicated so that the seed count is negligible. It
+uses instances on which backfire has no effect, so it says nothing about
+whether backfire makes the problem harder; that question is open.
+
+\section{The closed-form per-node index}
+\label{sec:index}
+
+Given the natural transition probabilities at the observed state, each
+node's per-round control problem is a 2-state MDP -- states
+$s\in\{0,1\}$, discount $\gamma$, reward $w$ at $s=1$ -- with natural
+transitions $a=p_{01}$ (activate), $b=p_{10}$ (deactivate), and three
+actions: NONE (free, either state), CONVERT (cost $c_C$, forces $0\to1$,
+only at $s=0$), MAINTAIN (cost $c_M$, forces stay-at-1, only at $s=1$),
+under a shared Lagrange price $\lambda$ per unit cost. There are exactly
+four deterministic stationary policies, named by (action at 0, action at
+1): NN, NM, CN, CM. Figure~\ref{fig:mdp} shows this per-node MDP; the
+index $\lambda^\star_v$ of Definition~\ref{prop:indexability} below is
+computed from it in closed form, once per node, every round.
+
+\begin{figure}[t]
+\centering
+\resizebox{0.6\linewidth}{!}{
+\begin{tikzpicture}[
+  >=Stealth, node distance=3.1cm, thick,
+  state/.style={circle, draw, minimum size=1.3cm, align=center},
+]
+\node[state] (S0) {$s=0$\\INACTIVE};
+\node[state, right=of S0] (S1) {$s=1$\\ACTIVE\\[1pt]{\scriptsize reward $w$}};
+\draw[->] (S0) to[bend left=55] node[above=1mm, align=center, font=\scriptsize]
+  {CONVERT (cost $c_C$):\\forces $0\to1$} (S1);
+\draw[->, dashed] (S0) to[bend left=14] node[above=1mm, align=center, font=\scriptsize]
+  {NONE: $a=p_{01}$} (S1);
+\draw[->, dashed] (S1) to[bend left=14] node[below=1mm, align=center, font=\scriptsize]
+  {NONE: $b=p_{10}$} (S0);
+\path (S1) edge[loop right, min distance=14mm, looseness=10, font=\scriptsize]
+  node[align=center] {MAINTAIN\\(cost $c_M$):\\forces stay-1} (S1);
+\end{tikzpicture}
+}
+\caption{The per-node 2-state/3-action MDP each round's index computation
+solves (dashed: unpaid natural transitions; solid: the two paid, forced
+actions). This section gives the four resulting stationary
+policies' closed-form value functions and the resulting index
+$\lambda^\star_v$.}
+\label{fig:mdp}
+\end{figure}
+
+\begin{proposition}[Closed forms]
+\label{prop:closedform}
+Each policy's value functions $V_1(\lambda),V_0(\lambda)$ solve a fixed
+$2\times2$ linear system and are affine in $\lambda$. With
+$D\eqdef(1-\gamma)(1-\gamma+\gamma(a+b))$,
+\begin{align*}
+\text{NN:}\quad & V_1=\frac{w(1-\gamma+\gamma a)}{D},\qquad V_0=\frac{\gamma a w}{D};\\
+\text{NM:}\quad & V_1=\frac{w-\lambda c_M}{1-\gamma},\qquad V_0=\frac{\gamma a V_1}{1-\gamma+\gamma a};\\
+\text{CN:}\quad & V_1=\frac{w-\gamma b\lambda c_C}{(1-\gamma)(1+\gamma b)},\qquad V_0=-\lambda c_C+\gamma V_1;\\
+\text{CM:}\quad & V_1=\frac{w-\lambda c_M}{1-\gamma},\qquad V_0=-\lambda c_C+\gamma V_1.
+\end{align*}
+\end{proposition}
+
+\begin{proposition}[Convexity in $\lambda$]
+\label{prop:convexity}
+$V^*(s,\lambda)=\max_\pi V_\pi(s,\lambda)$ over the four policies is a
+maximum of four affine functions of $\lambda$: convex, piecewise linear,
+with at most three breakpoints, computable in $O(1)$.
+\end{proposition}
+\emph{Proof.} In a discounted finite MDP some stationary deterministic
+policy is optimal at every state simultaneously, so $V^*$ is exactly this
+finite maximum of affine functions, which is convex and piecewise linear.
+The same convexity in the Lagrange price underlies the general
+multi-action approach of \citet{killian2021beyond}; here it follows from enumerating the four
+policies. \qed
+
+\begin{definition}[Index]
+\label{prop:indexability}
+Node $v$'s index $\lambda^\star_v$ is the supremum of the prices
+$\lambda\ge0$ at which the optimal policy takes the paid action at $v$'s
+current state.
+\end{definition}
+\noindent\emph{Proof of Theorem~1.} In this proof $D$ denotes the value difference, not the determinant of Proposition~\ref{prop:closedform}.
+Let $D(\lambda)\eqdef V_1^*(\lambda)-V_0^*(\lambda)$. Subtracting the
+Bellman equations at the two states,
+\[
+D=w+\max\{\gamma(1-b)D,\;\gamma D-\lambda c_M\}-\max\{\gamma aD,\;\gamma D-\lambda c_C\}.
+\]
+At $\lambda=0$ this gives $D=w>0$, and both paid actions are strictly
+optimal (if $a<1$, $b>0$). For $\lambda>0$ put $z\eqdef D/\lambda$; dividing
+by $\lambda$ gives $H(z)=w/\lambda$. Every linear piece of $H$ has slope
+$1-\gamma(1-b)+\gamma a$, $1-\gamma(1-b)+\gamma$, $1-\gamma+\gamma a$ or
+$1$, all at least $1-\gamma>0$, so $H$ is continuous and strictly
+increasing with $H(0)=0$ and $H(z)\ge(1-\gamma)z\to\infty$; hence
+$z(\lambda)=H^{-1}(w/\lambda)>0$ is unique
+and strictly decreasing in $\lambda$. The paid action beats NONE at
+$s=0$ by $\gamma(1-a)D-\lambda c_C$ and at $s=1$ by $\gamma bD-\lambda c_M$,
+so for $\lambda>0$ it is strictly optimal if and only if $z(\lambda)>\theta_s$,
+that is, $w/\lambda>H(\theta_s)$, that is, $\lambda<w/H(\theta_s)$. If $a=1$
+(resp.\ $b=0$) the advantage is $-\lambda c_C<0$ (resp.\ $-\lambda c_M<0$)
+for every $\lambda>0$. (If the effective weight is $w=0$, as the clip
+at zero allows, NONE is optimal at every $\lambda>0$ and the index is
+$0$.) \qed
+\begin{remark}
+The value difference $D(\lambda)$ itself need not be monotone in
+$\lambda$ (on 19{,}777 of 20{,}000 random instances it increases
+somewhere), so the argument works with $D/\lambda$, which is.
+\end{remark}
+\noindent The formula
+agrees with the interval-scan computation of the index used in our code
+to a relative error below $10^{-9}$ on 20{,}000 random instances
+($a,b\sim U[0,1]$, $w\sim U[0.1,5]$, $\gamma=0.95$, $c_C=5$, $c_M=1$).
+Theorem~1 also justifies selecting nodes in
+decreasing order of $\lambda^\star_v$: each node's cost at price
+$\lambda$ is $c\,\mathbf{1}[\lambda<\lambda^\star_v]$, so aggregate cost is
+a non-increasing step function of $\lambda$.
+
+
+\section{Further proofs}
+\label{sec:sproofs}
+
+\textbf{Proof of Proposition~3.}
+\begin{proof}
+Each maximum in Eq.~(18) is a non-decreasing, piecewise-linear
+function of $\zeta$ with slopes in $[0,\gamma]$, so the difference of the
+two has slopes in $[-\gamma,\gamma]$ and $\mathcal T$ is
+$\gamma$-Lipschitz. Subtracting the two lines of Eq.~(17)
+and cancelling $\gamma V^{(R-1)}_0$ inside each maximum gives
+$V^{(R)}_1-V^{(R)}_0=\mathcal T\big(V^{(R-1)}_1-V^{(R-1)}_0\big)$, and
+the iterates converge to the unique fixed point by contraction. For
+$\lambda>0$, dividing $\zeta=\mathcal T(\zeta)$ by $\lambda$ and writing
+$y=\zeta/\lambda$ gives
+$y-\max\{\gamma(1-b)y,\gamma y-c_M\}+\max\{\gamma ay,\gamma y-c_C\}=w/\lambda$,
+that is, $H(y)=w/\lambda$. For $\lambda=0$ both maxima equal
+$\gamma \zeta$ at any $\zeta\ge0$, so $\zeta^\star=w$.
+\end{proof}
+
+\begin{lemma}[Local updates]
+\label{lem:local}
+Let $x$ be the current first-round vector and let $x'$ differ from it
+only in coordinate $v$. Then $\Pi^+_j$ and $\Pi^\pm_j$ change only for
+$j\in N_{\mathrm{out}}(v)$, and $g_u(x')=g_u(x)$ for every $u\ne v$
+outside
+\[
+U(v)\eqdef N_{\mathrm{in}}(v)\,\cup\,N_{\mathrm{out}}(v)\,\cup\bigcup_{j\in N_{\mathrm{out}}(v)}N_{\mathrm{in}}(j).
+\]
+\end{lemma}
+\begin{proof}
+$x_v$ is a factor of $\Pi^+_j$ and $\Pi^\pm_j$ exactly when $v\to j$,
+which gives the first claim. By Eq.~(10), $g_u$ depends on $x$
+through three groups of terms: its own survival product $\Pi^\pm_u$,
+which changes only if $u\in N_{\mathrm{out}}(v)$; the values $x_j$ of
+its out-neighbours $j$, one of which is $x_v$ only if
+$u\in N_{\mathrm{in}}(v)$; and the leave-one-out products
+$\Pi^+_{j\setminus u}$ and $\Pi^\pm_{j\setminus u}$ of its
+out-neighbours $j$, which contain $x_v$ only if $v\to j$, that is, if
+$u$ and $v$ share the out-neighbour $j$. If none of the three holds,
+no term of $g_u$ changes.
+\end{proof}
+
+\section{Graphs and settings}\label{app:settings}
+
+Table~\ref{tab:graphs} lists the graphs on
+which controllers are compared. The main benchmark is a stochastic block
+model with three groups of 20, 40 and 60 nodes, within-block edge
+probability 0.07 and between-block probability 0.008, hand-tuned so the
+process neither saturates nor dies out. Four further synthetic graphs
+vary size and topology, and five real networks from SNAP are used: three
+ego-Facebook friendship graphs~\citep{mcauley2012learning}, email-Eu-core
+with its real department labels~\citep{leskovec2007graph,yin2017local},
+and the ca-GrQc co-authorship network~\citep{leskovec2007graph}. Nine
+further graphs with $n=500$ and mean degree about 6 (Erd\H{o}s--R\'enyi,
+6-regular, configuration model with $\nu=2.5$, Watts--Strogatz with
+$r\in\{0.01,0.2,1\}$, and block models with $\mu\in\{0.05,0.2,0.5\}$)
+vary one structural property at a time. On every control graph,
+$p_{uv}\sim U(0.05,0.15)$ per edge except on the real graphs, which use
+weighted-cascade probabilities~\citep{kempe2003maximizing,chen2009efficient}. Fairness groups
+are planted blocks for the block models, detected communities for the
+other synthetic graphs, ego-Facebook and ca-GrQc, and departments for
+email-Eu-core. Real graphs are treated as undirected: self-loops are
+removed, the largest connected component is kept (986 of the 1{,}005
+nodes of email-Eu-core) and each undirected edge gives two arcs. For
+email-Eu-core the six largest of its 42 departments are separate groups
+and the other 36 departments form one residual group, so that every
+group has enough nodes for a reach fraction to be meaningful; we did not
+test other groupings.
+
+
+\begin{lrbox}{\widetabbox}\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{tabular}{llrrrrrl}
+\toprule
+Graph & Type & Nodes & Arcs & $C$ & Groups & Trials & RG \\
+\midrule
+\texttt{small\_sbm} & SBM & 60 & 164 & 0.03 & 3 & 6 & 16/64 \\
+main benchmark & SBM & 120 & 422 & 0.03 & 3 & 15 & 16/64 \\
+\texttt{barabasi\_albert} & BA & 150 & 882 & 0.12 & 3 & 6 & 16/64 \\
+\texttt{large\_sbm} & SBM & 240 & 1{,}278 & 0.03 & 3 & 4 & 16/64 \\
+\texttt{large\_community\_sbm} & SBM & 1{,}065 & 5{,}162 & 0.01 & 6 & 6 & 16/64 \\
+\texttt{real\_facebook\_686} & ego-Facebook & 168 & 3{,}312 & 0.53 & 3 & 15 & 16/64 \\
+\texttt{real\_facebook\_348} & ego-Facebook & 224 & 6{,}384 & 0.54 & 4 & 15 & 16/64 \\
+\texttt{real\_facebook\_3437} & ego-Facebook & 532 & 9{,}624 & 0.55 & 6 & 15 & 16/64 \\
+email-Eu-core & email & 986 & 32{,}128 & 0.41 & 7 & 6 & 16/64 \\
+ca-GrQc & co-author. & 4{,}158 & 26{,}844 & 0.56 & 8 & 3 & 16 \\
+\midrule
+controlled families (9) & ER/reg./CM/WS/SBM & 500 & 2{,}718--3{,}134 & 0.01--0.58 & 3--4 & 4 & 16 \\
+\midrule
+runtime scaling & BA & $10^2$--$10^5$ & $\le 6\cdot10^5$ & -- & -- & 5 calls & -- \\
+\bottomrule
+\end{tabular}%
+\end{lrbox}
+\begin{table}[!tbp]
+\centering
+\caption{Graphs used in the control experiments. $C$ = average
+clustering coefficient. RG and Trials describe the
+stored runs of the earlier battery (Section~\ref{app:labels}): sample counts of
+repeated greedy with true parameters and number of trials, of which the first four (two on ca-GrQc)
+are the development set. The main comparison uses four new trials on every graph. The nine controlled
+families have $n=500$ and $\langle k\rangle\approx6$.}
+\label{tab:graphs}
+\begin{tabular}{@{}c@{}}
+\ifdim\wd\widetabbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\widetabbox}}\else\usebox{\widetabbox}\fi
+\end{tabular}
+\end{table}
+
+
+
+All runs make $T=31$ decisions. The per-round budget is $B=100$ on the main
+benchmark, the real graphs and the $n=500$ families, $B=50$ on
+\texttt{small\_sbm}, $B=125$ on \texttt{barabasi\_albert} and $B=200$ on
+\texttt{large\_sbm} and \texttt{large\_community\_sbm}. The earlier
+all-graph runs of Section~\ref{app:labels} use the stored $\beta$ sweep of each graph: six values
+($0,0.1,0.2,0.3,0.5,0.7$) on the main benchmark and the real graphs, and
+four ($0,0.15,0.3,0.5$) on the other graphs, with the lapse rate fixed
+at the value of that sweep ($q=0.05$ on the main benchmark, the two
+larger real networks and the controlled families; the remaining values
+are in the repository). The development set is the first four stored
+trials of each sweep (two trials and four $\beta$ values on ca-GrQc)
+and the held-out set trials 4--7 where stored references exist (two
+trials on \texttt{large\_community\_sbm} and email-Eu-core), with the
+parameters and random seeds of the stored baseline runs. The
+spread is averaged over the 30 states that follow decisions 2 to 31
+(Section~6); the repository calls this configuration $T=30$. The results were produced with the
+repository at the commit that adds
+\texttt{experiments/results\_revision/e2\_battery}.
+
+\section{Additional results}
+\label{sec:sresults}
+
+\subsection{Exact optimum on the development instances}
+\label{sec:results-dp}
+
+\begin{table}[t]
+\caption{Exact-optimum comparison on tiny instances (n=6: 40 instances; n=8: 40 instances; $T=6$, $B=5$). Percent of the optimal value of the six-round problem, mean and worst over instances.}
+\label{tab:dp}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{1.75in}rrrrrr}
+\toprule
+ & \multicolumn{2}{c}{$n=6$} & \multicolumn{2}{c}{$n=8$} & \multicolumn{2}{c}{All} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Policy & Mean & Worst & Mean & Worst & Mean & Worst \\
+\midrule
+E2 (finite terminal) & 99.94 & 99.64 & 99.92 & 99.08 & 99.93 & 99.08 \\
+E2, fixed-point terminal & 99.92 & 99.60 & 99.90 & 99.09 & 99.91 & 99.09 \\
+Ratio pass only & 95.73 & 72.14 & 96.89 & 83.34 & 96.31 & 72.14 \\
+Gain pass only & 97.95 & 91.48 & 97.82 & 91.08 & 97.89 & 91.08 \\
+Brute-force maximiser of two-round objective & 99.92 & 99.60 & 99.90 & 99.09 & 99.91 & 99.09 \\
+CI & 96.06 & 72.14 & 96.91 & 83.34 & 96.49 & 72.14 \\
+Index & 97.46 & 87.06 & 96.66 & 86.71 & 97.06 & 86.71 \\
+Index+S & 96.01 & 76.21 & 96.01 & 83.34 & 96.01 & 76.21 \\
+RG$_{16}$ & 90.65 & 80.97 & 92.08 & 86.13 & 91.37 & 80.97 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The development set has 80 graphs of six and eight nodes ($T=6$, $B=5$, $\alpha=1$). The objective is
+the undiscounted number of active nodes over the six rounds and the optimum is computed by dynamic
+programming. On these instances (Table~\ref{tab:dp}) E2 with the true parameters attains $99.93\%$ of
+the optimal value on average and $99.08\%$ in the worst instance. The
+per-node index policy attains $97.06\%$ and $86.71\%$, the index with
+spillover correction $96.01\%$ and $76.21\%$, the relaxation with staged
+rounding (CI) $96.49\%$ and $72.14\%$, and RG$_{16}$ $91.37\%$ and
+$80.97\%$. The paired difference between E2 and the index policy is
+$2.87$ percentage points (95\% interval over instances $[2.01,3.73]$).
+
+Three rows of the table separate the sources of this result. First, a
+policy that maximises the two-round objective $F$ by enumeration, with
+the fixed-point terminal value, attains $99.91\%$ ($99.09\%$ at worst):
+on these instances the two-round objective with the per-node terminal
+value is an almost lossless substitute for the six-round problem.
+Second, E2 with the same terminal value matches the enumeration on 77 of
+the 80 instances and differs by at most $0.002$ points on the others, so
+the two greedy passes find the maximiser of $F$ here. Third, either pass
+alone does not: the ratio pass attains $96.31\%$ and $72.14\%$ at worst,
+and the gain pass $97.89\%$ and $91.08\%$. The worst instance of the
+ratio pass is a six-node star with $B=5$ in which a MAINTAIN action with
+a gain per unit cost of $0.750$ is taken before the CONVERT action with
+$0.741$ that the optimal policy takes and that then no longer fits; it
+is also the worst instance of CI, which rounds by ratio. The
+finite-horizon terminal value adds $0.02$ points ($[0.01,0.04]$) to the
+fixed-point one. These instances have six to eight nodes, a budget of
+one CONVERT action and known parameters; they test the planning step,
+not learning, and they are part of the development data.
+
+\subsection{All graphs: figure and runtime}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig_e2_gap_by_graph.pdf}
+\caption{Paired gap in spread of E2, percent, against Index+S and CI with
+the same learning and against RG$_{64}$, which knows the true parameters,
+per graph under the neutral design, with 95\% $t$-intervals over the four
+parameter draws of a graph.}
+\label{fig:gap}
+\end{figure}
+
+\begin{table}[t]
+\caption{Seconds per run of 31 decisions in the runs of Table~2, all timed in one batch with four worker processes: median over runs on three graphs and over all runs. RG$_{64}$ was not run on ca-GrQc.}
+\label{tab:runtime}
+\begin{tabular}{lrrrrrr}
+\toprule
+Graph & Index+S & CI & E2 & E2-true & RG$_{16}$ & RG$_{64}$ \\
+\midrule
+\texttt{small\_sbm} & 0.03 & 0.10 & 0.18 & 0.16 & 0.10 & 0.37 \\
+ER & 0.34 & 0.49 & 0.67 & 0.46 & 6.17 & 24 \\
+email-Eu-core & 3.35 & 4.05 & 6.91 & 4.90 & 139 & 549 \\
+All runs & 0.32 & 0.46 & 0.74 & 0.58 & 5.80 & 23 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:gap} plots Table~2. In Table~\ref{tab:runtime} E2 recomputed all gains after every selection instead of using the
+local updates of Lemma~\ref{lem:local}; the selections are the same.
+
+\subsection{A sampling greedy that recomputes gains}
+\label{sec:results-rgr}
+
+RG ranks the candidates once per round. Table~4 adds
+recomputation to it, on four graphs with the original node numbering.
+Recomputation adds $0.27\%$ to the 64-sample planner ($[-0.06,0.60]$ over
+the four graph means), and 256 samples add nothing to 64 on average over the two
+graphs where we ran them ($-0.01\%$, $[-0.43,0.41]$ over their eight parameter draws; $+0.37\%$ on the
+main benchmark and $-0.39\%$ on \texttt{small\_sbm}). With the
+true parameters E2 is $0.65\%$ above RGR$_{64}$ ($[0.25,1.06]$ over
+graphs) and $0.52\%$ above RGR$_{256}$ on the two graphs
+($[-0.05,1.08]$ over draws). With learned parameters E2 is $0.59\%$ below
+RGR$_{64}$ ($[-2.63,1.46]$ over graphs) and
+$1.21\%$ below RGR$_{256}$ ($[-2.40,-0.02]$ over draws), and equivalence with
+RGR$_{64}$ within $\pm1\%$ is not established ($p=0.28$). E2 is within $0.3\%$ of
+RGR$_{64}$ on three graphs and $2.5\%$ behind on \texttt{small\_sbm}. On
+that graph the original numbering costs E2 $1.2\%$ of its spread
+(Table~\ref{tab:labeleffect}), so part of this deficit may come from
+tie-breaking; the experiment was not repeated under the neutral design.
+A run of RGR$_{64}$ took between 64 and 1{,}800 times as long as a run of
+E2. The batch shared the machine with another experiment, so the
+times are rough, but all policies were timed under the same load.
+
+\subsection{Effect of the node numbering}
+\label{sec:results-labels}
+
+\begin{table}[t]
+\caption{Effect of the node numbering alone, same parameters and random numbers: change of a policy's spread when ties are broken by the original node index instead of a random order, percent (mean over 16 jobs per graph in the upper part, 20 in the lower). Graphs of Table~2 not listed: at most $0.5\%$ in absolute value for every policy except Index, whose largest change there is $+3.4\%$ on email-Eu-core.}
+\label{tab:labeleffect}
+\begin{tabular}{lrrrrr}
+\toprule
+Graph & E2 & CI & E2-static & Index+S & Index \\
+\midrule
+WS $r=0.01$ & $-0.27$ & $-0.63$ & $-3.67$ & $-5.97$ & $-16.22$ \\
+WS $r=0.2$ & $+0.06$ & $-0.34$ & $-0.32$ & $-0.20$ & $-6.22$ \\
+\texttt{small\_sbm} & $-1.15$ & $-0.03$ & $+0.15$ & $+0.17$ & $-0.29$ \\
+\midrule
+Ring, $k=4$ & $-1.26$ & -- & $-26.47$ & $-28.34$ & -- \\
+Ring, $k=8$ & $-0.79$ & -- & $-18.22$ & $-21.14$ & -- \\
+Ring, $k=16$ & $-0.51$ & -- & $-9.63$ & $-10.72$ & -- \\
+WS $k=4$, $r=0.01$ & $-0.45$ & -- & $-10.88$ & $-12.38$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:labeleffect} compares each policy with itself: same parameters, same random numbers, ties broken by the
+original node index in a fourth run instead of a random order. The effect on ring lattices is discussed in
+Section~7.6. On WS $r=0.01$ the original index costs Index $16\%$. On graphs whose numbering carries no
+structure the effect is small for all policies except the plain index. E2 is not immune: on \texttt{small\_sbm} the
+original index costs it $1.2\%$.
+
+\subsection{Harder parameter regimes}
+\label{sec:results-stress}
+
+In Table~6 the gain over
+Index+S comes from WS $r=0.01$ alone ($1.4$ to $2.1\%$); on ER it is
+zero within the intervals in all three regimes. The difference to CI is at most $0.1\%$
+on average in every regime.
+
+\subsection{Runtime scaling}
+\label{sec:results-scaling}
+
+\begin{table}[t]
+\caption{Seconds per decision, median of five calls on Barab\'asi--Albert graphs with three groups and budget $\max(20, n/20)$, one process on an otherwise idle machine. The last row is the log-log least-squares slope over $n\ge1000$. E2 uses the local updates of Section~4.5.}
+\label{tab:scaling}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & Edges & Budget & \shortstack{E2\\end to end} & \shortstack{E2\\planner} & \shortstack{E2\\estimator} & \shortstack{Index+S\\end to end} \\
+\midrule
+100 & 582 & 20 & 0.003 & 0.002 & 0.001 & 0.002 \\
+300 & 1{,}782 & 20 & 0.005 & 0.003 & 0.002 & 0.004 \\
+1{,}000 & 5{,}982 & 50 & 0.016 & 0.009 & 0.007 & 0.011 \\
+3{,}000 & 17{,}982 & 150 & 0.057 & 0.032 & 0.023 & 0.037 \\
+10{,}000 & 59{,}982 & 500 & 0.243 & 0.147 & 0.106 & 0.153 \\
+30{,}000 & 179{,}982 & 1{,}500 & 0.940 & 0.558 & 0.396 & 0.559 \\
+100{,}000 & 599{,}982 & 5{,}000 & 4.13 & 2.50 & 1.73 & 2.49 \\
+\midrule
+Fitted exponent &  &  & 1.21 & 1.22 & 1.20 & 1.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/fig_e2_scaling.pdf}
+\caption{Seconds per decision, including the computation of the
+estimates, on Barab\'asi--Albert graphs with a budget of $n/20$ (median
+of five decisions).}
+\label{fig:scaling}
+\end{figure}
+
+On Barab\'asi--Albert graphs with a budget proportional to $n$
+(Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}) a decision of E2,
+including the computation of the estimates, takes $0.24$\,s at
+$n=10^4$ and $4.1$\,s at $n=10^5$ (600{,}000 arcs, budget 5{,}000), with
+a fitted exponent of $1.21$ over $10^3\le n\le10^5$; Index+S takes
+$2.5$\,s with an exponent of $1.17$. Of the $4.1$\,s, $1.7$\,s is the
+estimation step, which the two policies share, and $2.5$\,s the
+planner. With the budget fixed at 100 the decision takes $2.6$\,s at
+$n=10^5$. These times are for the local updates of
+Section~4.5; recomputing all gains after every selection
+took $9.4$\,s at $n=3\times10^4$ and about $125$\,s at $n=10^5$. The
+exponents are fitted to five sizes of one graph family in an
+interpreted implementation and should be read as rough.
+\section{Runs on the original node numbering}
+\label{app:labels}
+
+Before the neutral design was adopted, E2 had been compared on the
+original node numbering, with ties broken by the lowest index. These runs
+are kept here because they show how large the effect of the numbering can
+be, and because they contain two comparisons that were not repeated. They
+should not be used to compare E2 with a policy that ranks once per round.
+
+\textbf{Validation on trials outside the pilots.} Table~\ref{tab:validation}
+covers the five synthetic pilot graphs, $\beta\in\{0,0.3\}$, trials 4--11
+(80 jobs). These trials were not used in the pilots that fixed the form of
+E2, but they had been used to validate CI. The RG runs are stored from an earlier
+batch and use a different random stream. RG$_{16}$-est is RG$_{16}$ run on
+the same estimates as E2; E2 is $1.97\%$ above it. The gap to
+Index+S, $1.91\%$, is $8.1\%$ on WS $r=0.01$ and at most $1.2\%$ on the other
+graphs, which reflects the numbering of that graph.
+
+\begin{lrbox}{\widetabbox}\footnotesize\setlength{\tabcolsep}{3pt}%
+\begin{tabular}{lcccc}
+\toprule
+Contrast & Mean & Draws & Graphs & TOST $p$ \\
+\midrule
+E2 vs RG$_{64}$ & $+0.44$ & [0.21, 0.67] & [0.15, 0.73] & 0.003 \\
+E2 vs RG$_{16}$ & $+1.56$ & [1.33, 1.80] & [1.38, 1.75] & -- \\
+E2 vs RG$_{16}$-est & $+1.97$ & [1.75, 2.19] & [1.77, 2.17] & -- \\
+E2 vs CI & $+0.13$ & [$-0.05$, 0.32] & [$-0.17$, 0.44] & -- \\
+E2 vs Index+S & $+1.91$ & [0.89, 2.94] & [$-2.41$, 6.24] & -- \\
+E2 vs Index & $+7.26$ & [4.85, 9.66] & [$-2.98$, 17.49] & -- \\
+E2 vs E2-static & $+1.72$ & [0.91, 2.52] & [$-1.60$, 5.03] & -- \\
+E2 vs E2, global pooling & $-0.02$ & [$-0.21$, 0.16] & [$-0.28$, 0.23] & -- \\
+E2 vs E2, Beta(1,1) & $+3.81$ & [3.28, 4.33] & [1.76, 5.85] & -- \\
+\midrule
+E2-true vs RG$_{64}$ & $+1.00$ & [0.72, 1.29] & [0.62, 1.38] & 0.512 \\
+E2-true vs RG$_{16}$ & $+2.13$ & [1.92, 2.35] & [1.91, 2.36] & -- \\
+\bottomrule
+\end{tabular}%
+\end{lrbox}
+\begin{table}[t]
+\caption{Held-out validation: paired difference in time-averaged spread, percent, of E2 (or E2-true) relative to the named policy, for 80 jobs on five graphs (trials 4--11, $\beta\in\{0,0.3\}$, $q=0.05$). Intervals are 95\% $t$-intervals over the 40 parameter draws (eight per graph, each averaged over $\beta$) and over the five graph means; the $p$-value of the two one-sided tests (TOST) tests graph-level equivalence within $\pm1\%$ and is given for RG$_{64}$ rows only. Original node numbering.}
+\label{tab:validation}
+\begin{tabular}{@{}c@{}}
+\ifdim\wd\widetabbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\widetabbox}}\else\usebox{\widetabbox}\fi
+\end{tabular}
+\end{table}
+
+\textbf{All graphs, stored trials.} On the 19 graphs with their stored
+$\beta$ sweeps E2 was $1.28\%$ above RG$_{16}$ ($[0.86,1.70]$ over graphs)
+and, on the nine graphs with a stored RG$_{64}$ run, $0.19\%$ below
+RG$_{64}$ ($[-0.62,0.25]$). On eight graphs with trials outside the pilots
+the gap to RG$_{64}$ was $-0.38\%$ ($[-0.94,0.18]$) and that to Index+S
+$-0.03\%$ ($[-0.61,0.55]$); neither ca-GrQc nor WS $r=0.01$ is among the
+eight. Table~\ref{tab:labels} repeats the first four stored trials with
+one random numbering per graph. There the parameters are drawn after
+relabelling, so the two columns differ in the parameters as well as in the numbering,
+which is why the neutral design fixes the parameters first. The gain of
+E2 over Index+S on WS $r=0.01$ falls from $8.8$ to $2.2\%$ and that over
+Index from $21$ to $1.8\%$, close to the $2.1\%$ and $2.1\%$ of the
+neutral design; on ca-GrQc nothing changes materially.
+
+\begin{table}[t]
+\caption{Effect of node-label order on the 19 control graphs (first four stored trials, 336 jobs): gap of E2 to policies with the same learning, percent, with node labels randomly permuted (`perm.') and with the original labels (`orig.'), and the change of the spread of E2 itself under the permutation. Last row: mean of the graph means with 95\% $t$-interval over graphs. Run after the confirmatory experiments, under an addendum to the protocol written before this run.}
+\label{tab:labels}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{vs E2-static} & \multicolumn{2}{c}{vs Index+S} & \multicolumn{2}{c}{vs Index} & \multicolumn{2}{c}{vs CI} & E2, \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Graph & perm. & orig. & perm. & orig. & perm. & orig. & perm. & orig. & change \\
+\midrule
+main & $+0.25$ & $-0.19$ & $-0.07$ & $-0.25$ & $-0.04$ & $+0.51$ & $-0.00$ & $-0.19$ & $+0.23$ \\
+\texttt{small\_sbm} & $+0.21$ & $-2.02$ & $+0.25$ & $-1.92$ & $+0.15$ & $-0.74$ & $+1.68$ & $+0.69$ & $+1.78$ \\
+BA & $+0.03$ & $-0.23$ & $+0.02$ & $-0.18$ & $+0.58$ & $-0.33$ & $+0.10$ & $-0.18$ & $+0.17$ \\
+\texttt{large\_sbm} & $-0.10$ & $+0.18$ & $-0.16$ & $+0.05$ & $+0.13$ & $+1.09$ & $-0.10$ & $+0.26$ & $-0.18$ \\
+\texttt{large\_comm.} & $+0.84$ & $+0.31$ & $+0.58$ & $+0.32$ & $+3.14$ & $+1.84$ & $+0.18$ & $-0.12$ & $+0.33$ \\
+ego-Facebook 686 & $-0.50$ & $-0.27$ & $-0.39$ & $-0.32$ & $+0.52$ & $+0.66$ & $-0.33$ & $-0.03$ & $-0.13$ \\
+ego-Facebook 348 & $+0.07$ & $-0.42$ & $+0.19$ & $-0.52$ & $+2.10$ & $+0.82$ & $+0.15$ & $+0.02$ & $+0.30$ \\
+ego-Facebook 3437 & $+0.82$ & $+0.71$ & $+0.54$ & $+0.85$ & $+3.56$ & $+2.73$ & $-0.01$ & $+0.21$ & $-0.22$ \\
+email-Eu-core & $+0.43$ & $+0.28$ & $+0.37$ & $+0.36$ & $+8.50$ & $+4.94$ & $+0.04$ & $-0.04$ & $-0.03$ \\
+ca-GrQc & $+5.48$ & $+5.30$ & $+4.88$ & $+4.46$ & $+20.62$ & $+19.06$ & $+0.26$ & $-0.65$ & $+0.15$ \\
+ER & $+0.31$ & $+0.50$ & $+0.18$ & $+0.13$ & $+2.21$ & $+2.14$ & $+0.12$ & $-0.34$ & $+0.02$ \\
+regular & $+1.29$ & $+0.84$ & $+1.26$ & $+0.71$ & $+0.83$ & $+0.54$ & $+0.25$ & $+0.31$ & $+0.30$ \\
+CM $\gamma=2.5$ & $-0.04$ & $+0.48$ & $+0.25$ & $+0.25$ & $+3.97$ & $+4.48$ & $+0.34$ & $+0.33$ & $-0.24$ \\
+WS $r=0.01$ & $+2.88$ & $+7.23$ & $+2.19$ & $+8.81$ & $+1.75$ & $+21.34$ & $+0.24$ & $+0.72$ & $+0.57$ \\
+WS $r=0.2$ & $+1.44$ & $+1.45$ & $+0.92$ & $+1.04$ & $+1.91$ & $+8.87$ & $+0.25$ & $+0.44$ & $-0.09$ \\
+WS $r=1$ & $+0.10$ & $+0.90$ & $-0.06$ & $+0.64$ & $+2.06$ & $+2.59$ & $-0.35$ & $+0.21$ & $-0.53$ \\
+SBM $\mu=0.05$ & $+0.60$ & $+0.07$ & $+0.50$ & $-0.02$ & $+2.23$ & $+2.64$ & $+0.39$ & $-0.27$ & $+0.09$ \\
+SBM $\mu=0.2$ & $+0.12$ & $+0.65$ & $+0.20$ & $+0.84$ & $+1.76$ & $+2.51$ & $+0.16$ & $+0.35$ & $-0.24$ \\
+SBM $\mu=0.5$ & $+0.51$ & $+0.26$ & $+0.30$ & $+0.18$ & $+2.43$ & $+1.83$ & $-0.34$ & $-0.05$ & $+0.24$ \\
+\midrule
+19 graphs & $+0.78$ & $+0.84$ & $+0.63$ & $+0.81$ & $+3.07$ & $+4.08$ & $+0.16$ & $+0.09$ & $+0.13$ \\
+(perm., 95\%) & \multicolumn{2}{c}{[0.12, 1.43]} & \multicolumn{2}{c}{[0.06, 1.20]} & \multicolumn{2}{c}{[0.83, 5.32]} & \multicolumn{2}{c}{[$-0.05$, 0.37]} & [$-0.10$, 0.36] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Controlled topology and harder regimes.} In the run fixed in advance,
+on the generator's numbering, the loss from a static ranking on
+the ring lattices was $42$, $23$ and $11\%$ for $k=4,8,16$. With one random
+numbering per graph it was $3.7$, $1.9$ and $1.6\%$, and under the
+neutral design $3.5$, $2.0$ and $1.1\%$. The hypothesis on clustering was
+not supported in any of the three analyses (interaction: $p=0.71$, $0.52$ and
+$0.92$). In the harder regimes E2 was $2.6$ to $4.4\%$ above Index+S on
+the original numbering, against $0.7$ to $1.0\%$ under the neutral design,
+and its gap to RG$_{64}$ was $+0.38$, $+0.14$ and $-1.62\%$, against
+$-0.02$, $+0.28$ and $-1.41\%$.
+
+
+
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}
