@@ -1,6 +1,6 @@
 %% BioMed_Central_Bib_Style_v1.01
 
-\begin{thebibliography}{62}
+\begin{thebibliography}{65}
 % BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
 \ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
 \ifx \binits  \undefined \def \binits#1{#1}\fi
@@ -187,17 +187,20 @@ arXiv preprint arXiv:1408.6466
 \endbibitem
 
 %%% 11
-\bibitem[\protect\citeauthoryear{Hui et~al.}{2024}]{hui2024nonprogressive}
-\begin{botherref}
-\oauthor{\bsnm{Hui}, \binits{Y.}},
-\oauthor{\bsnm{Wang}, \binits{S.}},
-\oauthor{\bsnm{Chekol}, \binits{M.W.}},
-\oauthor{\bsnm{Rudinac}, \binits{S.}},
-\oauthor{\bsnm{Zwetsloot}, \binits{I.M.}}:
-Non-Progressive Influence Maximization in Dynamic Social Networks.
-arXiv preprint arXiv:2412.07402
-(2024)
-\end{botherref}
+\bibitem[\protect\citeauthoryear{Hui et~al.}{2027}]{hui2024nonprogressive}
+\begin{barticle}
+\bauthor{\bsnm{Hui}, \binits{Y.}},
+\bauthor{\bsnm{Wang}, \binits{S.}},
+\bauthor{\bsnm{Chekol}, \binits{M.W.}},
+\bauthor{\bsnm{Rudinac}, \binits{S.}},
+\bauthor{\bsnm{Zwetsloot}, \binits{I.M.}}:
+\batitle{Non-progressive influence maximization in temporal social networks}.
+\bjtitle{Expert Systems with Applications}
+\bvolume{334},
+\bfpage{134390}
+(\byear{2027})
+\doiurl{10.1016/j.eswa.2026.134390}
+\end{barticle}
 \endbibitem
 
 %%% 12
@@ -753,6 +756,27 @@ pp. \bfpage{64}--\blpage{71}
 \endbibitem
 
 %%% 48
+\bibitem[\protect\citeauthoryear{Po{\v{z}}ar}{2026a}]{pozar2026exact}
+\begin{botherref}
+\oauthor{\bsnm{Po{\v{z}}ar}, \binits{M.}}:
+Exact greedy influence maximization in linear time on bounded-treewidth graphs.
+arXiv preprint arXiv:2609.19960
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 49
+\bibitem[\protect\citeauthoryear{Po{\v{z}}ar}{2026b}]{pozar2026scalable}
+\begin{botherref}
+\oauthor{\bsnm{Po{\v{z}}ar}, \binits{M.}}:
+Highly scalable influence maximization: All marginal gain estimates for the
+  cost of one.
+arXiv preprint arXiv:2611.36498
+(2026)
+\end{botherref}
+\endbibitem
+
+%%% 50
 \bibitem[\protect\citeauthoryear{Gast and Narasimha}{2025}]{gast2025model}
 \begin{bchapter}
 \bauthor{\bsnm{Gast}, \binits{N.}},
@@ -766,7 +790,7 @@ pp. \bfpage{2326}--\blpage{2361}
 \end{bchapter}
 \endbibitem
 
-%%% 49
+%%% 51
 \bibitem[\protect\citeauthoryear{Mayne et~al.}{2000}]{mayne2000constrained}
 \begin{barticle}
 \bauthor{\bsnm{Mayne}, \binits{D.Q.}},
@@ -782,7 +806,7 @@ pp. \bfpage{2326}--\blpage{2361}
 \end{barticle}
 \endbibitem
 
-%%% 50
+%%% 52
 \bibitem[\protect\citeauthoryear{C{\u{a}}linescu
   et~al.}{2011}]{calinescu2011maximizing}
 \begin{barticle}
@@ -800,7 +824,7 @@ pp. \bfpage{2326}--\blpage{2361}
 \end{barticle}
 \endbibitem
 
-%%% 51
+%%% 53
 \bibitem[\protect\citeauthoryear{Bian et~al.}{2017}]{bian2017guaranteed}
 \begin{bchapter}
 \bauthor{\bsnm{Bian}, \binits{A.A.}},
@@ -818,7 +842,7 @@ pp. \bfpage{111}--\blpage{120}
 \end{bchapter}
 \endbibitem
 
-%%% 52
+%%% 54
 \bibitem[\protect\citeauthoryear{Akbarzadeh and
   Mahajan}{2022}]{akbarzadeh2022conditions}
 \begin{barticle}
@@ -834,7 +858,7 @@ pp. \bfpage{111}--\blpage{120}
 \end{barticle}
 \endbibitem
 
-%%% 53
+%%% 55
 \bibitem[\protect\citeauthoryear{Khuller et~al.}{1999}]{khuller1999budgeted}
 \begin{barticle}
 \bauthor{\bsnm{Khuller}, \binits{S.}},
@@ -849,7 +873,25 @@ pp. \bfpage{111}--\blpage{120}
 \end{barticle}
 \endbibitem
 
-%%% 54
+%%% 56
+\bibitem[\protect\citeauthoryear{Tang et~al.}{2021}]{tang2021revisiting}
+\begin{botherref}
+\oauthor{\bsnm{Tang}, \binits{J.}},
+\oauthor{\bsnm{Tang}, \binits{X.}},
+\oauthor{\bsnm{Lim}, \binits{A.}},
+\oauthor{\bsnm{Han}, \binits{K.}},
+\oauthor{\bsnm{Li}, \binits{C.}},
+\oauthor{\bsnm{Yuan}, \binits{J.}}:
+Revisiting modified greedy algorithm for monotone submodular maximization with
+  a knapsack constraint.
+Proceedings of the ACM on Measurement and Analysis of Computing Systems
+\textbf{5}(1)
+(2021)
+\doiurl{10.1145/3447386}
+\end{botherref}
+\endbibitem
+
+%%% 57
 \bibitem[\protect\citeauthoryear{Efron and Morris}{1975}]{efron1975data}
 \begin{barticle}
 \bauthor{\bsnm{Efron}, \binits{B.}},
@@ -863,7 +905,7 @@ pp. \bfpage{111}--\blpage{120}
 \end{barticle}
 \endbibitem
 
-%%% 55
+%%% 58
 \bibitem[\protect\citeauthoryear{Frank and Wolfe}{1956}]{frank1956algorithm}
 \begin{barticle}
 \bauthor{\bsnm{Frank}, \binits{M.}},
@@ -877,7 +919,7 @@ pp. \bfpage{111}--\blpage{120}
 \end{barticle}
 \endbibitem
 
-%%% 56
+%%% 59
 \bibitem[\protect\citeauthoryear{Jaggi}{2013}]{jaggi2013revisiting}
 \begin{bchapter}
 \bauthor{\bsnm{Jaggi}, \binits{M.}}:
@@ -892,7 +934,7 @@ pp. \bfpage{427}--\blpage{435}
 \end{bchapter}
 \endbibitem
 
-%%% 57
+%%% 60
 \bibitem[\protect\citeauthoryear{McAuley and
   Leskovec}{2012}]{mcauley2012learning}
 \begin{bchapter}
@@ -905,7 +947,7 @@ vol. \bseriesno{25}
 \end{bchapter}
 \endbibitem
 
-%%% 58
+%%% 61
 \bibitem[\protect\citeauthoryear{Leskovec et~al.}{2007}]{leskovec2007graph}
 \begin{barticle}
 \bauthor{\bsnm{Leskovec}, \binits{J.}},
@@ -920,7 +962,7 @@ vol. \bseriesno{25}
 \end{barticle}
 \endbibitem
 
-%%% 59
+%%% 62
 \bibitem[\protect\citeauthoryear{Yin et~al.}{2017}]{yin2017local}
 \begin{bchapter}
 \bauthor{\bsnm{Yin}, \binits{H.}},
@@ -936,7 +978,7 @@ pp. \bfpage{555}--\blpage{564}
 \end{bchapter}
 \endbibitem
 
-%%% 60
+%%% 63
 \bibitem[\protect\citeauthoryear{Leskovec and Krevl}{2014a}]{snap_egofacebook}
 \begin{botherref}
 \oauthor{\bsnm{Leskovec}, \binits{J.}},
@@ -948,7 +990,7 @@ Stanford Large Network Dataset Collection,
 \end{botherref}
 \endbibitem
 
-%%% 61
+%%% 64
 \bibitem[\protect\citeauthoryear{Leskovec and Krevl}{2014b}]{snap_emaileucore}
 \begin{botherref}
 \oauthor{\bsnm{Leskovec}, \binits{J.}},
@@ -960,7 +1002,7 @@ Stanford Large Network Dataset Collection,
 \end{botherref}
 \endbibitem
 
-%%% 62
+%%% 65
 \bibitem[\protect\citeauthoryear{Leskovec and Krevl}{2014c}]{snap_cagrqc}
 \begin{botherref}
 \oauthor{\bsnm{Leskovec}, \binits{J.}},

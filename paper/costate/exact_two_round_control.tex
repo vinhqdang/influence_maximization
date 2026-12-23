@@ -32,13 +32,13 @@
 
 \begin{document}
 
-\title[Exact two-round planning for sequential influence control]{Exact two-round planning for budgeted sequential influence control with lapse and backfire}
+\title[Exact two-round marginal planning for influence control]{Exact two-round marginal planning for budgeted sequential influence control with lapse and backfire}
 
 \author*[1]{\fnm{Quang-Vinh} \sur{Dang}}\email{vinh.dq4@buv.edu.vn}
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread is not submodular. We show that the expected weighted spread two rounds ahead is nevertheless computed exactly in linear time, without sampling or a mean-field closure. It is multilinear in the first-round actions, so its gradient gives the exact marginal gains, and the interaction between two actions has a closed form: actions are substitutes without backfire, where greedy selection has a constant-factor guarantee, and can be complements with it. The resulting policy maximises this objective with two greedy passes, values later rounds through an indexable per-node priced problem, and learns the unknown rates online with structured pooling. On 80 instances small enough for dynamic programming it attains, with known parameters, 99.9\% of the optimum, against 97.1\% for a per-node index policy. In simulations with learned parameters it is 1.3\% above a 16-sample planner that knows the true parameters on 19 networks, and equivalent within 1\% to a 64-sample one on nine networks, at a median of one fifth of its runtime. Its average gain over an index policy with a spillover correction and the same learning, 0.85\%, is not significant across graphs and comes from two sparse, clustered networks; it does not spread further than a relaxation heuristic with the same learning. A decision takes 4\,s on $10^5$ nodes.}
+\abstract{A sustained campaign must decide each round whom in a social network to contact on a limited budget. We study a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread is not submodular. We show that the expected weighted spread two rounds ahead is nevertheless computed exactly in linear time, without sampling or a mean-field closure. It is multilinear in the first-round actions, so its gradient gives the exact marginal gains, and the interaction between two actions has a closed form: actions are substitutes without backfire, where greedy selection has a constant-factor guarantee, and can be complements with it. The resulting policy selects actions by two complementary greedy passes on the exact gains, values later rounds through an indexable per-node priced problem, and learns the unknown rates online with structured pooling. On 80 instances small enough for dynamic programming it attains, with known parameters, 99.9\% of the optimum, against 97.1\% for a per-node index policy. In simulations with learned parameters it is 1.3\% above a 16-sample planner that knows the true parameters on 19 networks, and equivalent within 1\% to a 64-sample one on nine networks, at a median of one fifth of its runtime. Its average gain over an index policy with a spillover correction and the same learning, 0.85\%, is not significant across graphs and comes from two sparse, clustered networks; it does not spread further than a relaxation heuristic with the same learning. A decision takes 4\,s on $10^5$ nodes.}
 
 \keywords{Influence maximization, Sequential resource allocation, Non-progressive spreading, Backfire, Multilinear objective, Restless bandits, Empirical Bayes}
 
@@ -328,7 +328,19 @@ interaction between two actions in closed form
 (Section~\ref{sec:twostep}). Hop-limited estimates of influence have
 been used to avoid sampling in one-shot influence maximisation under
 progressive models~\cite{tang2017hop}; our use is per round, in a model where a
-two-round expectation has terms of both signs.
+two-round expectation has terms of both signs. Two recent preprints
+obtain all marginal gains at once by differentiation for the
+progressive independent cascade model: exactly, at the cost of one
+influence evaluation, on graphs of bounded
+treewidth~\cite{pozar2026exact}, and approximately, by differentiating
+analytical approximations of the influence, on general
+graphs~\cite{pozar2026scalable}. They share with our
+Corollary~\ref{cor:gain} the observation that derivatives of a
+multilinear influence function are marginal gains. The settings are
+complementary: theirs is one-shot seeding with permanent adoption and
+positive influence, over an arbitrary horizon on restricted graphs or
+approximately; ours is exact on arbitrary graphs for two rounds, with
+lapse and backfire, and is used for repeated control.
 
 \textbf{Model-predictive and index policies.} For restless bandits, Gast and
 Narasimha~\cite{gast2025model} show that a model-predictive policy that
@@ -948,7 +960,8 @@ the optimal policy on small instances.
 \subsection{Selecting the action set}
 \label{sec:select}
 
-The policy maximises $F$ over sets of actions of cost at most $B$ with
+The policy does not solve the maximisation of $F$ over sets of actions
+of cost at most $B$ exactly; it selects a set with
 two greedy passes, both started from the empty set and both using
 Eq.~(\ref{eq:gain}). Each pass repeatedly evaluates the gains of all
 remaining actions at the current set, discards the actions with a
@@ -966,11 +979,24 @@ addresses a known weakness of the ratio rule under a knapsack
 constraint~\cite{khuller1999budgeted}: a cheap action with a slightly
 better ratio can use up the budget that a more valuable expensive action
 needed. Here MAINTAIN costs one unit and CONVERT five, so this happens
-when the budget is a small multiple of $c_C$. The gain pass selects the
-best single action first, so at $\beta=0$ the returned set is within a
-factor $\tfrac12(1-1/e)$ of the optimum of $F$ for every
-budget~\cite{khuller1999budgeted,leskovec2007cost}, in addition to the
-bound of Corollary~\ref{cor:greedy}.
+when the budget is a small multiple of $c_C$. When $\hat p^-\equiv0$ the pair also has a guarantee that does not
+depend on the budget. The ratio pass is the cost-benefit greedy for a
+monotone submodular function under a knapsack constraint, and the gain
+pass selects the best single affordable action first and only adds
+actions with a positive gain, so its value is at least that of the best
+single action. The better of the two is therefore at least as good as
+the modified greedy algorithm, which has an approximation factor of
+$0.405$~\cite{tang2021revisiting}, improving the classical
+$\tfrac12(1-1/e)$~\cite{khuller1999budgeted,leskovec2007cost}. Applied to
+$F-F(\emptyset)$ and combined with Corollary~\ref{cor:greedy}, the
+returned set $Z$ satisfies
+\begin{equation}
+\label{eq:best2bound}
+F(\mathbf 1_Z)\;\ge\;\max\big\{0.405,\ 1-e^{-(1-c_{\max}/B)}\big\}\,\max_{Z':\,\mathrm{cost}(Z')\le B}F(\mathbf 1_{Z'})
+\qquad(\hat p^-\equiv0),
+\end{equation}
+where the second term exceeds the first when $c_{\max}/B<0.48$. With
+backfire neither bound applies.
 
 \subsection{Terminal value from the per-node priced problem}
 \label{sec:terminal}
@@ -1072,16 +1098,41 @@ Sections~\ref{sec:results-dp} and~\ref{sec:results-design}.
 Algorithm~\ref{alg:e2} summarises one round. Evaluating all gains costs $O(n+|E|)$, and a pass
 selects at most $B/c_M$ actions. Recomputing all gains after every
 selection would cost $O\big((B/c_M)(n+|E|)\big)$ per round, which is
-quadratic when the budget grows with the network. It is not needed:
-selecting $v$ changes $x^{(1)}_v$ only, hence the products
-$\Pi^+_j,\Pi^\pm_j$ of the out-neighbours $j$ of $v$ only, and by
-Eq.~(\ref{eq:g}) the values $g_u$ of the in-neighbours of $v$, of its
-out-neighbours and of their in-neighbours only. The implementation
-updates the products by one multiplication each and recomputes $g_u$ for
-these nodes, which gives the same selections as a full recomputation
-(they agreed on all 324 random instances of our test suite) at a cost
-per selection proportional to the number of arcs incident to these
-nodes plus $O(n)$ for the maximum. Ties within a pass go to the node
+quadratic when the budget grows with the network. It is not needed.
+
+\begin{lemma}[Local updates]
+\label{lem:local}
+Let $x$ be the current first-round vector and let $x'$ differ from it
+only in coordinate $v$. Then $\Pi^+_j$ and $\Pi^\pm_j$ change only for
+$j\in N_{\mathrm{out}}(v)$, and $g_u(x')=g_u(x)$ for every $u\ne v$
+outside
+\[
+U(v)\eqdef N_{\mathrm{in}}(v)\,\cup\,N_{\mathrm{out}}(v)\,\cup\bigcup_{j\in N_{\mathrm{out}}(v)}N_{\mathrm{in}}(j).
+\]
+\end{lemma}
+\begin{proof}
+$x_v$ is a factor of $\Pi^+_j$ and $\Pi^\pm_j$ exactly when $v\to j$,
+which gives the first claim. By Eq.~(\ref{eq:g}), $g_u$ depends on $x$
+through three groups of terms: its own survival product $\Pi^\pm_u$,
+which changes only if $u\in N_{\mathrm{out}}(v)$; the values $x_j$ of
+its out-neighbours $j$, one of which is $x_v$ only if
+$u\in N_{\mathrm{in}}(v)$; and the leave-one-out products
+$\Pi^+_{j\setminus u}$ and $\Pi^\pm_{j\setminus u}$ of its
+out-neighbours $j$, which contain $x_v$ only if $v\to j$, that is, if
+$u$ and $v$ share the out-neighbour $j$. If none of the three holds,
+no term of $g_u$ changes.
+\end{proof}
+
+The implementation therefore updates the products of the out-neighbours
+of the selected node by one multiplication each and recomputes $g_u$ for
+$u\in U(v)$ only. By Lemma~\ref{lem:local} the gains, and hence the
+selections, are those of a full recomputation; the test suite confirms
+this for the code on 324 random instances. A selection costs
+$O\big(\sum_{u\in U(v)}(1+d^{\mathrm{out}}_u)\big)$ plus $O(n)$ for the
+maximum. With in- and out-degrees bounded by $\Delta$ this is
+$O(\Delta^3+n)$; in the worst case, on a dense graph, $U(v)$ is the
+whole node set and a selection costs $O(n+|E|)$, no better than a full
+recomputation. Ties within a pass go to the node
 with the lowest index, and a tie in $F$ between the passes to the ratio
 pass. A round further needs one sort for the
 price, $O(Rn)$ for the terminal value with at most 60 applications of
@@ -1135,8 +1186,12 @@ successes on edge $(u,v)$,
 \hat\beta=\min\Big\{1,\ \frac{\sum_{uv}y^-_{uv}+\tfrac12}{\sum_{uv}n^-_{uv}\,\hat p^+_{uv}+1}\Big\},\qquad
 \hat p^-_{uv}=\hat\beta\,\hat p^+_{uv},
 \end{equation}
-a moment estimate: the expected number of backfire successes is
-$\beta\sum n^-_{uv}p^+_{uv}$. The recovery probabilities are pooled over
+a smoothed moment estimate: the expected number of backfire successes
+is $\beta\sum n^-_{uv}p^+_{uv}$, and the constants $\tfrac12$ and $1$
+keep the ratio defined before any backfire trial is observed (it then
+equals $\tfrac12$) and vanish as trials accumulate. It is a heuristic
+plug-in, not a posterior mean under the beta-binomial model of
+Eq.~(\ref{eq:eb}). The recovery probabilities are pooled over
 all nodes by Eq.~(\ref{eq:eb}). The estimates are recomputed every round
 at a cost of $O(|E|)$ per grid value. Pooling without the two
 pieces of structure is one of the variants in
@@ -1817,9 +1872,10 @@ long horizon by sampling or by a mean-field closure. In this model the
 expectation two rounds ahead needs neither: it is a multilinear
 polynomial in the first-round actions that is evaluated, with all its
 marginal gains, in one pass over the arcs. On the instances where the
-optimum is known, maximising this two-round objective with a per-node
-terminal value loses $0.1\%$, and the two greedy passes find its
-maximiser. We do not know how far this carries. The instances are tiny,
+optimum is known, an exact maximiser of this two-round objective with a
+per-node terminal value loses $0.1\%$, and the two greedy passes found
+such a maximiser in 77 of 80 cases, although they are not guaranteed
+to. We do not know how far this carries. The instances are tiny,
 and the result says that a short exact lookahead with a priced
 continuation is a good surrogate there, not that it is one on large
 graphs, where no optimum is available and the evidence is the comparison
@@ -1927,8 +1983,8 @@ weighted spread two rounds ahead is nevertheless exact and cheap: it is
 multilinear in the first-round actions, its gradient is the vector of
 exact marginal gains, and the sign of the interaction between two
 actions has a closed form, negative without backfire and possibly
-positive with it. A policy that maximises this objective with two
-greedy passes, a terminal value from an indexable per-node problem and
+positive with it. A policy that selects actions by two greedy passes on
+these exact gains, with a terminal value from an indexable per-node problem and
 structured pooled learning attains $99.9\%$ of the optimum on 80 small
 instances with known parameters, which also served to choose its
 selection rule, is equivalent within $1\%$ to a 64-sample oracle

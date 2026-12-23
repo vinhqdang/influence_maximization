@@ -27,7 +27,19 @@ interaction between two actions in closed form
 (Section~\ref{sec:twostep}). Hop-limited estimates of influence have
 been used to avoid sampling in one-shot influence maximisation under
 progressive models~\cite{tang2017hop}; our use is per round, in a model where a
-two-round expectation has terms of both signs.
+two-round expectation has terms of both signs. Two recent preprints
+obtain all marginal gains at once by differentiation for the
+progressive independent cascade model: exactly, at the cost of one
+influence evaluation, on graphs of bounded
+treewidth~\cite{pozar2026exact}, and approximately, by differentiating
+analytical approximations of the influence, on general
+graphs~\cite{pozar2026scalable}. They share with our
+Corollary~\ref{cor:gain} the observation that derivatives of a
+multilinear influence function are marginal gains. The settings are
+complementary: theirs is one-shot seeding with permanent adoption and
+positive influence, over an arbitrary horizon on restricted graphs or
+approximately; ours is exact on arbitrary graphs for two rounds, with
+lapse and backfire, and is used for repeated control.
 
 \textbf{Model-predictive and index policies.} For restless bandits, Gast and
 Narasimha~\cite{gast2025model} show that a model-predictive policy that

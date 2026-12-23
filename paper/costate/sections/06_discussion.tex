@@ -10,9 +10,10 @@ long horizon by sampling or by a mean-field closure. In this model the
 expectation two rounds ahead needs neither: it is a multilinear
 polynomial in the first-round actions that is evaluated, with all its
 marginal gains, in one pass over the arcs. On the instances where the
-optimum is known, maximising this two-round objective with a per-node
-terminal value loses $0.1\%$, and the two greedy passes find its
-maximiser. We do not know how far this carries. The instances are tiny,
+optimum is known, an exact maximiser of this two-round objective with a
+per-node terminal value loses $0.1\%$, and the two greedy passes found
+such a maximiser in 77 of 80 cases, although they are not guaranteed
+to. We do not know how far this carries. The instances are tiny,
 and the result says that a short exact lookahead with a priced
 continuation is a good surrogate there, not that it is one on large
 graphs, where no optimum is available and the evidence is the comparison
@@ -120,8 +121,8 @@ weighted spread two rounds ahead is nevertheless exact and cheap: it is
 multilinear in the first-round actions, its gradient is the vector of
 exact marginal gains, and the sign of the interaction between two
 actions has a closed form, negative without backfire and possibly
-positive with it. A policy that maximises this objective with two
-greedy passes, a terminal value from an indexable per-node problem and
+positive with it. A policy that selects actions by two greedy passes on
+these exact gains, with a terminal value from an indexable per-node problem and
 structured pooled learning attains $99.9\%$ of the optimum on 80 small
 instances with known parameters, which also served to choose its
 selection rule, is equivalent within $1\%$ to a 64-sample oracle
