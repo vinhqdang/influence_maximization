@@ -1,0 +1,206 @@
+\subsection{Selecting the action set}
+\label{sec:select}
+
+The policy maximises $F$ over sets of actions of cost at most $B$ with
+two greedy passes, both started from the empty set and both using
+Eq.~(\ref{eq:gain}). Each pass repeatedly evaluates the gains of all
+remaining actions at the current set, discards the actions with a
+non-positive gain or a cost above the remaining budget, adds one action,
+and stops when no action is left. The \emph{ratio} pass adds the action
+with the largest gain per unit cost and the \emph{gain} pass the action
+with the largest gain. The policy returns whichever of the two sets has
+the larger $F$. Because $F$ is exact, so is this comparison.
+
+Recomputing the gains after every addition is what accounts for the
+interactions of Proposition~\ref{prop:interaction}: once a node is
+selected, the gains of its in- and out-neighbours and of the nodes that
+share an out-neighbour with it change, with either sign. The second pass
+addresses a known weakness of the ratio rule under a knapsack
+constraint~\cite{khuller1999budgeted}: a cheap action with a slightly
+better ratio can use up the budget that a more valuable expensive action
+needed. Here MAINTAIN costs one unit and CONVERT five, so this happens
+when the budget is a small multiple of $c_C$. The gain pass selects the
+best single action first, so at $\beta=0$ the returned set is within a
+factor $\tfrac12(1-1/e)$ of the optimum of $F$ for every
+budget~\cite{khuller1999budgeted,leskovec2007cost}, in addition to the
+bound of Corollary~\ref{cor:greedy}.
+
+\subsection{Terminal value from the per-node priced problem}
+\label{sec:terminal}
+
+With $\omega=w$, a node that is active after two rounds is credited with
+one more round of reward, which undervalues nodes that would stay active
+for long. We set the terminal weight to the value difference between the
+two states in the per-node priced problem of
+Section~\ref{sec:index-short}. For node $v$ let $a_v=\phi_v(s)$ and
+$b_v=1-\sigma_v(s)$ be its natural activation and deactivation
+probabilities at the observed state, and let $\lambda^B$ be the budget
+price of the relaxed per-node problem: the nodes are sorted by the
+closed-form index $\lambda^\star_v$ of Theorem~\ref{thm:indexability},
+and $\lambda^B$ is the index of the first node whose paid action no
+longer fits in the budget, or $0$ if all fit. This is the price at which
+a fractional allocation exhausts the budget; with discrete costs it is a
+heuristic price. Let $V^{(R)}_s$ be the optimal value of state $s$ in
+the per-node problem at price $\lambda^B$ with $R$ rounds to go,
+\begin{equation}
+\label{eq:pernode}
+\begin{split}
+V^{(R)}_1&=w+\max\big\{\gamma[(1-b)V^{(R-1)}_1+bV^{(R-1)}_0],\ \gamma V^{(R-1)}_1-\lambda^Bc_M\big\},\\
+V^{(R)}_0&=\max\big\{\gamma[aV^{(R-1)}_1+(1-a)V^{(R-1)}_0],\ \gamma V^{(R-1)}_1-\lambda^Bc_C\big\},
+\end{split}
+\end{equation}
+with $V^{(0)}\equiv0$.
+
+\begin{proposition}[Terminal value]
+\label{prop:terminal}
+For $w>0$, $\gamma\in(0,1)$, $a,b\in[0,1]$, $c_C,c_M>0$ and a price
+$\lambda\ge0$, the map
+\begin{equation}
+\label{eq:gap}
+\mathcal T(\zeta)\eqdef w+\max\{\gamma(1-b)\zeta,\ \gamma \zeta-\lambda c_M\}-\max\{\gamma a\zeta,\ \gamma \zeta-\lambda c_C\}
+\end{equation}
+is a contraction on $\mathbb R$ with modulus $\gamma$. The value
+differences of Eq.~(\ref{eq:pernode}) are its iterates,
+$V^{(R)}_1-V^{(R)}_0=\mathcal T^R(0)$, and they converge to its unique
+fixed point $\zeta^\star$, the value difference of the infinite-horizon
+problem. For $\lambda>0$, $\zeta^\star$ is the unique solution of
+$\lambda\,H(\zeta/\lambda)=w$ with $H$ as in
+Theorem~\ref{thm:indexability}, and $\zeta^\star=w$ for $\lambda=0$.
+\end{proposition}
+\begin{proof}
+Each maximum in Eq.~(\ref{eq:gap}) is a non-decreasing, piecewise-linear
+function of $\zeta$ with slopes in $[0,\gamma]$, so the difference of the
+two has slopes in $[-\gamma,\gamma]$ and $\mathcal T$ is
+$\gamma$-Lipschitz. Subtracting the two lines of Eq.~(\ref{eq:pernode})
+and cancelling $\gamma V^{(R-1)}_0$ inside each maximum gives
+$V^{(R)}_1-V^{(R)}_0=\mathcal T\big(V^{(R-1)}_1-V^{(R-1)}_0\big)$, and
+the iterates converge to the unique fixed point by contraction. For
+$\lambda>0$, dividing $\zeta=\mathcal T(\zeta)$ by $\lambda$ and writing
+$z=\zeta/\lambda$ gives
+$z-\max\{\gamma(1-b)z,\gamma z-c_M\}+\max\{\gamma az,\gamma z-c_C\}=w/\lambda$,
+that is, $H(z)=w/\lambda$. For $\lambda=0$ both maxima equal
+$\gamma \zeta$ at any $\zeta\ge0$, so $\zeta^\star=w$.
+\end{proof}
+
+At a decision after which $R$ further rounds of the campaign remain
+beyond the next one, the policy sets
+$\omega_v=\max\{\mathcal T_v^{R}(0),0\}$, the clip being a numerical
+guard. So $\omega=0$ at the last decision, where only the next state
+counts, $\omega=w$ at the one before, and $\omega$ approaches
+$\zeta^\star$ early in a long campaign; the fixed point could also be
+read off the linear pieces of $H$, but the iteration is needed for
+finite $R$ and costs $O(n)$ per application. When the budget is slack
+($\lambda^B=0$) the terminal weight is $w_v$ for every $R\ge1$. When the price is positive it is largest for a node whose state
+persists (small $a_v$ and small $b_v$), for which being active is worth
+many later rounds. The terminal value is a heuristic closure: it is
+computed with the neighbours frozen at the observed state and a price
+fixed for the rest of the campaign. Its effect is measured in
+Sections~\ref{sec:results-dp} and~\ref{sec:results-design}.
+
+\begin{algorithm}[t]
+\caption{Exact two-round policy (E2), one round}
+\label{alg:e2}
+\begin{algorithmic}[1]
+\Require observed state $s$; estimates $\hat p^+,\hat p^-,\hat q$; weights $w$; budget $B$; rounds $R$ remaining after the next
+\State $a\gets \phi(s)$, $b\gets 1-\sigma(s)$; price $\lambda^B$ from the indices of Theorem~\ref{thm:indexability}
+\State $\omega\gets\max\{\mathcal T^{R}(0),0\}$, Eq.~(\ref{eq:gap}) \Comment{terminal value}
+\For{rule $\in\{$ratio, gain$\}$}
+  \State $Z\gets\emptyset$, $x\gets\xi$, spend $\gets0$
+  \Loop
+    \State $g\gets$ Eq.~(\ref{eq:g}) at $x$; $\Delta_v\gets(1-\xi_v)\,g_v$ for $v\notin Z$ \Comment{exact gains, $O(n+|E|)$}
+    \State $C\gets\{v\notin Z:\Delta_v>0,\ \mathrm{spend}+\mathrm{cost}(v)\le B\}$; \textbf{if} $C=\emptyset$ \textbf{break}
+    \State $v^\star\gets\arg\max_{v\in C}\Delta_v/\mathrm{cost}(v)$ (ratio) or $\arg\max_{v\in C}\Delta_v$ (gain)
+    \State $Z\gets Z\cup\{v^\star\}$; $x_{v^\star}\gets1$; spend $\gets$ spend $+\,\mathrm{cost}(v^\star)$
+  \EndLoop
+  \State $Z_{\mathrm{rule}}\gets Z$
+\EndFor
+\State $Z\gets$ the set among $Z_{\mathrm{ratio}},Z_{\mathrm{gain}}$ with the larger $F$, Eq.~(\ref{eq:F})
+\State \Return CONVERT on the inactive and MAINTAIN on the active nodes of $Z$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Complexity.} Evaluating all gains costs $O(n+|E|)$, and a pass
+selects at most $B/c_M$ actions. Recomputing all gains after every
+selection would cost $O\big((B/c_M)(n+|E|)\big)$ per round, which is
+quadratic when the budget grows with the network. It is not needed:
+selecting $v$ changes $x^{(1)}_v$ only, hence the products
+$\Pi^+_j,\Pi^\pm_j$ of the out-neighbours $j$ of $v$ only, and by
+Eq.~(\ref{eq:g}) the values $g_u$ of the in-neighbours of $v$, of its
+out-neighbours and of their in-neighbours only. The implementation
+updates the products by one multiplication each and recomputes $g_u$ for
+these nodes, which gives the same selections as a full recomputation
+(they agreed on all 324 random instances of our test suite) at a cost
+per selection proportional to the size of the two-hop neighbourhood of
+$v$ plus $O(n)$ for the maximum. A round further needs one sort for the
+price, $O(Rn)$ for the terminal value with at most 60 applications of
+$\mathcal T$, and the estimates of Section~\ref{sec:learning}. Measured
+times are in Section~\ref{sec:results-scaling}.
+
+\subsection{Learning with structured pooling}
+\label{sec:learning}
+
+The policy is certainty-equivalent: it plans with point estimates of
+$p^+_{uv}=p_{uv}$, $p^-_{uv}=\beta p_{uv}$ and $q_v$ and does not value
+exploration. Every drawn trial is observed
+(Section~\ref{sec:index-short}), so each edge and each node carries a
+count of successes $y_i$ out of $n_i$ trials. The simplest estimate, the
+posterior mean $(y_i+1)/(n_i+2)$ under an independent
+$\mathrm{Beta}(1,1)$ prior per item, is $1/2$ for an edge that has not
+been tried and moves slowly, because an edge is tried only in rounds in
+which its source is active and its target receives no action. With true
+probabilities near $0.1$ the planner then works for many rounds with
+transmission and backfire rates that are several times too large.
+
+We pool instead, in the spirit of empirical-Bayes
+shrinkage~\cite{efron1975data}, and use two pieces of structure. For a
+set of items of one type, the pooled rate and the estimates are
+\begin{equation}
+\label{eq:eb}
+\bar\theta=\frac{\sum_iy_i+1}{\sum_in_i+2},\qquad
+\hat\theta_i=\frac{y_i+\tau\bar\theta}{n_i+\tau},
+\end{equation}
+where the concentration $\tau$ maximises the beta-binomial marginal
+likelihood of the counts, $\prod_i
+\mathrm{Be}(y_i+\tau\bar\theta,\,n_i-y_i+\tau(1-\bar\theta))/\mathrm{Be}(\tau\bar\theta,\tau(1-\bar\theta))$,
+over the grid $\{1,2,5,10,20,50,100,200,500,1000\}$, and
+$\mathrm{Be}$ is the beta function. An item without observations gets
+$\bar\theta$. When the rates in the set are similar the selected $\tau$
+is large and every item is estimated by the pooled rate; when they are
+dispersed $\tau$ is small and the items keep their own counts.
+
+\emph{In-degree bins.} Transmission probabilities often decrease with the
+in-degree of the target, as under the weighted-cascade convention
+$p_{uv}=1/d_v$, and a single pooled rate is then wrong for most edges.
+The positive-trial counts are therefore pooled by Eq.~(\ref{eq:eb})
+separately within bins $\lfloor\log_2 d_v\rfloor$ of the target's
+in-degree; bins with fewer than 50 trials in total are merged into one.
+\emph{Shared backfire factor.} The model has one backfire intensity
+(Section~\ref{sec:model}), so the backfire probabilities are not
+estimated edge by edge. With $n^-_{uv}$ backfire trials and $y^-_{uv}$
+successes on edge $(u,v)$,
+\begin{equation}
+\label{eq:betahat}
+\hat\beta=\min\Big\{1,\ \frac{\sum_{uv}y^-_{uv}+\tfrac12}{\sum_{uv}n^-_{uv}\,\hat p^+_{uv}+1}\Big\},\qquad
+\hat p^-_{uv}=\hat\beta\,\hat p^+_{uv},
+\end{equation}
+a moment estimate: the expected number of backfire successes is
+$\beta\sum n^-_{uv}p^+_{uv}$. The recovery probabilities are pooled over
+all nodes by Eq.~(\ref{eq:eb}). The estimates are recomputed every round
+at a cost of $O(|E|)$ per grid value and bin. Pooling without the two
+pieces of structure is one of the variants in
+Section~\ref{sec:results-design}.
+
+\subsection{Reward weights}
+\label{sec:fairness-weights}
+
+The reward weight of node $v$ is the marginal welfare of its group
+(Section~\ref{sec:model}), $w_v=\max\{\bar u_{g(v)},u_{\min}\}^{\alpha-1}$,
+where $\bar u_g$ is the running time-average of the realized reach
+fraction of group $g$ and $u_{\min}=10^{-3}$ is a floor that keeps the
+weights finite for a group that has not been reached. A group that has
+been reached less so far has a larger weight for $\alpha<1$, and
+$\alpha=1$ gives $w\equiv1$. The weights enter $F$ linearly, so a node
+also gains value from influencing members of an under-reached group.
+This is a reweighting of rewards. It does not maximise the welfare
+$W_\alpha$ and gives no guarantee on the reach of any group; we report
+the minimum group reach as a descriptive outcome only.

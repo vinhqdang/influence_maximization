@@ -32,15 +32,15 @@
 
 \begin{document}
 
-\title[Costate index control of influence with lapse and backfire]{A costate index policy for budgeted sequential influence control with lapse and backfire}
+\title[Exact two-round planning for sequential influence control]{Exact two-round planning for budgeted sequential influence control with lapse and backfire}
 
 \author*[1]{\fnm{Quang-Vinh} \sur{Dang}}\email{vinh.dq4@buv.edu.vn}
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{Organisations that run sustained campaigns must decide each round whom in a social network to contact on a limited budget. We study this problem for a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire. An action on one person changes the prospects of that person's neighbours, in either direction, and the spread is not submodular. We propose a costate index policy. Each round it relaxes the actions to probabilities, propagates a mean-field model of the network over a short lookahead, and scores every node by a costate, the derivative of the lookahead objective with respect to that node's activation. The lookahead is closed by a terminal value from a per-node priced problem that we prove indexable. Actions are committed in stages between which the costates are recomputed, and the unknown transmission, backfire and lapse rates are learned online with empirical-Bayes pooling. In simulations on 19 networks the policy is 0.9\% above a 16-sample repeated-greedy planner that knows the true parameters, and it removes the 6\% and 8\% losses of a per-node index policy with a one-round spillover correction on two clustered graphs; against that policy with the same pooled learning the average gain, 0.8\%, is not significant and comes from those two graphs. Against a 64-sample planner it is level on five synthetic graphs in fresh trials, at about one fiftieth of the runtime, and 0.7\% behind on average over nine graphs. A decision takes 4\,s on $10^5$ nodes.}
+\abstract{Organisations that run sustained campaigns must decide each round whom in a social network to contact on a limited budget. We study this problem for a non-progressive spreading process in which adopters lapse and an active contact can either persuade or backfire, so the spread is not submodular. We show that the expected weighted spread two rounds ahead is nevertheless computed exactly, without sampling or a mean-field closure, in linear time. It is multilinear in the first-round actions, so its gradient is the vector of exact marginal gains, and the interaction between two actions has a closed form: actions are substitutes without backfire, where a greedy rule has a constant-factor guarantee, and can be complements with it. The resulting policy maximises this objective with two greedy passes, values later rounds through a per-node priced problem that we prove indexable, and learns the unknown rates online with structured pooling. On 80 instances small enough for dynamic programming it attains 99.9\% of the optimum, against 97.1\% for a per-node index policy. In simulations on 19 networks it is equivalent within 1\% to a 64-sample repeated-greedy planner that knows the true parameters, at about one thirtieth of the runtime. Its average gain over an index policy with the same learning, 0.85\%, is not significant across graphs and comes from two sparse, clustered networks; it does not spread further than a relaxation heuristic with the same learning. A decision takes 4\,s on $10^5$ nodes.}
 
-\keywords{Influence maximization, Sequential resource allocation, Mean-field control, Costate, Restless bandits, Backfire, Non-progressive spreading}
+\keywords{Influence maximization, Sequential resource allocation, Non-progressive spreading, Backfire, Multilinear objective, Restless bandits, Empirical Bayes}
 
 \maketitle
 
@@ -104,20 +104,17 @@ The third failure is the one that separates the available controllers.
 A per-node index policy solves a small decision problem for each node
 with its neighbours frozen and ranks nodes by the resulting index; it is
 fast, but it does not see what an action does to the rest of the
-network. In our experiments such a policy, even with a one-round
-correction for its effect on neighbours, loses $6$--$8\%$ of the spread
-on sparse, highly clustered graphs. A repeated-greedy planner that
-simulates the network for every candidate action sees the coupling but
-needs many Monte Carlo samples per candidate and was 3 to 50 times
-slower in our runs. This paper proposes a controller between the two. It
-keeps a single score per node, like an index policy, but the score is a
-\emph{costate} of a mean-field model of the whole network: the
-derivative of a short-lookahead objective with respect to that node's
-activation probability. It accounts for the node's effect on the nodes
-it can reach within the lookahead, with its sign, costs one backward
-pass over the edges, and is recomputed as the round's actions are
-committed, so that the score of a node reflects the actions already
-chosen around it.
+network, and it ranks the nodes once, before any action of the round is
+chosen. A planner that simulates the network for every candidate action
+sees the coupling but needs many Monte Carlo samples per candidate, and
+a mean-field model replaces sampling by a closure whose error is not
+controlled. This paper starts from an observation that removes the
+dilemma for a short horizon. Given the observed state, the states of the
+nodes after one round are independent, whatever the graph. The
+expectation after two rounds is therefore a product formula, exact on
+any graph without self-loops, once the positive and the backfire trial
+of a neighbour are treated jointly. Two rounds are also the shortest
+horizon that contains the effect of an action on the neighbours.
 
 In our model each active contact of a person can persuade them (with
 probability $p$) or turn them off (backfire, with probability $\beta
@@ -128,87 +125,85 @@ active one, within a budget, without knowing $p$, $\beta$ or $q$. Our
 contributions are as follows.
 
 \begin{enumerate}
-\item \textbf{A costate index policy} (Section~\ref{sec:costate}). Each
-  round the policy relaxes the binary actions to probabilities and
-  writes the controlled process as a deterministic mean-field map that
-  is exact for the first round. A forward pass predicts the activation
-  probabilities over $H$ rounds, and a backward (adjoint) pass returns
-  for every node the exact derivative of the lookahead objective with
-  respect to its activation and to its two actions, in $O(H(n+|E|))$
-  time. A few Frank--Wolfe iterations with a fractional-knapsack step
-  refine the first-round controls, and the round's actions are then
-  committed in stages, with the costates recomputed after each stage so
-  that later choices account for earlier ones.
-\item \textbf{A terminal value from an indexable per-node problem}
-  (Sections~\ref{sec:index-short} and~\ref{sec:terminal}). A short
-  lookahead ignores what an active node is worth later. We close it with
-  the value difference between the active and the inactive state in a
-  two-state, three-action per-node problem under a budget price. We
-  prove that this per-node problem is indexable and give its index in
-  closed form (Theorem~\ref{thm:indexability}), and we show that the
-  terminal value is the unique fixed point of a contraction
-  (Proposition~\ref{prop:terminal}). The per-node index policy of that
-  problem, with and without a one-round spillover correction, serves as
-  a baseline.
-\item \textbf{Online learning with empirical-Bayes pooling}
-  (Section~\ref{sec:learning}). With independent priors per edge, the
-  first rounds are planned on estimates that are far from the truth. We
-  pool the edges and the nodes through a beta-binomial model whose
-  strength is chosen by marginal likelihood. This is a standard
-  technique; what we add is the measurement that, in this problem,
-  learning and not planning limits the controller on graphs of realistic
-  size: with the true parameters the planner is ahead of both oracle
-  references on every graph of 60 nodes or more except one.
-\item \textbf{An evaluation on 19 synthetic and real networks}
-  (Sections~\ref{sec:setup} and~\ref{sec:results}) against
-  repeated-greedy planners with 16 and 64 Monte Carlo samples that know
-  the true parameters, the same planners on learned parameters, and the
-  per-node index policies. Averaged over graphs, the policy is $0.9\%$
-  above the 16-sample planner (95\% interval over graphs $[0.3,1.5]$),
-  which is a weak reference, and $2.7\%$ above the index policy with
-  spillover correction ($[1.4,3.9]$). Most of the latter gain is due to
-  the pooled learning: against the index policy with the same learning
-  the gain is $0.8\%$ ($[-0.5,2.1]$), and it comes from two sparse,
-  clustered graphs, on which the index policies lose $6$--$8\%$ and the
-  costate policy does not. Against the 64-sample planner the policy is
-  level on five synthetic graphs in fresh trials ($+0.3\%$, interval
-  over graphs $[-0.1,0.6]$) at about $1/50$ of the runtime; over the
-  nine graphs with a stored 64-sample run it is $0.7\%$ behind
-  ($[-1.6,0.1]$), and $1.4$--$2.0\%$ behind on a 60-node graph, three
-  ego-Facebook graphs and an email network. It is $1.7\%$ above repeated
-  greedy given the same learned parameters. On 80 graphs small enough for exact dynamic programming it
-  attains $96.5\%$ of the optimum on average with known parameters,
-  which is level with the per-node index policy; its worst case there
-  ($72\%$) is lower than that policy's ($87\%$).
-\item \textbf{Properties of the model that constrain the design}
+\item \textbf{An exact two-round objective}
+  (Section~\ref{sec:exact}). The expected weighted spread over the next
+  two rounds, as a function of the probabilities with which the
+  first-round actions are applied, is computed exactly in $O(n+|E|)$
+  operations (Theorem~\ref{thm:exact}). It is multilinear, so its
+  partial derivatives are the exact gains of adding single actions
+  (Corollary~\ref{cor:gain}); no sampling and no closure is involved.
+\item \textbf{The interaction between actions in closed form}
+  (Section~\ref{sec:interaction}). The mixed second derivative gives the
+  sign and size of the interaction of two actions
+  (Proposition~\ref{prop:interaction}). Without backfire all actions are
+  substitutes, the objective is monotone submodular and a greedy rule is
+  within a constant factor of the optimum of the per-round problem
+  (Corollary~\ref{cor:greedy}), a factor that cannot exceed $1-1/e$. With
+  backfire, two actions that share an active out-neighbour can be
+  complements, and no such guarantee holds.
+\item \textbf{A policy built on these results}
+  (Sections~\ref{sec:select}--\ref{sec:learning}). The policy, E2,
+  selects actions greedily with the gains recomputed after every
+  selection, by local updates within two hops, and takes the better of a
+  ratio-ordered and a gain-ordered pass. Later rounds enter through a
+  terminal value from a two-state, three-action per-node problem under a
+  budget price, which we prove indexable with a closed-form index
+  (Theorem~\ref{thm:indexability}); the terminal value is the iterate of
+  a contraction that follows the number of rounds left
+  (Proposition~\ref{prop:terminal}). The unknown rates are learned with
+  empirical-Bayes pooling within in-degree bins and a shared backfire
+  factor.
+\item \textbf{An evaluation that separates planning from learning}
+  (Sections~\ref{sec:setup} and~\ref{sec:results}). On 80 instances with
+  a computable optimum the policy attains $99.93\%$ of it on average and
+  $99.1\%$ at worst with known parameters; a per-node index policy
+  attains $97.1\%$ and $86.7\%$. On 19 synthetic and real networks, with
+  learned parameters, it is $1.3\%$ above a 16-sample repeated-greedy
+  planner that knows the true parameters (95\% interval over graphs
+  $[0.9,1.7]$) and equivalent within $\pm1\%$ to a 64-sample one on the
+  nine graphs where that planner was run ($-0.2\%$, $[-0.6,0.2]$), at
+  about one thirtieth of the runtime; on held-out trials of five graphs
+  it is $0.4\%$ above the 64-sample planner ($[0.2,0.7]$). Against a
+  per-node index policy with a spillover correction and the same
+  learning its gain is $0.85\%$ ($[-0.2,1.9]$): $9\%$ and $4\%$ on two
+  sparse, clustered graphs, where a ranking computed once fails, and
+  within $1\%$ on the others. It is level with a relaxation heuristic
+  that we designed earlier and keep as a baseline ($+0.1\%$,
+  $[-0.1,0.3]$). It is $0.3$--$0.6\%$ behind the 64-sample planner on
+  dense real graphs and $1.6\%$ behind under strongly heterogeneous
+  parameters, where the planner with the true parameters is ahead.
+\item \textbf{Properties of the model}
   (Section~\ref{sec:theory}). The probability that an active node
   switches off in one round rises with its number of active neighbours
   to a single peak whenever $q$ is below about $\beta/(1+\beta)$
-  (Proposition~\ref{prop:local}), and with backfire the cumulative
+  (Proposition~\ref{prop:local}), while the long-run probability that a
+  node with a frozen neighbourhood is active always increases with it
+  (Proposition~\ref{prop:stationary}); with backfire the cumulative
   spread is not submodular (Proposition~\ref{prop:nonsubmodular}).
 \end{enumerate}
 
 \textbf{Scope.} All results are obtained in simulation, on real and
 synthetic graph topologies, with dynamics that follow the model the
-controller assumes; we have no field data. The costate policy has no
-approximation guarantee for the coupled problem: the mean-field model is
-a closure, the lookahead objective is not concave, and the staged commit
-is a rounding heuristic. In the configuration we evaluate the lookahead is two
-rounds, so the costate reaches one hop, as the one-round spillover
-correction does. Adjoint methods, Frank--Wolfe and
-empirical-Bayes shrinkage are established tools; the contribution is
-their combination into a per-node score for a networked control problem
-with sign-changing externalities and a discrete per-round budget, the
-terminal value that connects it to an indexable per-node problem, and a
-measured account of where it works and where it does not. Limits are
-listed in Section~\ref{sec:limits}.
+controller assumes and with every trial observed; we have no field data.
+The exactness concerns two rounds under the parameters given to the
+planner; later rounds are handled by a heuristic terminal value, and
+with backfire the selection rule has no guarantee. Greedy selection
+under a knapsack constraint and empirical-Bayes shrinkage are
+established tools, and forward--backward optimisation of spreading on
+graphs is known for progressive models~\cite{lokhov2017optimal}. What is
+new here is the exact, multilinear two-round objective for a
+non-progressive process with sign-changing influence, the closed-form
+interaction it yields, and a measured account of where planning with it
+helps and where it does not. Limits are listed in
+Section~\ref{sec:limits}.
 
 The paper is organised as follows. Section~\ref{sec:related} reviews
 related work. Section~\ref{sec:theory} defines the model and the control
 problem and states the properties used in the design.
-Section~\ref{sec:costate} describes the costate index policy and
-Section~\ref{sec:baselines} the baselines. Section~\ref{sec:setup}
-describes the experimental design, Section~\ref{sec:results} reports the
-results, Section~\ref{sec:discussion} discusses implications and
-limitations, and Section~\ref{sec:conclusion} concludes.
-Appendix~\ref{sec:index} derives the closed-form index.
+Section~\ref{sec:twostep} derives the two-round objective and the
+policy, and Section~\ref{sec:baselines} describes the baselines.
+Section~\ref{sec:setup} describes the experimental design,
+Section~\ref{sec:results} reports the results,
+Section~\ref{sec:discussion} discusses implications and limitations, and
+Section~\ref{sec:conclusion} concludes. Appendix~\ref{sec:index} derives
+the closed-form index.

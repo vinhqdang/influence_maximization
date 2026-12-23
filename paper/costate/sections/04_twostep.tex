@@ -1,0 +1,237 @@
+\section{Exact two-round planning}
+\label{sec:twostep}
+
+The policy is run once per round. It takes the observed state
+$s\in\{0,1\}^n$ and the current parameter estimates $\hat p^+_{uv}$,
+$\hat p^-_{uv}$ and $\hat q_v$ (Section~\ref{sec:learning}), and returns
+a set of CONVERT and MAINTAIN actions of total cost at most $B$. It
+chooses the set by its effect on the next two rounds, which this section
+shows can be computed exactly.
+
+\subsection{The two-round objective in closed form}
+\label{sec:exact}
+
+Each node has one admissible action in a round: CONVERT if it is
+inactive and MAINTAIN if it is active. Let $z_v\in[0,1]$ be the
+probability that this action is applied to $v$, independently across
+nodes; a set $Z\subseteq V$ of actions is the vertex $z=\mathbf 1_Z$. For
+a vector $x\in[0,1]^n$ write
+\begin{equation}
+\label{eq:products}
+\Pi^+_v(x)\eqdef\prod_{u\in N_{\mathrm{in}}(v)}(1-\hat p^+_{uv}x_u),\qquad
+\Pi^\pm_v(x)\eqdef\prod_{u\in N_{\mathrm{in}}(v)}(1-\hat r_{uv}x_u),
+\end{equation}
+with $\hat r_{uv}\eqdef\hat p^+_{uv}+\hat p^-_{uv}-\hat p^+_{uv}\hat p^-_{uv}$,
+and
+\begin{equation}
+\label{eq:survive}
+\phi_v(x)\eqdef1-\Pi^+_v(x),\qquad
+\sigma_v(x)\eqdef1-\Pi^+_v(x)+(1-\hat q_v)\,\Pi^\pm_v(x).
+\end{equation}
+Here $\hat r_{uv}$ is the probability that at least one of the two
+trials of an active in-neighbour $u$ succeeds. At a binary $x$,
+$\phi_v$ is the probability that an inactive node activates and
+$\sigma_v$ the probability that an active node stays active
+(Eq.~(\ref{eq:transition})): it is rescued, or it neither lapses nor is
+hit by a backfire trial. Let
+$\xi_v\eqdef\sigma_v(s)$ if $s_v=1$ and $\xi_v\eqdef\phi_v(s)$ if
+$s_v=0$ be the probability that $v$ is active in the next round without
+an action, and define
+\begin{align}
+\label{eq:x1}
+x^{(1)}_v(z)&\eqdef z_v+(1-z_v)\,\xi_v ,\\
+\label{eq:x2}
+x^{(2)}_v(z)&\eqdef x^{(1)}_v\,\sigma_v\big(x^{(1)}\big)
++\big(1-x^{(1)}_v\big)\,\phi_v\big(x^{(1)}\big)
+=1-\Pi^+_v\big(x^{(1)}\big)+x^{(1)}_v(1-\hat q_v)\,\Pi^\pm_v\big(x^{(1)}\big).
+\end{align}
+For reward weights $w_v>0$ (Section~\ref{sec:fairness-weights}) and
+terminal weights $\omega_v\ge0$ (Section~\ref{sec:terminal}) the
+two-round objective is
+\begin{equation}
+\label{eq:F}
+F(z)\eqdef\sum_v w_v\,x^{(1)}_v(z)+\gamma\sum_v\omega_v\,x^{(2)}_v(z).
+\end{equation}
+
+\begin{theorem}[Exact two-round objective]
+\label{thm:exact}
+Let the graph have no self-loops, and let the process follow
+Eq.~(\ref{eq:transition}) with parameters $\hat p^+,\hat p^-,\hat q$
+from the observed state $s$. Apply the admissible action to each node
+$v$ independently with probability $z_v$ in the first round and no
+action in the second. Then the states of the nodes after the first
+round are independent, $v$ is active after one round with probability
+$x^{(1)}_v(z)$ and after two rounds with probability $x^{(2)}_v(z)$, and
+\begin{equation}
+F(z)=\mathbb E\Big[\sum_v w_v\mathbf 1\{v\in A_1\}
++\gamma\sum_v\omega_v\mathbf 1\{v\in A_2\}\Big].
+\end{equation}
+$F$ and all its partial derivatives are computed in $O(n+|E|)$
+arithmetic operations.
+\end{theorem}
+\begin{proof}
+Given $s$, whether $v$ is active after the first round is a function of
+the coin that decides its action, its recovery trial and the trials on
+its incoming edges. These sets of random variables are disjoint for
+different nodes, so the indicators $a_v\eqdef\mathbf 1\{v\in A_1\}$ are
+independent, with $\mathbb E a_v=z_v+(1-z_v)\xi_v$. In the second round,
+by Eq.~(\ref{eq:transition}),
+\begin{equation*}
+\mathbb P(v\in A_2\mid A_1)=1-\prod_{u\in N_{\mathrm{in}}(v)}(1-\hat p^+_{uv}a_u)
++a_v(1-\hat q_v)\prod_{u\in N_{\mathrm{in}}(v)}(1-\hat p^+_{uv}a_u)(1-\hat p^-_{uv}a_u).
+\end{equation*}
+Since $a_u^2=a_u$, $(1-\hat p^+_{uv}a_u)(1-\hat p^-_{uv}a_u)=1-\hat
+r_{uv}a_u$. Each product is over distinct independent indicators, none
+of which is $a_v$ because $v\notin N_{\mathrm{in}}(v)$, so taking
+expectations factor by factor gives Eq.~(\ref{eq:x2}). The cost is that
+of the products in Eq.~(\ref{eq:products}); the derivatives are given in
+Corollary~\ref{cor:gain}.
+\end{proof}
+
+The individual-based mean-field
+closure~\cite{vanmieghem2009virus,gomez2010discrete} is usually applied
+to each product separately, which gives
+$(1-\hat p^+_{uv}x_u)(1-\hat p^-_{uv}x_u)$ in place of $1-\hat
+r_{uv}x_u$ and underestimates the factor by $\hat p^+_{uv}\hat
+p^-_{uv}\,x_u(1-x_u)$, because it treats the two trials of one neighbour
+as trials of two independent copies of it. With the joint product the
+closure is exact for two rounds. It is not exact for three: after two
+rounds the states of nodes that share an in-neighbour are correlated.
+The statement is about the process with the parameters given to the
+planner; with estimated parameters $F$ is the exact expectation under
+the estimates.
+
+\begin{corollary}[Gradients are marginal gains]
+\label{cor:gain}
+$F$ is affine in each coordinate $z_v$. Consequently
+$\partial F/\partial z_v=F(z_{-v},1)-F(z_{-v},0)$, and for a set $Z$ and
+$v\notin Z$
+\begin{equation}
+\label{eq:gain}
+\Delta_v(Z)\eqdef F(Z\cup\{v\})-F(Z)=(1-\xi_v)\,g_v\big(x^{(1)}(\mathbf 1_Z)\big),
+\end{equation}
+where, with all functions evaluated at $x=x^{(1)}$,
+\begin{equation}
+\label{eq:g}
+g_v\eqdef\frac{\partial F}{\partial x^{(1)}_v}
+=w_v+\gamma\,\omega_v(1-\hat q_v)\Pi^\pm_v
++\gamma\sum_{j\in N_{\mathrm{out}}(v)}\omega_j\Big[\hat p^+_{vj}\,\Pi^+_{j\setminus v}
+-x_j(1-\hat q_j)\,\hat r_{vj}\,\Pi^\pm_{j\setminus v}\Big],
+\end{equation}
+and $\Pi_{j\setminus v}$ denotes the product without the factor of $v$.
+\end{corollary}
+\begin{proof}
+$x^{(1)}_v$ is affine in $z_v$ and does not depend on the other
+coordinates. In Eq.~(\ref{eq:x2}) each product is affine in each
+$x^{(1)}_u$, $u\in N_{\mathrm{in}}(v)$, and is multiplied at most by
+$x^{(1)}_v$, a different coordinate. So $F$ is multilinear in $x^{(1)}$
+and in $z$. An affine function of one variable has a constant
+derivative, equal to its increment over $[0,1]$; Eq.~(\ref{eq:g}) follows
+by differentiating Eqs.~(\ref{eq:x1})--(\ref{eq:F}).
+\end{proof}
+
+The gain of an action is the value of the node being active in the next
+round, $g_v$, times the probability $1-\xi_v$ that the action changes
+the outcome. The value $g_v$ has three parts: the immediate reward; the
+value of $v$ staying active one round longer; and the effect on each
+out-neighbour, which is positive through the positive trial and
+negative, for an out-neighbour that is likely to be active, through the
+backfire trial. The sign of the last part is the sign of the local
+response of Proposition~\ref{prop:local}. One evaluation of
+Eq.~(\ref{eq:g}) gives the exact gains of all $n$ candidate actions at
+the cost of two passes over the arcs; no sampling is involved.
+
+\subsection{When actions are substitutes and when they are complements}
+\label{sec:interaction}
+
+Because $F$ is multilinear, the interaction of two actions is a mixed
+partial derivative: for $u\ne v$ outside $Z$,
+\begin{equation}
+\label{eq:second-difference}
+F(Z\cup\{u,v\})-F(Z\cup\{u\})-F(Z\cup\{v\})+F(Z)
+=(1-\xi_u)(1-\xi_v)\,\frac{\partial^2F}{\partial x^{(1)}_u\,\partial x^{(1)}_v}\Big|_{x^{(1)}(\mathbf 1_Z)}.
+\end{equation}
+
+\begin{proposition}[Interaction of two actions]
+\label{prop:interaction}
+For $u\ne v$,
+\begin{equation}
+\label{eq:mixed}
+\begin{split}
+\frac{1}{\gamma}\frac{\partial^2F}{\partial x_u\,\partial x_v}
+={}&-\omega_v(1-\hat q_v)\,\hat r_{uv}\,\Pi^\pm_{v\setminus u}\,\mathbf 1\{u\to v\}
+-\omega_u(1-\hat q_u)\,\hat r_{vu}\,\Pi^\pm_{u\setminus v}\,\mathbf 1\{v\to u\}\\
+&+\sum_{j:\,u,v\in N_{\mathrm{in}}(j)}\omega_j\Big[x_j(1-\hat q_j)\,\hat r_{uj}\hat r_{vj}\,\Pi^\pm_{j\setminus uv}
+-\hat p^+_{uj}\hat p^+_{vj}\,\Pi^+_{j\setminus uv}\Big].
+\end{split}
+\end{equation}
+\begin{enumerate}
+\item If $\hat p^-\equiv0$, every term is non-positive and every
+$g_v$ is non-negative: the set function $Z\mapsto F(\mathbf 1_Z)$ is
+monotone and submodular.
+\item If $\hat p^->0$, the term of a common out-neighbour $j$ is positive
+if and only if
+$x_j(1-\hat q_j)\,\hat r_{uj}\hat r_{vj}\,\Pi^\pm_{j\setminus uv}>\hat
+p^+_{uj}\hat p^+_{vj}\,\Pi^+_{j\setminus uv}$. In particular $F$ is not
+submodular in general.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Write $F=\sum_j[w_jx_j+\gamma\omega_jh_j(x)]$ with
+$h_j=1-\Pi^+_j+x_j(1-\hat q_j)\Pi^\pm_j$ and differentiate twice; $h_j$
+depends on $x_u$ and $x_v$ only if $j\in\{u,v\}$ and the other node is
+an in-neighbour, or both are in-neighbours of $j$. For item~1, $\hat
+r=\hat p^+$ and $\Pi^\pm=\Pi^+$, so the bracket equals $-\hat
+p^+_{uj}\hat p^+_{vj}\Pi^+_{j\setminus uv}\,[1-x_j(1-\hat q_j)]\le0$, and
+the bracket of Eq.~(\ref{eq:g}) equals $\hat
+p^+_{vj}\Pi^+_{j\setminus v}[1-x_j(1-\hat q_j)]\ge0$. Non-positive mixed
+partials on the cube are non-positive second differences by
+Eq.~(\ref{eq:second-difference}). Item~2 is read off the bracket. For
+two nodes $u,v$ whose only arcs go to a common out-neighbour $j$ with
+$x_j=1$, $\hat p^+=0.1$, $\hat p^-=0.03$ and $\hat q_j=0.05$, the bracket
+is $0.95\cdot0.127^2-0.1^2=0.0053>0$.
+\end{proof}
+
+Two actions that share an out-neighbour are substitutes as far as
+activating it is concerned, since one successful positive trial is
+enough, and complements as far as backfire on an active out-neighbour is
+concerned, since a second backfiring neighbour does less additional harm
+than the first. An arc between the two nodes always makes them
+substitutes: an active in-neighbour can rescue the node that MAINTAIN
+would have held. All of these terms come from pairs of actions at
+distance at most two in the graph, so they are large exactly where
+neighbourhoods overlap. A ranking of the nodes that is computed once
+ignores them; Section~\ref{sec:results-design} measures what that costs.
+
+\begin{corollary}[Guarantee without backfire]
+\label{cor:greedy}
+Let $\hat p^-\equiv0$ and let $c_{\max}=\max(c_C,c_M)\le B$. The greedy
+rule that repeatedly adds the action with the largest $\Delta_v(Z)$ per
+unit cost among those that fit in the remaining budget returns a set
+$Z$ with
+\begin{equation}
+F(\mathbf 1_Z)\;\ge\;\Big(1-e^{-(1-c_{\max}/B)}\Big)\max_{Z':\,\mathrm{cost}(Z')\le B}F(\mathbf 1_{Z'}).
+\end{equation}
+\end{corollary}
+\begin{proof}
+By Proposition~\ref{prop:interaction}, $F$ is monotone submodular. Let
+$Z_i$ be the greedy set after $i$ additions and $C_i$ its cost, and
+consider the steps before the first time the best-ratio action does not
+fit. The standard argument for a knapsack constraint~\cite{khuller1999budgeted}
+gives $F^\star-F(Z_i)\le(1-c_i/B)\,(F^\star-F(Z_{i-1}))$ for the optimum
+$F^\star$, hence $F(Z_i)-F(\emptyset)\ge(1-e^{-C_i/B})(F^\star-F(\emptyset))$. If the greedy rule stops
+because no action has a positive gain, $Z_i$ is optimal by
+submodularity. Otherwise the best-ratio action does not fit at some
+step, at which point $C_i>B-c_{\max}$; later additions do not decrease
+$F$.
+\end{proof}
+With the costs and budgets of the experiments, $c_{\max}/B\le0.1$ and
+the factor is at least $0.59$. The factor cannot be improved beyond
+$1-1/e$ in polynomial time unless P${}={}$NP, by the reduction of
+Remark~\ref{thm:hardness} applied to $F$ from the all-inactive state:
+with edge probability 1 and $q=0$, converting set-nodes activates the
+covered element-nodes in the second round. The guarantee concerns the
+two-round objective under the planner's parameters at $\beta=0$. It says
+nothing about the value of the campaign, and with backfire the greedy
+rule has no guarantee; Section~\ref{sec:results-dp} measures the gap to
+the optimal policy on small instances.

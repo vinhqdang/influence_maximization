@@ -1,0 +1,212 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Distance to the exact optimum}
+\label{sec:results-dp}
+
+__TAB_dp__
+
+On the 80 instances where the optimal policy can be computed
+(Table~\ref{tab:dp}), E2 with the true parameters attains $99.93\%$ of
+the optimal value on average and $99.08\%$ in the worst instance. The
+per-node index policy attains $97.06\%$ and $86.71\%$, the index with
+spillover correction $96.01\%$ and $76.21\%$, the relaxation with staged
+rounding (CI) $96.49\%$ and $72.14\%$, and RG$_{16}$ $91.37\%$ and
+$80.97\%$. The paired difference between E2 and the index policy is
+$2.87$ percentage points (95\% interval over instances $[2.01,3.73]$).
+
+Three rows of the table separate the sources of this result. First, a
+policy that maximises the two-round objective $F$ by enumeration, with
+the fixed-point terminal value, attains $99.91\%$ ($99.09\%$ at worst):
+on these instances the two-round objective with the per-node terminal
+value is an almost lossless substitute for the six-round problem.
+Second, E2 with the same terminal value matches the enumeration on 77 of
+the 80 instances and differs by at most $0.002$ points on the others, so
+the two greedy passes find the maximiser of $F$ here. Third, either pass
+alone does not: the ratio pass attains $96.31\%$ and $72.14\%$ at worst,
+and the gain pass $97.89\%$ and $91.08\%$. The worst instance of the
+ratio pass is a six-node star with $B=5$ in which a MAINTAIN action with
+a gain per unit cost of $0.750$ is taken before the CONVERT action with
+$0.741$ that the optimal policy takes and that then no longer fits; it
+is also the worst instance of CI, which rounds by ratio. The
+finite-horizon terminal value adds $0.02$ points ($[0.01,0.04]$) to the
+fixed-point one. These instances have six to eight nodes, a budget of
+one CONVERT action and known parameters; they test the planning step,
+not learning, and they are part of the development data.
+
+\subsection{Held-out validation}
+\label{sec:results-validation}
+
+__TAB_validation__
+
+__TAB_runtime__
+
+Table~\ref{tab:validation} gives the comparison on the 80 held-out
+jobs. E2, which learns the parameters, is $0.44\%$ above RG$_{64}$,
+which knows them (interval over the five graph means $[0.15,0.73]$); the
+two are equivalent within $\pm1\%$ (two one-sided tests, $p=0.003$). It
+is $1.56\%$ above RG$_{16}$ ($[1.38,1.75]$) and $1.97\%$ above RG$_{16}$
+run on the same estimates ($[1.77,2.17]$). With the true parameters E2
+is $1.00\%$ above RG$_{64}$ ($[0.62,1.38]$).
+
+Against the planners of its own kind the picture is mixed. E2 is $1.91\%$
+above Index+S with the same learning at the job level ($[1.20,2.63]$),
+but the interval over graph means is $[-2.41,6.24]$: the difference is
+$8.6\%$ on WS $r=0.01$ and within $1\%$ on the other four graphs. Against
+CI with the same learning the difference is $0.13\%$ ($[-0.17,0.44]$
+over graphs). E2 does not spread further than the relaxation heuristic
+it replaces.
+
+A run of 31 decisions on these 500-node graphs took $0.65$\,s for E2,
+$0.41$\,s for CI, $0.29$\,s for Index+S and $5.4$\,s for RG$_{16}$ on
+the same estimates, measured in one batch (Table~\ref{tab:runtime}).
+The stored RG$_{16}$ and RG$_{64}$ runs took $6.0$\,s and $23.4$\,s in
+an earlier batch on the same machine, so E2 needs roughly one thirtieth
+of the time of the planner it is equivalent to; the ratio is
+approximate.
+
+\subsection{All 19 graphs}
+\label{sec:results-allgraphs}
+
+__TAB_allgraphs__
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig_e2_gap_by_graph.pdf}
+\caption{Paired gap in spread of E2, percent, against RG$_{16}$,
+RG$_{64}$ (where stored) and Index+S with the same learning, per graph,
+both trial sets pooled, with 95\% $t$-intervals over jobs.}
+\label{fig:gap}
+\end{figure}
+
+Table~\ref{tab:allgraphs} and Fig.~\ref{fig:gap} give the per-graph
+gaps. Over the 19 graphs E2 is $1.28\%$ above RG$_{16}$ (interval over
+graphs $[0.86,1.70]$); it is ahead on 17 graphs and significantly so on
+14. Over the nine graphs with a stored RG$_{64}$ run it is $0.19\%$
+behind ($[-0.62,0.25]$) and equivalent within $\pm1\%$ ($p=0.001$). The
+average hides a pattern: E2 is ahead of RG$_{64}$ on the main benchmark
+and \texttt{large\_sbm}, level on two other synthetic graphs, and behind
+by $0.3$--$0.6\%$ on the three ego-Facebook graphs and the email network
+and by $1.1\%$ on the 60-node \texttt{small\_sbm}. On the eight graphs
+with held-out trials the gap to RG$_{64}$ is $-0.38\%$
+($[-0.94,0.18]$, $p=0.018$) and the gap to RG$_{16}$ is $+0.79\%$
+($[-0.04,1.62]$). With the true parameters E2 is $1.99\%$ above
+RG$_{16}$ on average and above RG$_{64}$ on the nine graphs by $0.80\%$
+($[0.53,1.08]$); what E2 loses to RG$_{64}$ on the dense real graphs it
+loses to learning.
+
+Against Index+S with the same learning, E2 is $0.85\%$ ahead on average,
+with an interval over graphs of $[-0.24,1.93]$. The gain is $8.8\%$ on
+WS $r=0.01$ and $4.5\%$ on ca-GrQc, between $0.6$ and $1.0\%$ on five
+other graphs, and within $\pm0.5\%$ on eleven; on the 60-node
+\texttt{small\_sbm} E2 is $1.7\%$ behind. On the
+eight graphs with held-out trials, none of which is one of the two
+clustered graphs, the difference is $-0.03\%$ ($[-0.61,0.55]$). The
+large gain on WS $r=0.01$ is confirmed on held-out trials in
+Section~\ref{sec:results-validation}; the gain on ca-GrQc rests on eight
+development jobs. Against CI the difference over 19 graphs is $0.09\%$
+($[-0.07,0.25]$); CI is $0.65\%$ ahead on ca-GrQc.
+
+The minimum group reach of E2 is $1.31$ percentage points above that of
+RG$_{16}$ ($[1.18,1.45]$ over jobs), which uses no reward weights, and
+$0.35$ points above that of Index+S ($[0.19,0.51]$).
+
+\subsection{What each element contributes}
+\label{sec:results-design}
+
+__TAB_design__
+
+Table~\ref{tab:ablation} removes one element at a time. \emph{Learning}
+matters most: with independent $\mathrm{Beta}(1,1)$ estimates E2 loses
+$3.1\%$ over the 19 graphs ($[2.2,4.1]$). The two pieces of structure in
+the pooling add $0.30\%$ over global pooling ($[0.03,0.57]$) on the 19
+graphs and nothing on the five synthetic validation graphs, where edge
+probabilities do not depend on degree. \emph{Recomputing the gains}
+after each selection adds $0.87\%$ on average ($[-0.12,1.86]$ over
+graphs), again concentrated: $7.2\%$ on WS $r=0.01$, $5.3\%$ on ca-GrQc,
+$1.5\%$ on WS $r=0.2$, less than $1\%$ elsewhere, and $-2.0\%$ on
+\texttt{small\_sbm}, where the static ranking is better. The chosen set
+differs from the statically ranked one in $83\%$ of the decisions.
+\emph{The second greedy pass} decides $1.9\%$ of the decisions on these
+graphs, where the budget is 10 to 40 times the cost of a CONVERT action,
+and has no measurable effect on the spread; its role is the small-budget
+case of Section~\ref{sec:results-dp}. \emph{The exact objective with
+greedy selection}, compared with the relaxation and staged rounding of
+CI, changes the spread by $0.09\%$.
+
+__TAB_structure__
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/fig_e2_structure.pdf}
+\caption{Loss from not recomputing gains, one point per graph. Horizontal
+axis: mean relative deficit in the two-round objective $F$ of the
+statically ranked set, as computed by the planner. Vertical axis:
+realised gap in spread between E2 and E2-static, percent.}
+\label{fig:structure}
+\end{figure}
+
+\textbf{When do interactions matter?} Proposition~\ref{prop:interaction}
+locates the interactions in pairs of actions at distance at most two.
+Table~\ref{tab:structure} and Fig.~\ref{fig:structure} relate the
+realised loss from a static ranking to three structural measures and to
+the loss the planner itself predicts, the deficit in $F$ of the
+statically ranked set. The predicted deficit separates the two graphs
+with a large realised loss ($2.4$--$2.6\%$ against at most $1.3\%$
+elsewhere), and its Pearson correlation with the realised loss is
+$0.88$. That correlation is carried by those two graphs: the rank
+correlation is $0.33$ ($p=0.17$), and among the other 17 graphs the
+realised differences are within about $\pm2\%$ and are not ordered by
+the prediction. Clustering alone does not identify the two graphs
+either: three ego-Facebook graphs have the same clustering coefficient
+(about $0.55$) and no loss, and they differ from WS $r=0.01$ and ca-GrQc
+by a mean in-degree of 18 to 29 instead of 6. What the data support is
+therefore limited: a static ranking failed on the two graphs that are
+both sparse and clustered, and the planner's own deficit flags them; we
+have two such graphs and no controlled experiment that varies clustering
+and degree separately.
+
+\subsection{Harder parameter regimes}
+\label{sec:results-stress}
+
+__TAB_stress__
+
+Table~\ref{tab:stress} repeats the comparison under three parameter
+regimes on ER and WS $r=0.01$. With heterogeneous lapse rates and with
+weighted-cascade probabilities E2 is not distinguishable from RG$_{64}$
+at the job level ($+0.38\%$, $[-0.12,0.88]$, and $+0.14\%$,
+$[-0.10,0.38]$). With heterogeneous edge probabilities and lapse rates
+together it is $1.62\%$ behind ($[-2.06,-1.18]$), while with the true
+parameters it is $1.02\%$ ahead ($[0.53,1.52]$): pooling within
+in-degree bins cannot represent a two-point mixture of edge
+probabilities at equal degree. E2 is $2.6$--$4.4\%$ above Index+S in all
+three regimes, a job-level average over a graph where the difference is
+large and one where it is small.
+
+\subsection{Runtime scaling}
+\label{sec:results-scaling}
+
+__TAB_scaling__
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\linewidth]{figures/fig_e2_scaling.pdf}
+\caption{Seconds per decision, including the computation of the
+estimates, on Barab\'asi--Albert graphs with a budget of $n/20$ (median
+of five decisions).}
+\label{fig:scaling}
+\end{figure}
+
+On Barab\'asi--Albert graphs with a budget proportional to $n$
+(Table~\ref{tab:scaling}, Fig.~\ref{fig:scaling}) a decision of E2,
+including the computation of the estimates, takes $0.24$\,s at
+$n=10^4$ and $4.1$\,s at $n=10^5$ (600{,}000 arcs, budget 5{,}000), with
+a fitted exponent of $1.21$ over $10^3\le n\le10^5$; Index+S takes
+$2.5$\,s with an exponent of $1.17$. Of the $4.1$\,s, $1.7$\,s is the
+estimation step, which the two policies share, and $2.5$\,s the
+planner. With the budget fixed at 100 the decision takes $2.6$\,s at
+$n=10^5$. These times are for the local updates of
+Section~\ref{sec:terminal}; recomputing all gains after every selection
+took $9.4$\,s at $n=3\times10^4$ and about $125$\,s at $n=10^5$. The
+exponents are fitted to five sizes of one graph family in an
+interpreted implementation and should be read as rough.

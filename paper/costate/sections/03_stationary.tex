@@ -1,0 +1,29 @@
+The non-monotonicity concerns deactivation only. Let
+$a(m)\eqdef1-(1-p)^m$ be the activation probability of an inactive node
+with $m$ active in-neighbours. A node whose neighbourhood is frozen at
+$m$ active in-neighbours is a two-state chain that is active in the long
+run with probability $\pi(m)\eqdef a(m)/(a(m)+f(m))$.
+
+\begin{proposition}[Monotone stationary response]
+\label{prop:stationary}
+For $0<p<1$, $\beta\in[0,1)$ and $0<q\le1$, $\pi(m)$ is strictly
+increasing in $m\ge0$.
+\end{proposition}
+\begin{proof}
+Let $\rho\eqdef(1-p)^m\in(0,1]$ and $k\eqdef L_\beta/L_1\ge0$, so that
+$(1-\beta p)^m=\rho^k$, $a=1-\rho$ and $f=\rho\,[1-(1-q)\rho^k]$. For
+$\rho<1$,
+\begin{equation*}
+\frac{d}{d\rho}\,\frac{f}{a}
+=\frac{1-(1-q)\,\rho^k\,[1+k(1-\rho)]}{(1-\rho)^2} .
+\end{equation*}
+Since $\rho^{-k}=e^{-k\ln\rho}\ge1-k\ln\rho\ge1+k(1-\rho)$, the numerator
+is at least $q>0$. So $f/a$ increases in $\rho$, and $\rho$ decreases in
+$m$; hence $f/a$ decreases in $m$ and $\pi=1/(1+f/a)$ increases, with
+$\pi(0)=0$.
+\end{proof}
+A few active neighbours make an active node more likely to switch off,
+but they make an inactive node more likely to switch on by more: the
+short-run effect of an active neighbour on an active node can be
+negative while its long-run effect, with the neighbourhood held fixed,
+is never negative. Since $m$ is an integer on a graph, the condition of item~1, which

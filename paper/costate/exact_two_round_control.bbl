@@ -1,6 +1,6 @@
 %% BioMed_Central_Bib_Style_v1.01
 
-\begin{thebibliography}{60}
+\begin{thebibliography}{62}
 % BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
 \ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
 \ifx \binits  \undefined \def \binits#1{#1}\fi
@@ -374,6 +374,21 @@ In: \bbtitle{Proceedings of the 2011 SIAM International Conference on Data
 \endbibitem
 
 %%% 23
+\bibitem[\protect\citeauthoryear{Lokhov and Saad}{2017}]{lokhov2017optimal}
+\begin{barticle}
+\bauthor{\bsnm{Lokhov}, \binits{A.Y.}},
+\bauthor{\bsnm{Saad}, \binits{D.}}:
+\batitle{Optimal deployment of resources for maximizing impact in spreading
+  processes}.
+\bjtitle{Proceedings of the National Academy of Sciences}
+\bvolume{114}(\bissue{39}),
+\bfpage{8138}--\blpage{8146}
+(\byear{2017})
+\doiurl{10.1073/pnas.1614694114}
+\end{barticle}
+\endbibitem
+
+%%% 24
 \bibitem[\protect\citeauthoryear{Feige}{1998}]{feige1998threshold}
 \begin{botherref}
 \oauthor{\bsnm{Feige}, \binits{U.}}:
@@ -384,7 +399,7 @@ Journal of the ACM
 \end{botherref}
 \endbibitem
 
-%%% 24
+%%% 25
 \bibitem[\protect\citeauthoryear{Chan and Ning}{2015}]{chan2015influence}
 \begin{botherref}
 \oauthor{\bsnm{Chan}, \binits{H.-L.}},
@@ -395,7 +410,7 @@ arXiv preprint arXiv:1504.00427
 \end{botherref}
 \endbibitem
 
-%%% 25
+%%% 26
 \bibitem[\protect\citeauthoryear{Golnari et~al.}{2015}]{golnari2014revisiting}
 \begin{bchapter}
 \bauthor{\bsnm{Golnari}, \binits{G.}},
@@ -410,7 +425,7 @@ In: \bbtitle{Proceedings of the 31st Conference on Uncertainty in Artificial
 \end{bchapter}
 \endbibitem
 
-%%% 26
+%%% 27
 \bibitem[\protect\citeauthoryear{Lu et~al.}{2015}]{lu2015competition}
 \begin{bchapter}
 \bauthor{\bsnm{Lu}, \binits{Z.}},
@@ -424,7 +439,7 @@ vol. \bseriesno{9}
 \end{bchapter}
 \endbibitem
 
-%%% 27
+%%% 28
 \bibitem[\protect\citeauthoryear{He and Kempe}{2016}]{he2016robust}
 \begin{bchapter}
 \bauthor{\bsnm{He}, \binits{X.}},
@@ -437,7 +452,7 @@ pp. \bfpage{885}--\blpage{894}
 \end{bchapter}
 \endbibitem
 
-%%% 28
+%%% 29
 \bibitem[\protect\citeauthoryear{Vaswani et~al.}{2015}]{vaswani2015influence}
 \begin{botherref}
 \oauthor{\bsnm{Vaswani}, \binits{S.}},
@@ -449,7 +464,7 @@ arXiv preprint arXiv:1503.00024
 \end{botherref}
 \endbibitem
 
-%%% 29
+%%% 30
 \bibitem[\protect\citeauthoryear{Wen et~al.}{2017}]{wen2017online}
 \begin{bchapter}
 \bauthor{\bsnm{Wen}, \binits{Z.}},
@@ -463,7 +478,7 @@ In: \bbtitle{Advances in Neural Information Processing Systems 30 (NeurIPS)}
 \end{bchapter}
 \endbibitem
 
-%%% 30
+%%% 31
 \bibitem[\protect\citeauthoryear{Yadav et~al.}{2016}]{yadav2016using}
 \begin{bchapter}
 \bauthor{\bsnm{Yadav}, \binits{A.}},
@@ -481,7 +496,7 @@ pp. \bfpage{740}--\blpage{748}
 \end{bchapter}
 \endbibitem
 
-%%% 31
+%%% 32
 \bibitem[\protect\citeauthoryear{Wilder et~al.}{2018}]{wilder2018end}
 \begin{bchapter}
 \bauthor{\bsnm{Wilder}, \binits{B.}},
@@ -501,7 +516,7 @@ pp. \bfpage{1414}--\blpage{1422}
 \end{bchapter}
 \endbibitem
 
-%%% 32
+%%% 33
 \bibitem[\protect\citeauthoryear{Tsang et~al.}{2019}]{tsang2019group}
 \begin{bchapter}
 \bauthor{\bsnm{Tsang}, \binits{A.}},
@@ -516,7 +531,7 @@ In: \bbtitle{Proceedings of the 28th International Joint Conference on
 \end{bchapter}
 \endbibitem
 
-%%% 33
+%%% 34
 \bibitem[\protect\citeauthoryear{Fish et~al.}{2019}]{fish2019gaps}
 \begin{bchapter}
 \bauthor{\bsnm{Fish}, \binits{B.}},
@@ -531,7 +546,7 @@ In: \bbtitle{Proceedings of the 2019 World Wide Web Conference (WWW)}
 \end{bchapter}
 \endbibitem
 
-%%% 34
+%%% 35
 \bibitem[\protect\citeauthoryear{Becker et~al.}{2021}]{becker2021fairness}
 \begin{botherref}
 \oauthor{\bsnm{Becker}, \binits{R.}},
@@ -545,7 +560,7 @@ Journal of Artificial Intelligence Research
 \end{botherref}
 \endbibitem
 
-%%% 35
+%%% 36
 \bibitem[\protect\citeauthoryear{Rahmattalabi
   et~al.}{2021}]{rahmattalabi2021fair}
 \begin{bchapter}
@@ -563,7 +578,7 @@ In: \bbtitle{Proceedings of the 35th AAAI Conference on Artificial Intelligence
 \end{bchapter}
 \endbibitem
 
-%%% 36
+%%% 37
 \bibitem[\protect\citeauthoryear{Guilbeault and
   Centola}{2021}]{guilbeault2021topological}
 \begin{barticle}
@@ -579,7 +594,7 @@ In: \bbtitle{Proceedings of the 35th AAAI Conference on Artificial Intelligence
 \end{barticle}
 \endbibitem
 
-%%% 37
+%%% 38
 \bibitem[\protect\citeauthoryear{Bharathi
   et~al.}{2007}]{bharathi2007competitive}
 \begin{bchapter}
@@ -593,7 +608,7 @@ In: \bbtitle{Proceedings of the 3rd International Workshop on Internet and
 \end{bchapter}
 \endbibitem
 
-%%% 38
+%%% 39
 \bibitem[\protect\citeauthoryear{He et~al.}{2012}]{he2012influence}
 \begin{bchapter}
 \bauthor{\bsnm{He}, \binits{X.}},
@@ -608,7 +623,7 @@ In: \bbtitle{Proceedings of the 2012 SIAM International Conference on Data
 \end{bchapter}
 \endbibitem
 
-%%% 39
+%%% 40
 \bibitem[\protect\citeauthoryear{Van~Mieghem
   et~al.}{2009}]{vanmieghem2009virus}
 \begin{barticle}
@@ -624,7 +639,7 @@ In: \bbtitle{Proceedings of the 2012 SIAM International Conference on Data
 \end{barticle}
 \endbibitem
 
-%%% 40
+%%% 41
 \bibitem[\protect\citeauthoryear{G{\'o}mez et~al.}{2010}]{gomez2010discrete}
 \begin{barticle}
 \bauthor{\bsnm{G{\'o}mez}, \binits{S.}},
@@ -642,7 +657,7 @@ In: \bbtitle{Proceedings of the 2012 SIAM International Conference on Data
 \end{barticle}
 \endbibitem
 
-%%% 41
+%%% 42
 \bibitem[\protect\citeauthoryear{Gleeson}{2013}]{gleeson2013binary}
 \begin{barticle}
 \bauthor{\bsnm{Gleeson}, \binits{J.P.}}:
@@ -656,7 +671,7 @@ In: \bbtitle{Proceedings of the 2012 SIAM International Conference on Data
 \end{barticle}
 \endbibitem
 
-%%% 42
+%%% 43
 \bibitem[\protect\citeauthoryear{Hill et~al.}{2010}]{hill2010infectious}
 \begin{barticle}
 \bauthor{\bsnm{Hill}, \binits{A.L.}},
@@ -672,7 +687,7 @@ In: \bbtitle{Proceedings of the 2012 SIAM International Conference on Data
 \end{barticle}
 \endbibitem
 
-%%% 43
+%%% 44
 \bibitem[\protect\citeauthoryear{Lenhart and
   Workman}{2007}]{lenhart2007optimal}
 \begin{bbook}
@@ -685,7 +700,7 @@ In: \bbtitle{Proceedings of the 2012 SIAM International Conference on Data
 \end{bbook}
 \endbibitem
 
-%%% 44
+%%% 45
 \bibitem[\protect\citeauthoryear{Nowzari et~al.}{2016}]{nowzari2016analysis}
 \begin{barticle}
 \bauthor{\bsnm{Nowzari}, \binits{C.}},
@@ -701,7 +716,7 @@ In: \bbtitle{Proceedings of the 2012 SIAM International Conference on Data
 \end{barticle}
 \endbibitem
 
-%%% 45
+%%% 46
 \bibitem[\protect\citeauthoryear{Kandhway and Kuri}{2017}]{kandhway2017using}
 \begin{barticle}
 \bauthor{\bsnm{Kandhway}, \binits{K.}},
@@ -716,7 +731,23 @@ In: \bbtitle{Proceedings of the 2012 SIAM International Conference on Data
 \end{barticle}
 \endbibitem
 
-%%% 46
+%%% 47
+\bibitem[\protect\citeauthoryear{Tang et~al.}{2017}]{tang2017hop}
+\begin{bchapter}
+\bauthor{\bsnm{Tang}, \binits{J.}},
+\bauthor{\bsnm{Tang}, \binits{X.}},
+\bauthor{\bsnm{Yuan}, \binits{J.}}:
+\bctitle{Influence maximization meets efficiency and effectiveness: A hop-based
+  approach}.
+In: \bbtitle{Proceedings of the 2017 IEEE/ACM International Conference on
+  Advances in Social Networks Analysis and Mining (ASONAM)},
+pp. \bfpage{64}--\blpage{71}
+(\byear{2017}).
+\doiurl{10.1145/3110025.3110041}
+\end{bchapter}
+\endbibitem
+
+%%% 48
 \bibitem[\protect\citeauthoryear{Gast and Narasimha}{2025}]{gast2025model}
 \begin{bchapter}
 \bauthor{\bsnm{Gast}, \binits{N.}},
@@ -730,7 +761,7 @@ pp. \bfpage{2326}--\blpage{2361}
 \end{bchapter}
 \endbibitem
 
-%%% 47
+%%% 49
 \bibitem[\protect\citeauthoryear{Mayne et~al.}{2000}]{mayne2000constrained}
 \begin{barticle}
 \bauthor{\bsnm{Mayne}, \binits{D.Q.}},
@@ -746,7 +777,7 @@ pp. \bfpage{2326}--\blpage{2361}
 \end{barticle}
 \endbibitem
 
-%%% 48
+%%% 50
 \bibitem[\protect\citeauthoryear{C{\u{a}}linescu
   et~al.}{2011}]{calinescu2011maximizing}
 \begin{barticle}
@@ -764,7 +795,7 @@ pp. \bfpage{2326}--\blpage{2361}
 \end{barticle}
 \endbibitem
 
-%%% 49
+%%% 51
 \bibitem[\protect\citeauthoryear{Bian et~al.}{2017}]{bian2017guaranteed}
 \begin{bchapter}
 \bauthor{\bsnm{Bian}, \binits{A.A.}},
@@ -782,7 +813,7 @@ pp. \bfpage{111}--\blpage{120}
 \end{bchapter}
 \endbibitem
 
-%%% 50
+%%% 52
 \bibitem[\protect\citeauthoryear{Akbarzadeh and
   Mahajan}{2022}]{akbarzadeh2022conditions}
 \begin{barticle}
@@ -798,43 +829,19 @@ pp. \bfpage{111}--\blpage{120}
 \end{barticle}
 \endbibitem
 
-%%% 51
-\bibitem[\protect\citeauthoryear{Frank and Wolfe}{1956}]{frank1956algorithm}
-\begin{barticle}
-\bauthor{\bsnm{Frank}, \binits{M.}},
-\bauthor{\bsnm{Wolfe}, \binits{P.}}:
-\batitle{An algorithm for quadratic programming}.
-\bjtitle{Naval Research Logistics Quarterly}
-\bvolume{3}(\bissue{1--2}),
-\bfpage{95}--\blpage{110}
-(\byear{1956})
-\doiurl{10.1002/nav.3800030109}
-\end{barticle}
-\endbibitem
-
-%%% 52
-\bibitem[\protect\citeauthoryear{Jaggi}{2013}]{jaggi2013revisiting}
-\begin{bchapter}
-\bauthor{\bsnm{Jaggi}, \binits{M.}}:
-\bctitle{Revisiting {F}rank--{W}olfe: Projection-free sparse convex
-  optimization}.
-In: \bbtitle{Proceedings of the 30th International Conference on Machine
-  Learning}.
-\bsertitle{Proceedings of Machine Learning Research},
-vol. \bseriesno{28},
-pp. \bfpage{427}--\blpage{435}
-(\byear{2013})
-\end{bchapter}
-\endbibitem
-
 %%% 53
-\bibitem[\protect\citeauthoryear{Lacoste-Julien}{2016}]{lacostejulien2016convergence}
-\begin{botherref}
-\oauthor{\bsnm{Lacoste-Julien}, \binits{S.}}:
-Convergence rate of {F}rank--{W}olfe for non-convex objectives.
-arXiv:1607.00345
-(2016)
-\end{botherref}
+\bibitem[\protect\citeauthoryear{Khuller et~al.}{1999}]{khuller1999budgeted}
+\begin{barticle}
+\bauthor{\bsnm{Khuller}, \binits{S.}},
+\bauthor{\bsnm{Moss}, \binits{A.}},
+\bauthor{\bsnm{Naor}, \binits{J.}}:
+\batitle{The budgeted maximum coverage problem}.
+\bjtitle{Information Processing Letters}
+\bvolume{70}(\bissue{1}),
+\bfpage{39}--\blpage{45}
+(\byear{1999})
+\doiurl{10.1016/S0020-0190(99)00031-9}
+\end{barticle}
 \endbibitem
 
 %%% 54
@@ -852,6 +859,35 @@ arXiv:1607.00345
 \endbibitem
 
 %%% 55
+\bibitem[\protect\citeauthoryear{Frank and Wolfe}{1956}]{frank1956algorithm}
+\begin{barticle}
+\bauthor{\bsnm{Frank}, \binits{M.}},
+\bauthor{\bsnm{Wolfe}, \binits{P.}}:
+\batitle{An algorithm for quadratic programming}.
+\bjtitle{Naval Research Logistics Quarterly}
+\bvolume{3}(\bissue{1--2}),
+\bfpage{95}--\blpage{110}
+(\byear{1956})
+\doiurl{10.1002/nav.3800030109}
+\end{barticle}
+\endbibitem
+
+%%% 56
+\bibitem[\protect\citeauthoryear{Jaggi}{2013}]{jaggi2013revisiting}
+\begin{bchapter}
+\bauthor{\bsnm{Jaggi}, \binits{M.}}:
+\bctitle{Revisiting {F}rank--{W}olfe: Projection-free sparse convex
+  optimization}.
+In: \bbtitle{Proceedings of the 30th International Conference on Machine
+  Learning}.
+\bsertitle{Proceedings of Machine Learning Research},
+vol. \bseriesno{28},
+pp. \bfpage{427}--\blpage{435}
+(\byear{2013})
+\end{bchapter}
+\endbibitem
+
+%%% 57
 \bibitem[\protect\citeauthoryear{McAuley and
   Leskovec}{2012}]{mcauley2012learning}
 \begin{bchapter}
@@ -864,7 +900,7 @@ vol. \bseriesno{25}
 \end{bchapter}
 \endbibitem
 
-%%% 56
+%%% 58
 \bibitem[\protect\citeauthoryear{Leskovec et~al.}{2007}]{leskovec2007graph}
 \begin{barticle}
 \bauthor{\bsnm{Leskovec}, \binits{J.}},
@@ -879,7 +915,7 @@ vol. \bseriesno{25}
 \end{barticle}
 \endbibitem
 
-%%% 57
+%%% 59
 \bibitem[\protect\citeauthoryear{Yin et~al.}{2017}]{yin2017local}
 \begin{bchapter}
 \bauthor{\bsnm{Yin}, \binits{H.}},
@@ -895,7 +931,7 @@ pp. \bfpage{555}--\blpage{564}
 \end{bchapter}
 \endbibitem
 
-%%% 58
+%%% 60
 \bibitem[\protect\citeauthoryear{Leskovec and Krevl}{2014a}]{snap_egofacebook}
 \begin{botherref}
 \oauthor{\bsnm{Leskovec}, \binits{J.}},
@@ -907,7 +943,7 @@ Stanford Large Network Dataset Collection,
 \end{botherref}
 \endbibitem
 
-%%% 59
+%%% 61
 \bibitem[\protect\citeauthoryear{Leskovec and Krevl}{2014b}]{snap_emaileucore}
 \begin{botherref}
 \oauthor{\bsnm{Leskovec}, \binits{J.}},
@@ -919,7 +955,7 @@ Stanford Large Network Dataset Collection,
 \end{botherref}
 \endbibitem
 
-%%% 60
+%%% 62
 \bibitem[\protect\citeauthoryear{Leskovec and Krevl}{2014c}]{snap_cagrqc}
 \begin{botherref}
 \oauthor{\bsnm{Leskovec}, \binits{J.}},

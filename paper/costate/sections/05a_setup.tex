@@ -1,0 +1,140 @@
+\section{Baselines}
+\label{sec:baselines}
+
+\textbf{Per-node index policy (Index).} Each round, every node is
+treated as the two-state arm of Section~\ref{sec:index-short}, with
+natural transition probabilities $a_v=\phi_v(s)$ and $b_v=1-\sigma_v(s)$
+computed from the observed states of its in-neighbours and the current
+estimates, and reward weight $w_v$. Nodes are sorted by the closed-form
+index $\lambda^\star_v$ of Theorem~\ref{thm:indexability} and funded in
+that order, each node whose action still fits in the remaining budget
+being selected. This is the Lagrangian index template of Killian et
+al.~\cite{killian2021beyond} with arms whose transition probabilities
+are recomputed every round from a network model. It costs
+$O(|E|+n\log n)$ per round.
+
+\textbf{Index with spillover correction (Index+S).} The index sees no
+value in a node whose main effect is on its neighbours. Let
+$\Delta_{vj}$ be the change in the probability that out-neighbour $j$ is
+active in the next round when $v$ is active rather than inactive, with
+the other in-neighbours of $j$ at their observed states. Index+S
+replaces the reward weight by
+\begin{equation}
+\label{eq:spill}
+w^{\mathrm{eff}}_v=\max\Big\{0,\;w_v+\gamma\sum_{j\in N_{\mathrm{out}}(v)}w_j\,\Delta_{vj}\Big\}
+\end{equation}
+and is otherwise the Index policy. $\Delta_{vj}$ is the finite
+difference, at the observed state, of the quantity whose derivative is
+the bracket of Eq.~(\ref{eq:g}). Index+S and E2 therefore both see one
+hop. They differ in how the neighbour effect is used: Index+S adds it
+once, at the observed state, to the reward of a decoupled problem,
+whereas E2 evaluates it at the predicted next state, makes it part of
+an exact gain, and recomputes it after every selected action.
+
+\textbf{Relaxation with staged rounding (CI).} An earlier design of
+ours, kept as a comparison. It relaxes the actions to probabilities,
+propagates the mean-field map with the two products applied separately
+over a two-round lookahead, computes the gradient of the relaxed
+objective by a backward (costate) pass, runs six
+Frank--Wolfe iterations~\cite{frank1956algorithm,jaggi2013revisiting}
+with a fractional-knapsack step, and rounds in ten stages, recomputing
+the gradient between stages with the unselected nodes left at their
+fractional controls. Its terminal weight is the fixed point
+$\zeta^\star$ of Proposition~\ref{prop:terminal}. It uses the same
+ingredients as E2 without the exactness: its objective is a closure, its
+rounding has no feasibility or optimality property between stages, and
+it has three more design parameters.
+
+\textbf{Learning in the baselines.} Index, Index+S, CI and E2 all use
+the structured pooled estimates of Section~\ref{sec:learning} unless a
+variant is named, so that differences between them are differences in
+planning.
+
+\textbf{Repeated greedy (RG).} RG re-selects actions every round under
+the same budget. Each candidate action (CONVERT if inactive, MAINTAIN if
+active) is scored by its Monte Carlo gain in active nodes after a
+two-round lookahead, per unit cost, with a fixed number of
+common-random-number samples, and candidates are funded in decreasing order of this ratio
+until the estimated ratio is no longer positive. RG$_{16}$ and RG$_{64}$
+use the \emph{true} parameters with 16 and 64 samples and serve as
+oracle references. RG$_{16}$ is the reference against which gaps were
+stored for all 19 graphs, but it is a weak one: its 16-sample scores are
+noisy and it spends about 95 of 100 budget units on average, and
+RG$_{64}$ is $1.1\%$ above it. RG maximises the number of active nodes and
+uses no reward weights, whereas the other policies
+maximise the weighted objective with $\alpha=0$; we compare all of them
+on the unweighted spread, which favours RG if anything, and the
+min-group reach comparison with RG is not like for like. RG$_{16}$-est runs the same planner on
+the structured pooled estimates; it is the deployable planner of the
+same kind. A three-
+or four-round lookahead did not improve RG in a pilot.
+
+\section{Experimental design}
+\label{sec:setup}
+
+__GRAPHS_PARAGRAPH__
+
+__GRAPHS_TABLE__
+
+\textbf{Budget, horizon and metrics.} The per-round budget is $B=100$ on
+the main benchmark, the real graphs and the $n=500$ families, and is
+scaled with size on the other synthetic graphs
+(Appendix~\ref{app:settings}); the campaign lasts $T=30$ rounds, CONVERT
+costs $c_C=5$ and MAINTAIN $c_M=1$, and all nodes start inactive. The
+discount is $\gamma=0.9$ and the welfare exponent is $\alpha=0$
+(proportional fairness) unless stated. Metrics are the time-averaged
+number of active nodes (spread), the minimum over groups of the
+time-averaged reach fraction (min-group reach), and wall-clock time on 4
+virtual CPUs (Intel Xeon, 2.3\,GHz), 15\,GB RAM, no GPU, Python 3.13 and
+NumPy 2.5, one thread per process and at most two processes. For a
+method $X$ and a reference $Y$ the gap is $(X-Y)/Y$ in spread, computed
+per job, where a job is one graph, one value of $\beta$ and one trial,
+and $X$ and $Y$ share the trial's parameters and random seeds. We report
+the mean gap with a 95\% $t$-interval over jobs within a graph, and over
+the per-graph means when pooling graphs, since the graph is then the
+independent unit. An interval that contains zero is not evidence that
+two methods are equivalent; where we claim equivalence we use two
+one-sided tests on the graph means with a margin of $\pm1\%$ of the
+spread, fixed before the runs. No correction is made for the number of
+comparisons.
+
+\textbf{Configuration and its selection.} E2 has no numerical design
+parameter beyond the pooling grid and the bin rule of
+Section~\ref{sec:learning}, but its form was chosen among alternatives.
+Three pilot runs compared about twenty variants (selection rule, how
+often gains are recomputed, a local search, terminal value, four pooling
+schemes) on \emph{development trials}: trials 0--3 of five synthetic
+graphs (ER, WS $r=0.2$, WS $r=0.01$, CM $\nu=2.5$ and the main
+benchmark) and trials 0--1 of the five real graphs, and on the small
+instances of experiment (iv). The form of Section~\ref{sec:twostep} was
+then frozen, and everything reported below uses it. CI was configured
+earlier on trials 0--3 of the same five synthetic graphs.
+
+\textbf{Experiments.} (i) \emph{Held-out validation}: the five
+synthetic pilot graphs, $\beta\in\{0,0.3\}$, trials 4--11, which were
+not used in any design decision for E2 (80 jobs); the RG runs of these
+jobs are stored from an earlier batch on the same machine. (ii)
+\emph{All graphs}: the 19 control graphs with the stored $\beta$ sweeps,
+against stored runs of RG$_{16}$ and, on nine graphs, RG$_{64}$. There
+are two trial sets: the first four stored trials of every graph (two
+trials and four $\beta$ values on ca-GrQc), 336 jobs, which include the
+development trials; and trials 4--7 on the eight graphs for which stored
+references exist, 132 jobs, none of which was used in design. A
+reproduction check re-ran stored policies through the same harness and
+matched the stored values exactly. (iii)
+\emph{Harder parameter regimes} on ER and WS $r=0.01$, 24 jobs
+each (trials 4--9): lapse rates drawn per node from $\{0.01,0.05,0.15\}$ with
+probabilities $(0.4,0.4,0.2)$; weighted-cascade probabilities
+$p_{uv}=\min\{0.95,1.5/d_v\}$; and a two-point mixture in which each
+edge probability is multiplied by $0.25$ or $1.75$, combined with the
+heterogeneous lapse rates. (iv) \emph{Exact optimum}: 80 graphs of six
+and eight nodes ($T=6$, $B=5$), where the optimal policy is computed by
+dynamic programming and every policy is evaluated exactly, with known
+parameters and $\alpha=1$; the objective there is the undiscounted
+number of active nodes over the six rounds. (v) \emph{Scaling}: seconds
+per decision on Barab\'asi--Albert graphs of $10^3$ to $10^5$ nodes with
+a budget proportional to $n$. (vi) \emph{Structure}: for each graph, the
+clustering coefficient, the mean in-degree and the mean Jaccard overlap
+of the in-neighbourhoods of nodes at distance at most two, against the
+loss from not recomputing gains.
+

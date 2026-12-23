@@ -13,15 +13,17 @@ def sub(text, pairs):
 
 front = (here / "sections/01_front.tex").read_text()
 related_new = (here / "sections/02_related_new.tex").read_text()
-costate = (here / "sections/04_costate.tex").read_text()
-rest = (here / "sections/05_rest.tex").read_text()
+costate = (here / "sections/04_twostep.tex").read_text() + "\n" + (here / "sections/04b_policy.tex").read_text()
+rest = ((here / "sections/05a_setup.tex").read_text() + (here / "sections/05b_results.tex").read_text()
+        + (here / "sections/06_discussion.tex").read_text())
+stationary = (here / "sections/03_stationary.tex").read_text()
 
 related = sub(blk(219, 305), [
     ("for non-submodular objectives, which we apply.", "for non-submodular objectives."),
     ("which we adopt as an\nobjective. Our controller is an index policy for a restless multi-armed\nbandit; it specialises the Lagrangian template of Killian et\nal.~\\cite{killian2021beyond} to a two-state, three-action arm.",
-     "which we adopt as an\nobjective. Our baseline index policy specialises the Lagrangian template\nof Killian et al.~\\cite{killian2021beyond} to a two-state, three-action\narm, and the per-node problem behind it supplies the terminal value of\nthe costate policy."),
+     "which we adopt as an\nobjective. Our baseline index policy specialises the Lagrangian template\nof Killian et al.~\\cite{killian2021beyond} to a two-state, three-action\narm, and the per-node problem behind it supplies the terminal value of\nour policy."),
     ("which is what the spillover correction of\nSection~\\ref{sec:spillover} addresses approximately.",
-     "which is what the costate recursion of\nSection~\\ref{sec:adjoint} propagates."),
+     "which is what the exact two-round objective of\nSection~\\ref{sec:exact} accounts for."),
     ("so we do not run it; the spillover\ncorrection plays the corresponding role in our controller.",
      "so we do not run it."),
     ("the\nplanners and IMM variants we use as references know the true parameters\nand are given the same per-round action structure.",
@@ -33,6 +35,9 @@ model = sub(blk(306, 387), [
      "this per-node marginal is the reward weight the controllers use\n(Section~\\ref{sec:fairness-weights})."),
 ])
 local = blk(388, 475)
+_i = local.index("The non-monotonicity\nconcerns deactivation only.") if "The non-monotonicity\nconcerns deactivation only." in local else local.index("The non-monotonicity")
+_j = local.index("Since $m$ is an integer on a graph, the condition of item~1, which")
+local = local[:_i] + stationary.rstrip("\n").rsplit("Since $m$ is an integer", 1)[0] + local[_j:]
 seeding = blk(506, 555) + "\n" + blk(618, 633)
 control = sub(blk(634, 720), [
     ("indirectly, and Section~\\ref{sec:results-robust} tests the controller\nwith fixed, wrongly scaled parameters instead.",
@@ -49,25 +54,12 @@ control = control.replace("The proof is in \\ref{sec:index}", "The proof is in A
 graphs_par = blk(989, 1012)
 graphs_tab = sub(blk(1014, 1045).replace("& 4/16/64 \\\\", "& 16/64 \\\\").replace("& 4/16 \\\\", "& 16 \\\\"), [
     ("RG lists the repeated-greedy sample counts that\nwere run. ``15 (4)\'\': 15 trials at full budget, 4 in the reduced\nconfiguration (Appendix~\\ref{app:onefactor}).",
-     "RG lists the sample counts of the stored\nrepeated-greedy runs with true parameters. Trials is the number of\nstored trials; the costate runs use the first four (two on ca-GrQc)."),
+     "RG lists the sample counts of the stored\nrepeated-greedy runs with true parameters. Trials is the number of\nstored trials; the development set is the first four (two on ca-GrQc)."),
     ("& 15 (4) &", "& 15 &"),
     ("\\footnotesize\n\\setlength{\\tabcolsep}{3pt}", "\\scriptsize\n\\setlength{\\tabcolsep}{2pt}"),
 ])
 
-names = {"ct_h2_b10": "Frozen: $H=2$, $L=10$, terminal value", "cs_h2_b10": "No terminal value ($\\omega=w$)",
-         "ct_h1_b10": "$H=1$ ($K=1$)", "ct_h3_b10": "$H=3$", "ct_h2_b10_fc": "Later controls optimised",
-         "ct_h2_b25": "$L=25$", "ct_h2_b10_s05": "Terminal weight halved",
-         "mf": "Index", "mf_s": "Index+S", "rg16_est": "RG$_{16}$-est"}
-rows = {}
-for line in (here / "tables/tab_ablation.tex").read_text().splitlines():
-    m = re.match(r"\\texttt\{([^}]*)\}", line)
-    if m:
-        key = m.group(1).replace("\\_", "_")
-        rows[key] = names[key] + line[line.index(" &"):]
-order = ["ct_h2_b10", "cs_h2_b10", "ct_h1_b10", "ct_h3_b10", "ct_h2_b10_fc", "ct_h2_b25", "ct_h2_b10_s05"]
-abl = "\n".join(rows[k] for k in order) + "\n\\midrule\n" + "\n".join(rows[k] for k in ["mf", "mf_s", "rg16_est"])
-
-rest = sub(rest, [("__GRAPHS_PARAGRAPH__", graphs_par), ("__GRAPHS_TABLE__", graphs_tab), ("__ABLATION_ROWS__", abl)])
+rest = sub(rest, [("__GRAPHS_PARAGRAPH__", graphs_par), ("__GRAPHS_TABLE__", graphs_tab)])
 body, back = rest.split("\\backmatter")
 
 appendix = sub(blk(1876, 1985), [
@@ -84,9 +76,15 @@ settings = ("\\section{Per-graph settings}\\label{app:settings}\n\n"
     "four ($0,0.15,0.3,0.5$) on the other graphs, with the lapse rate fixed\n"
     "at the value of that sweep ($q=0.05$ on the main benchmark, the two\n"
     "larger real networks and the controlled families; the remaining values\n"
-    "are in the repository). The costate runs use the first four stored\n"
-    "trials of each sweep (two trials and four $\\beta$ values on ca-GrQc),\n"
-    "with the parameters and random seeds of the stored baseline runs.\n")
+    "are in the repository). The development set is the first four stored\n"
+    "trials of each sweep (two trials and four $\\beta$ values on ca-GrQc)\n"
+    "and the held-out set trials 4--7 where stored references exist (two\n"
+    "trials on \\texttt{large\\_community\\_sbm} and email-Eu-core), with the\n"
+    "parameters and random seeds of the stored baseline runs. A run makes\n"
+    "31 decisions and the spread is averaged over the states that follow\n"
+    "the second to the last of them. The results were produced with the\n"
+    "repository at the commit that adds\n"
+    "\\texttt{experiments/results\\_revision/e2\\_battery}.\n")
 
 doc = (front + related + model + local + seeding + control + costate + body
        + "\\backmatter" + back
@@ -112,5 +110,16 @@ def _wrap(m):
     return ("\\begin{lrbox}{\\widetabbox}\\footnotesize\\setlength{\\tabcolsep}{3pt}%\n" + tab
             + "%\n\\end{lrbox}\n" + head + inner + block[k1:])
 doc = re.sub(r"\\begin\{table\}(?:(?!\\end\{table\}).)*?\\scriptsize\n.*?\\end\{table\}", _wrap, doc, flags=re.S)
-(here / "costate_index_control.tex").write_text(doc)
+def _tab(m):
+    body = (here / f"tables/tab_e2_{m.group(1)}.tex").read_text()
+    body = "\n".join(l for l in body.splitlines() if not l.startswith("%"))
+    for x, y in [(" (\\texttt{ts\\_opt})", ""), ("CI (costate)", "CI"), ("Index (\\texttt{mf})", "Index"), ("Index+S (\\texttt{mf\\_s})", "Index+S"), (" (part V)", ""), (" (part A)", ""), (" (part S)", ""), ("in part V (", "in the held-out validation ("), ("and part A (", "and the all-graph comparison ("), ("), and part A (", "), and the all-graph comparison ("), ("part A (468", "the all-graph comparison (468"), ("part A", "all-graph"), ("Part V", "Validation"), ("Part A, all trials", "All graphs"), ("(part A, all trials)", "(all graphs)"), ("for the 19 graphs of part A", "for the 19 graphs")]:
+        body = body.replace(x, y)
+    return body
+doc = re.sub(r"__TAB_(\w+)__", _tab, doc)
+import sys
+for _k in ("part V", "part A", "part S", "__TAB", "__GRAPHS"):
+    for _l in doc.splitlines():
+        if _k in _l: print("LEFTOVER", _k, _l[:150], file=sys.stderr)
+(here / "exact_two_round_control.tex").write_text(doc)
 print("written", len(doc.split("\n")), "lines")

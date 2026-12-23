@@ -1,0 +1,164 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications}
+\label{sec:implications}
+
+\textbf{Two rounds are enough to plan with, and they are exact.} The
+dynamics couple all nodes, and the usual way to plan is to approximate a
+long horizon by sampling or by a mean-field closure. In this model the
+expectation two rounds ahead needs neither: it is a multilinear
+polynomial in the first-round actions that is evaluated, with all its
+marginal gains, in one pass over the arcs. On the instances where the
+optimum is known, maximising this two-round objective with a per-node
+terminal value loses $0.1\%$, and the two greedy passes find its
+maximiser. We do not know how far this carries. The instances are tiny,
+and the result says that a short exact lookahead with a priced
+continuation is a good surrogate there, not that it is one on large
+graphs, where no optimum is available and the evidence is the comparison
+with a 64-sample planner.
+
+\textbf{Exactness buys simplicity and a guarantee, not spread.} E2 and
+the relaxation with staged rounding reach the same spread within
+$0.1\%$ once they share the learning step. E2 replaces a closure, a
+Frank--Wolfe loop and a rounding rule with three design parameters by an
+exact objective and a greedy rule with none, has a constant-factor
+guarantee for its per-round problem when there is no backfire, and does
+not fail on small budgets, where rounding by ratio loses up to $28\%$
+of the optimum. That is the case for preferring it; a higher spread on
+large graphs is not.
+
+\textbf{When a per-node index suffices.} On 11 of the 19 graphs a
+per-node index with a one-round spillover correction and the same
+learning is within $0.5\%$ of E2, and on a 60-node graph it is better.
+E2 made a large difference on two sparse, clustered graphs, where a
+ranking computed once loses $5$--$7\%$. The planner's own estimate of
+that loss is large on exactly these two graphs, so it can be computed
+before choosing between the two policies; with two graphs this is an
+observation, not a validated diagnostic. A practitioner who does not
+know the structure in advance can use E2 throughout at about twice the
+cost per decision of the index.
+
+\textbf{Learning limits the controller.} With the true parameters E2 is
+above RG$_{64}$ wherever RG$_{64}$ was run. With learned parameters it
+is $0.3$--$0.6\%$ behind on dense real graphs and $1.6\%$ behind when
+edge probabilities are heterogeneous at equal degree. Structure in the
+estimator recovered part of the gap ($0.3\%$ on average, $0.8\%$ on the
+real graphs in the pilot). Effort spent on estimation, for example
+through covariates of the edges, looks more promising than a longer
+lookahead.
+
+\subsection{Limitations}
+\label{sec:limits}
+\begin{itemize}
+\item \emph{Evidence.} All results are simulated on real and synthetic
+  topologies with known graphs and group labels; we have no field data,
+  and the 5:1 cost ratio is assumed. The dynamics follow the model the
+  controller assumes. Departures from it (duration-dependent lapse,
+  dose-dependent backfire, a misspecified graph) were not tested.
+\item \emph{Observation model.} Every drawn trial is observed, including
+  which neighbour's trial succeeded. In practice often only adoption
+  states are recorded; the parameters must then be estimated from state
+  transitions, the learning step would have to change, and its error
+  would be larger. We did not run this case.
+\item \emph{Scope of exactness.} Theorem~\ref{thm:exact} is exact for two
+  rounds, for graphs without self-loops, and under the parameters given
+  to the planner. With estimated parameters the objective is the exact
+  expectation under wrong parameters. Beyond two rounds the policy relies
+  on a per-node terminal value that freezes the neighbours and the
+  price.
+\item \emph{Guarantees.} The greedy guarantee holds without backfire
+  only and concerns the per-round two-round problem, not the campaign.
+  With backfire the objective is not submodular
+  (Proposition~\ref{prop:interaction}) and the selection rule is a
+  heuristic that we verified on small instances. The hardness statement
+  for the per-round problem is the max-$k$-cover barrier on instances
+  where backfire has no effect; whether backfire makes the problem
+  harder is open.
+\item \emph{Selection and held-out data.} The form of E2 was chosen on
+  development trials of ten graphs and on the small instances, which are
+  therefore not independent evidence. Held-out trials exist for the five
+  validation graphs and for eight graphs of the all-graph comparison;
+  the other eleven graphs, including ca-GrQc, have development trials
+  only. Held-out trials are new random realisations on the same graphs,
+  not new graphs. On the eight held-out graphs E2 shows no gain over
+  Index+S.
+\item \emph{Comparators.} RG$_{16}$ and RG$_{64}$ know the true
+  parameters and use no reward weights, and their stored runs were timed
+  in earlier batches, so runtime ratios against them are rough.
+  Equivalence with RG$_{64}$ is claimed within $\pm1\%$ on nine graphs
+  and does not hold in the regime with heterogeneous edges. We did not
+  run samplers with more than 64 samples, dynamic message
+  passing~\cite{lokhov2017optimal}, which is defined for a progressive
+  model, or networked restless-bandit
+  heuristics~\cite{herlihy2023networked,zhang2025networked}, which assume
+  positive externalities. All baselines are our own implementations.
+\item \emph{Structure.} The link between the loss of a static ranking
+  and graph structure rests on two graphs; we did not vary clustering,
+  degree and neighbourhood overlap independently.
+\item \emph{Reward weights} reweight the objective and do not maximise a
+  welfare function; no group is guaranteed a level of reach.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+When adopters lapse and active contacts can backfire, the effect of an
+action on the rest of the network changes sign with the neighbours'
+states and the spread is not submodular. We showed that the expected
+weighted spread two rounds ahead is nevertheless exact and cheap: it is
+multilinear in the first-round actions, its gradient is the vector of
+exact marginal gains, and the sign of the interaction between two
+actions has a closed form, negative without backfire and possibly
+positive with it. A policy that maximises this objective with two
+greedy passes, a terminal value from an indexable per-node problem and
+structured pooled learning attains $99.9\%$ of the optimum on 80 small
+instances, is equivalent within $1\%$ to a 64-sample oracle planner on
+nine graphs at roughly one thirtieth of its runtime, and takes $4$\,s
+per decision on $10^5$ nodes. It does not spread further than a
+relaxation heuristic with the same learning, and its gain over a
+per-node index with the same learning, $0.85\%$ on average, is not
+significant across graphs and comes from two sparse, clustered ones.
+The next steps are learning from state transitions only, tests under
+model misspecification and on field data, a controlled study of which
+graph structures require recomputed gains, and an analysis of the
+selection rule with backfire.
+
+\backmatter
+
+\bmhead{Acknowledgements}
+Not applicable.
+
+\section*{Declarations}
+
+\bmhead{Funding}
+This research did not receive any specific grant from funding agencies
+in the public, commercial, or not-for-profit sectors.
+
+\bmhead{Competing interests}
+The author has no competing interests to declare that are relevant to
+the content of this article.
+
+\bmhead{Ethics approval and consent to participate}
+Not applicable. The study uses simulations and public, anonymised
+network datasets.
+
+\bmhead{Data and code availability}
+All code, experiment drivers, raw result files and figure scripts needed
+to reproduce the tables and figures are available at
+\url{https://github.com/vinhqdang/influence_maximization}. In the
+repository E2 is the class \texttt{TwoStepPolicy}, CI is
+\texttt{CostatePolicy}, and the per-node index policies are named
+MF-BWI-Fair and MF-BWI-Fair+S; the results of this paper are under
+\texttt{experiments/results\_revision/e2\_battery}. The
+real networks are public SNAP
+datasets~\cite{snap_egofacebook,snap_emaileucore,snap_cagrqc}.
+
+\bmhead{Author contribution}
+Quang-Vinh Dang is the sole author and is responsible for the
+conception, methodology, analysis, software, experiments and writing.
+
+\bmhead{Use of AI tools}
+AI tools were used to support coding and writing. All ideas in this work
+are the author's own. The author reviewed all AI-assisted output and
+takes full responsibility for the content of this article.
