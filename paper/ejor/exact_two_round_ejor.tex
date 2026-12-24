@@ -160,8 +160,8 @@ shrinkage and closed-form gains in other spreading models are established tools;
 interaction structure and the policy built on them.
 Sections~\ref{sec:related} and~\ref{sec:theory} review related work and define the model,
 Section~\ref{sec:twostep} derives the objective and the
-policy, Sections~\ref{sec:baselines}--\ref{sec:results} describe the baselines, the
-design and the results, and Section~\ref{sec:discussion} discusses them. Sections, tables, figures and
+policy, Section~\ref{sec:experiments} reports the computational experiments, and
+Section~\ref{sec:discussion} discusses them and concludes. Sections, tables, figures and
 statements whose number starts with S are in the online supplement.
 
 \section{Related work}
@@ -659,7 +659,7 @@ Eq.~(\ref{eq:bounded-simple}) is simpler but looser, and approaches
 Eq.~(\ref{eq:bounded}) only for small $\hat p^+$. Its threshold is $\hat q\ge0.17$ for $\beta=0.1$ and
 $0.41$ for $\beta=0.3$; at a lapse rate of $0.05$ it allows
 $\beta\le0.026$. It therefore does not cover the settings of
-Section~\ref{sec:results} with $\beta\ge0.1$ and $q=0.05$. Its use there is
+Section~\ref{sec:experiments} with $\beta\ge0.1$ and $q=0.05$. Its use there is
 different: an estimator that keeps every estimate positive returns a small
 $\hat\beta$ when there is no backfire, and Eq.~(\ref{eq:bounded}) can be
 checked on the estimates, at the cost of one pass over the arcs, to
@@ -849,6 +849,26 @@ updates these gains only, with the same selections as a full recomputation. With
 bounded by $\Delta$ a selection costs $O(\Delta^3+n)$; on a dense graph it can cost $O(n+|E|)$. Ties go to the first node
 in a given order, and a tie in $F$ to the ratio pass. No part of the procedure solves the budgeted problem exactly.
 
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/fig_e2_example.tex}}
+\caption{One round of E2. Top: the steps of a round. Bottom: a computed example with seven nodes, undirected edges, $B=7$, $c_C=5$, $c_M=1$,
+$p=0.2$, $\beta=0.8$, $q=0.1$, $\gamma=0.9$, $w=1$ and $R=10$, parameters known. Grey nodes are active (MAINTAIN), white
+nodes inactive (CONVERT), a double border marks a selected node. Numbers are the exact gains $\Delta_v$; arrows mark gains that the first action
+changed, and gains in brackets belong to actions that no longer fit the budget. The instance was chosen so that both
+signs of the interaction are visible.}
+\label{fig:example}
+\end{figure}
+
+\textbf{Example.} Figure~\ref{fig:example} follows one round on a small network. The gain pass first converts $v_1$, which has the largest
+gain ($1.91$). This changes the other gains in both directions. The gain of maintaining $v_2$, the only neighbour of
+$v_1$, falls from $0.51$ to $0.35$. The gains of $v_5$ and $v_6$, which share the active neighbour $v_2$ with $v_1$, rise slightly: once one backfiring
+contact threatens $v_2$, a second one does less additional harm (Proposition~\ref{prop:interaction}). With two units left the pass maintains $v_4$ and
+$v_6$. A policy that ranks once would keep the initial order and maintain $v_2$ and $v_4$, with
+$F=13.70$ instead of $13.76$. The ratio pass spends on the four cheap MAINTAIN actions first; the three units
+that remain do not pay for a CONVERT, and it ends at $F=12.64$. The policy applies the set of the gain pass, which
+enumeration confirms to be the maximiser of $F$ in this instance.
+
 \subsection{Learning with structured pooling}
 \label{sec:learning}
 
@@ -901,7 +921,15 @@ plug-in, not a posterior mean. The recovery probabilities are pooled over
 all nodes by Eq.~(\ref{eq:eb}). The estimates are recomputed every round
 at a cost of $O(|E|)$ per grid value. 
 
-\section{Baselines}
+\section{Computational experiments}
+\label{sec:experiments}
+
+We first describe the policies that are compared (Section~\ref{sec:baselines}) and the design (Section~\ref{sec:setup}), then the
+distance to the optimum on small instances (Section~\ref{sec:results-fresh}), the comparison on all graphs
+(Sections~\ref{sec:results-neutral} and~\ref{sec:results-matched}) and what drives the differences
+(Sections~\ref{sec:results-design}--\ref{sec:results-robust}).
+
+\subsection{Compared policies}
 \label{sec:baselines}
 
 \textbf{Per-node index policy (Index).} Each round, every node is
@@ -966,7 +994,7 @@ maximise the weighted objective with $\alpha=0$; we compare all of them
 on the unweighted spread, which favours RG if anything, and the
 min-group reach comparison with RG is not like for like. 
 
-\section{Experimental design}
+\subsection{Experimental design}
 \label{sec:setup}
 
 \textbf{Graphs.} Controllers are compared on 19 graphs with 60 to 4{,}158 nodes (Table~S1): five synthetic
@@ -1053,9 +1081,6 @@ $p_{uv}=\min\{0.95,1.5/d_v\}$; and edge probabilities multiplied by $0.25$ or $1
 per decision on Barab\'asi--Albert graphs of up to $10^5$ nodes with
 a budget proportional to $n$.
 \end{enumerate}
-
-\section{Results}
-\label{sec:results}
 
 \subsection{Distance to the exact optimum}
 \label{sec:results-fresh}
@@ -1433,8 +1458,10 @@ behind ($[1.1,1.7]$ over the 12 parameter draws), while with the true parameters
 within in-degree bins cannot represent a two-point mixture of edge
 probabilities at equal degree, and learning costs E2 $2.1\%$ there. With two graphs, no statement over graphs can be made.
 
-\section{Discussion}
+\section{Discussion and conclusion}
 \label{sec:discussion}
+
+\subsection{Discussion}
 
 \textbf{What exactness adds.} On instances with a known optimum, maximising the two-round objective with a
 per-node terminal value loses $0.1\%$; we do not know how far this carries to large
@@ -1467,7 +1494,9 @@ when edge probabilities are heterogeneous at equal degree. Effort spent on estim
 through covariates of the edges, looks more promising than a longer
 lookahead.
 
-\textbf{Limitations.}
+\subsection{Limitations}
+\label{sec:limitations}
+
 \begin{itemize}
 \item \emph{Evidence.} All results are simulated; we have no field data,
   and the 5:1 cost ratio is assumed. The dynamics follow the model the
@@ -1503,7 +1532,7 @@ lookahead.
   confirmatory results.
 \end{itemize}
 
-\section{Conclusion}
+\subsection{Conclusion}
 \label{sec:conclusion}
 
 When adopters lapse and active contacts can backfire, the effect of an

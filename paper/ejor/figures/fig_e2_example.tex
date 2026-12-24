@@ -1,0 +1,115 @@
+% Written by experiments/make_e2_example.py; do not edit.
+\definecolor{upc}{RGB}{0,114,178}\definecolor{dnc}{RGB}{190,80,0}
+\begin{tikzpicture}[>=Stealth,
+  box/.style={draw,rounded corners=2pt,align=center,font=\scriptsize,minimum width=2.6cm,minimum height=1.2cm,inner sep=2pt},
+  ina/.style={circle,draw,fill=white,font=\scriptsize,inner sep=1pt,minimum size=5mm},
+  act/.style={ina,fill=gray!35},sel/.style={line width=1.4pt,double,double distance=0.8pt}]
+\node[box] (a) at (0.55,3.1) {\textbf{Observe}\\state $s$; pooled\\$\hat p^+,\hat p^-,\hat q$};
+\node[box] (b) at (3.65,3.1) {\textbf{Value later rounds}\\price $\lambda^B$,\\weights $\omega_v$};
+\node[box] (c) at (6.75,3.1) {\textbf{Exact gains}\\$\Delta_v$ of all\\actions, Eq.~(\ref{eq:gain})};
+\node[box] (d) at (9.85,3.1) {\textbf{Add one action}\\best $\Delta_v/\mathrm{cost}$\\or best $\Delta_v$};
+\node[box] (e) at (12.95,3.1) {\textbf{Compare} $F$\\of the two sets,\\apply the better};
+\draw[->] (a)--(b);
+\draw[->] (b)--(c);
+\draw[->] (c)--(d);
+\draw[->] (d)--(e);
+\draw[->] (d.north) -- ++(0,0.35) -| node[pos=0.25,above,font=\scriptsize] {repeat until nothing fits the budget, once per rule} (c.north);
+\draw[->] (e.south) -- ++(0,-0.3) -| node[pos=0.25,below,font=\scriptsize] {the network moves by Eq.~(\ref{eq:transition}); next round} (a.south);
+\begin{scope}[shift={(0.00,-0.00)}]
+\node[anchor=west,font=\footnotesize] at (-0.55,1.12) {(a) Gains before any action};
+\draw[gray!70] (0.00,0.00)--(1.90,0.10);
+\draw[gray!70] (3.80,0.00)--(5.70,0.10);
+\draw[gray!70] (0.90,-1.25)--(2.90,-1.30);
+\draw[gray!70] (2.90,-1.30)--(4.90,-1.25);
+\draw[gray!70] (1.90,0.10)--(0.90,-1.25);
+\draw[gray!70] (1.90,0.10)--(2.90,-1.30);
+\draw[gray!70] (3.80,0.00)--(2.90,-1.30);
+\draw[gray!70] (3.80,0.00)--(4.90,-1.25);
+\draw[gray!70] (5.70,0.10)--(4.90,-1.25);
+\node[ina] at (0.00,0.00) {$v_1$};
+\node[font=\scriptsize,anchor=south] at (0.00,0.25) {1.91};
+\node[act] at (1.90,0.10) {$v_2$};
+\node[font=\scriptsize,anchor=south] at (1.90,0.35) {0.51};
+\node[ina] at (3.80,0.00) {$v_3$};
+\node[font=\scriptsize,anchor=south] at (3.80,0.25) {0.76};
+\node[act] at (5.70,0.10) {$v_4$};
+\node[font=\scriptsize,anchor=south] at (5.70,0.35) {0.44};
+\node[ina] at (0.90,-1.25) {$v_5$};
+\node[font=\scriptsize,anchor=north] at (0.90,-1.50) {1.11};
+\node[act] at (2.90,-1.30) {$v_6$};
+\node[font=\scriptsize,anchor=north] at (2.90,-1.55) {0.40};
+\node[act] at (4.90,-1.25) {$v_7$};
+\node[font=\scriptsize,anchor=north] at (4.90,-1.50) {0.39};
+\end{scope}
+\begin{scope}[shift={(8.10,-0.00)}]
+\node[anchor=west,font=\footnotesize] at (-0.55,1.12) {(b) After converting $v_1$, 2 units left};
+\draw[gray!70] (0.00,0.00)--(1.90,0.10);
+\draw[gray!70] (3.80,0.00)--(5.70,0.10);
+\draw[gray!70] (0.90,-1.25)--(2.90,-1.30);
+\draw[gray!70] (2.90,-1.30)--(4.90,-1.25);
+\draw[gray!70] (1.90,0.10)--(0.90,-1.25);
+\draw[gray!70] (1.90,0.10)--(2.90,-1.30);
+\draw[gray!70] (3.80,0.00)--(2.90,-1.30);
+\draw[gray!70] (3.80,0.00)--(4.90,-1.25);
+\draw[gray!70] (5.70,0.10)--(4.90,-1.25);
+\node[ina,sel] at (0.00,0.00) {$v_1$};
+\node[font=\scriptsize,anchor=south] at (0.00,0.25) {\textbf{convert}};
+\node[act] at (1.90,0.10) {$v_2$};
+\node[font=\scriptsize,anchor=south] at (1.90,0.35) {\textcolor{dnc}{0.35\,$\downarrow$}};
+\node[ina] at (3.80,0.00) {$v_3$};
+\node[font=\scriptsize,anchor=south] at (3.80,0.25) {(0.76)};
+\node[act] at (5.70,0.10) {$v_4$};
+\node[font=\scriptsize,anchor=south] at (5.70,0.35) {0.44};
+\node[ina] at (0.90,-1.25) {$v_5$};
+\node[font=\scriptsize,anchor=north] at (0.90,-1.50) {(\textcolor{upc}{1.13\,$\uparrow$})};
+\node[act] at (2.90,-1.30) {$v_6$};
+\node[font=\scriptsize,anchor=north] at (2.90,-1.55) {\textcolor{upc}{0.41\,$\uparrow$}};
+\node[act] at (4.90,-1.25) {$v_7$};
+\node[font=\scriptsize,anchor=north] at (4.90,-1.50) {0.39};
+\end{scope}
+\begin{scope}[shift={(0.00,-3.55)}]
+\node[anchor=west,font=\footnotesize] at (-0.55,1.12) {(c) Gain pass: $F=13.76$, cost 7, applied};
+\draw[gray!70] (0.00,0.00)--(1.90,0.10);
+\draw[gray!70] (3.80,0.00)--(5.70,0.10);
+\draw[gray!70] (0.90,-1.25)--(2.90,-1.30);
+\draw[gray!70] (2.90,-1.30)--(4.90,-1.25);
+\draw[gray!70] (1.90,0.10)--(0.90,-1.25);
+\draw[gray!70] (1.90,0.10)--(2.90,-1.30);
+\draw[gray!70] (3.80,0.00)--(2.90,-1.30);
+\draw[gray!70] (3.80,0.00)--(4.90,-1.25);
+\draw[gray!70] (5.70,0.10)--(4.90,-1.25);
+\node[ina,sel] at (0.00,0.00) {$v_1$};
+\node[font=\scriptsize,anchor=south] at (0.00,0.25) {\textbf{convert}};
+\node[act] at (1.90,0.10) {$v_2$};
+\node[ina] at (3.80,0.00) {$v_3$};
+\node[act,sel] at (5.70,0.10) {$v_4$};
+\node[font=\scriptsize,anchor=south] at (5.70,0.35) {\textbf{maintain}};
+\node[ina] at (0.90,-1.25) {$v_5$};
+\node[act,sel] at (2.90,-1.30) {$v_6$};
+\node[font=\scriptsize,anchor=north] at (2.90,-1.55) {\textbf{maintain}};
+\node[act] at (4.90,-1.25) {$v_7$};
+\end{scope}
+\begin{scope}[shift={(8.10,-3.55)}]
+\node[anchor=west,font=\footnotesize] at (-0.55,1.12) {(d) Ratio pass: $F=12.64$, cost 4};
+\draw[gray!70] (0.00,0.00)--(1.90,0.10);
+\draw[gray!70] (3.80,0.00)--(5.70,0.10);
+\draw[gray!70] (0.90,-1.25)--(2.90,-1.30);
+\draw[gray!70] (2.90,-1.30)--(4.90,-1.25);
+\draw[gray!70] (1.90,0.10)--(0.90,-1.25);
+\draw[gray!70] (1.90,0.10)--(2.90,-1.30);
+\draw[gray!70] (3.80,0.00)--(2.90,-1.30);
+\draw[gray!70] (3.80,0.00)--(4.90,-1.25);
+\draw[gray!70] (5.70,0.10)--(4.90,-1.25);
+\node[ina] at (0.00,0.00) {$v_1$};
+\node[act,sel] at (1.90,0.10) {$v_2$};
+\node[font=\scriptsize,anchor=south] at (1.90,0.35) {\textbf{maintain}};
+\node[ina] at (3.80,0.00) {$v_3$};
+\node[act,sel] at (5.70,0.10) {$v_4$};
+\node[font=\scriptsize,anchor=south] at (5.70,0.35) {\textbf{maintain}};
+\node[ina] at (0.90,-1.25) {$v_5$};
+\node[act,sel] at (2.90,-1.30) {$v_6$};
+\node[font=\scriptsize,anchor=north] at (2.90,-1.55) {\textbf{maintain}};
+\node[act,sel] at (4.90,-1.25) {$v_7$};
+\node[font=\scriptsize,anchor=north] at (4.90,-1.50) {\textbf{maintain}};
+\end{scope}
+\end{tikzpicture}
